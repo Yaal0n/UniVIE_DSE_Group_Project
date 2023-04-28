@@ -1,25 +1,34 @@
 package MS_Exchange;
 
-import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
 public class Auction {
-	Queue<ProsumerBid> bids = new PriorityQueue<>();
-	Queue<ProsumerAsk> asks = new PriorityQueue<>();
-	NetworkHandler network = new NetworkHandler();
+	Queue<ProsumerOffer> bids = new PriorityQueue<>();
+	Queue<ProsumerOffer> asks = new PriorityQueue<>();
+	double pricePerkWh;
 
-	public Auction(Queue<ProsumerBid> bids, NetworkHandler network) {
-		super();
+	public Queue<ProsumerOffer> getBids() {
+		return bids;
+	}
+
+	public void setBids(Queue<ProsumerOffer> bids) {
 		this.bids = bids;
-		this.network = network;
+	}
+
+	public Queue<ProsumerOffer> getAsks() {
+		return asks;
+	}
+
+	public void setAsks(Queue<ProsumerOffer> asks) {
+		this.asks = asks;
 	}
 
 	public void close() {
 
 	}
 
-	private List<Transaction> determineSucesfullTransactions() {
-
+	public Transaction auctionResult() {
+		return new Transaction();
 	}
 }

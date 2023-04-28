@@ -12,7 +12,10 @@ import java.util.concurrent.Executors;
 
 public class Main {
 
-	public static void main(String[] args) {
+	Properties properties;
+	List<MsExchange> exchangeInstances;
+
+	public void main(String[] args) {
 		// TODO Auto-generated method stub
 		ExecutorService executorService = Executors.newFixedThreadPool(3);
 

@@ -4,7 +4,8 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 public class Slot implements Runnable {
-	// List<Auction> auctions = new ArrayList<>();
+	Auction auction;
+	ExchangeNetwork networkEndpoint;
 
 	public Slot() {
 		super();
