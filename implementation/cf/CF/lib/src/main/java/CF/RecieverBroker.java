@@ -9,7 +9,7 @@ public class RecieverBroker <T> {
 	private T remoteObject; 
 	private Thread server;
 	
-	public RecieverBroker(int port, String ipAdress,RemoteObject object) {
+	public RecieverBroker(int port, String ipAdress,T object) {
 	
 	}
 	public void registerRemoteObject(T remoteObject) {

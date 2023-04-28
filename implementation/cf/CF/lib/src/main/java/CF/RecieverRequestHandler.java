@@ -9,15 +9,15 @@ import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.Queue;
 
-public class RecieverRequestHandler implements Runnable {
+public class RecieverRequestHandler <T>implements Runnable {
 	private Invoker invoker;
 	private DatagramPacket currentPacket;
 	private Queue <byte[]> toDo;
 	private int targetPort;
 	private String targetIP;
-	private RemoteObject object;
+	private T object;
 	
-	public RecieverRequestHandler(DatagramPacket packet,RemoteObject remoteObject) {
+	public RecieverRequestHandler(DatagramPacket packet,T remoteObject) {
 		
 	}
 	

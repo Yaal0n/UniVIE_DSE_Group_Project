@@ -11,15 +11,15 @@ import java.util.Queue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class RecieverController implements Runnable {
+public class RecieverController <T> implements Runnable {
 	private int port;
 	private String ipAdress;
 	private Queue<byte[]> toTo; //vielleicht nicht brauchen
 	private Queue<byte[]> outgoing;
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 
-	private RemoteObject remoteObject;
+	private T remoteObject;
 	
-	public RecieverController(int port, String ipAdress,RemoteObject remoteObject) {
+	public RecieverController(int port, String ipAdress,T remoteObject) {
 		
 	}
 	

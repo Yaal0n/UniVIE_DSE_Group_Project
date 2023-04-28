@@ -1,10 +1,10 @@
 
 package CF;
 
-public class Invoker {
-	RemoteObject remoteObject;
+public class Invoker <T> {
+	T remoteObject;
 	
-	public Invoker(RemoteObject remoteObject) {
+	public Invoker(T remoteObject) {
 		this.remoteObject = remoteObject;
 	}
 	

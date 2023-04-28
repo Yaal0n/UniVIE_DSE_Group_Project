@@ -13,7 +13,7 @@ public class SenderRequestHandler {
 	public SenderRequestHandler(int port, String ip) {
 	}
 	
-	public byte[] send(HandlerType sendingType,InstanceInfo targetInf ,byte[] data) throws IOException {
+	public byte[] send(InstanceInfo targetInf ,byte[] data) throws IOException {
         
         return null;
 	}

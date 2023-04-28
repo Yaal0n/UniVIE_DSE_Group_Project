@@ -2,7 +2,7 @@ package CF;
 
 import java.util.HashMap;
 
-public class CommunicationFramework {
+public class CommunicationFramework  <T>{
 	private static CommunicationFramework instance = null;
 	private HashMap<String,InstanceInfo> register = NetworkScanner.scanNetworkForInstances();
 	
@@ -10,7 +10,7 @@ public class CommunicationFramework {
 		return null;
 		
 	}
-	public RecieverBroker createRecieverBroker(int port,String ipAdress,RemoteObject remoteObject) {
+	public RecieverBroker createRecieverBroker(int port,String ipAdress,T remoteObject) {
 		return null;
 	}
 	public static CommunicationFramework getInstance() {

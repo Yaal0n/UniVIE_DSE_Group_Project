@@ -1,5 +1,5 @@
 package CF;
 
 public enum MethodType {
-	getCounter,increment,incrementNumber;
+	methodName1,methodName2,methodName3;
 }
