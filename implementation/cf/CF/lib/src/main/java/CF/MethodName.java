@@ -1,5 +1,5 @@
 package CF;
 
-public enum MethodType {
+public enum MethodName {
 	methodName1,methodName2,methodName3;
 }

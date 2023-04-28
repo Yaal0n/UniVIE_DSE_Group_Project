@@ -8,10 +8,10 @@ import java.io.ObjectOutputStream;
 
 public class Marshaller {
 	
-	public static byte[] marshall(RequestMessage message) throws IOException {
+	public static byte[] marshall(Message message) throws IOException {
 		return null;
 	}
-	public static RequestMessage unmarshall(byte[] bytes) throws IOException, ClassNotFoundException {
+	public static Message unmarshall(byte[] bytes) throws IOException, ClassNotFoundException {
 		return null;
 	}
 }

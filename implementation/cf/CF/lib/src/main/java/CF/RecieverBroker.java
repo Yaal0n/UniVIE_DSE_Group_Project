@@ -13,12 +13,12 @@ public class RecieverBroker <T> {
 	
 	}
 	public void registerRemoteObject(T remoteObject) {
-		this.remoteObject = remoteObject;
+		
 	}
 	
-	public void startServer() {
+	public void startListening() {
 	}
-	public void closeServer() {
+	public void stopListening() {
 		
 	}
 	

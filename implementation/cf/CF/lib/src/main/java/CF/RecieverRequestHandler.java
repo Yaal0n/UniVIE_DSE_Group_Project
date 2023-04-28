@@ -12,10 +12,9 @@ import java.util.Queue;
 public class RecieverRequestHandler <T>implements Runnable {
 	private Invoker invoker;
 	private DatagramPacket currentPacket;
-	private Queue <byte[]> toDo;
 	private int targetPort;
 	private String targetIP;
-	private T object;
+	private T remoteObject;
 	
 	public RecieverRequestHandler(DatagramPacket packet,T remoteObject) {
 		
@@ -25,6 +24,6 @@ public class RecieverRequestHandler <T>implements Runnable {
 	public void run() {
 	}
 	
-	private void setTargetInfo(DatagramPacket packet) throws ClassNotFoundException, IOException {
+	private void setTargetInfo(DatagramPacket packet){
 	}
 }

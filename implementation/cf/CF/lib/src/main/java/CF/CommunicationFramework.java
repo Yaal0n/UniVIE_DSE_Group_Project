@@ -4,15 +4,22 @@ import java.util.HashMap;
 
 public class CommunicationFramework  <T>{
 	private static CommunicationFramework instance = null;
-	private HashMap<String,InstanceInfo> register = NetworkScanner.scanNetworkForInstances();
+	private HashMap<String,InstanceInfo> register = null;
+	private NetworkScanner scanner = null;
 	
-	public SenderBroker createSenderBroker(String instanceID,int port, String ip) {
-		return null;
+	private CommunicationFramework() {
 		
 	}
+	
+	
 	public RecieverBroker createRecieverBroker(int port,String ipAdress,T remoteObject) {
 		return null;
 	}
+	public SenderBroker createSenderBroker(String instanceID,int port, String ip) {
+		return new SenderBroker(register,instanceID,port,ip);
+		
+	}
+	
 	public static CommunicationFramework getInstance() {
 		if(instance == null) {
 			instance = new CommunicationFramework();

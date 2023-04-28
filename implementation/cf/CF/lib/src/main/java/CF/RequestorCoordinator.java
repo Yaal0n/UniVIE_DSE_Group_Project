@@ -8,9 +8,7 @@ import java.util.concurrent.Executors;
 
 public class RequestorCoordinator{
 	private HashMap<String, InstanceInfo> register = null;
-	
 	private String senderId = null;
-	
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 
 	
 	
@@ -21,11 +19,11 @@ public class RequestorCoordinator{
 	}
 	
 	
-	public PollObject sendAsynchron(String targetInstanceID,MethodType methodName,ParameterObject params) throws ClassNotFoundException {
+	public PollObject sendAsynch(String targetInstanceID,MethodName methodName,ParameterObject params) throws ClassNotFoundException {
 		return null;
 	}
 	
-	private InstanceInfo performLookup(String targetID) {
+	private InstanceInfo performLookupInRegister(String targetID) {
 		return null;
 	}
 }

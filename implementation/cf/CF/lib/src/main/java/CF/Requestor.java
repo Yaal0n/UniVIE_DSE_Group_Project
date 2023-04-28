@@ -6,19 +6,24 @@ public class Requestor implements Runnable {
 
 	private InstanceInfo targetInfo;
 	private InstanceInfo senderInfo;
-	private MethodType methodName;
+	private MethodName methodName;
 	private ParameterObject params;
 	private PollObject pollObject;
 	
-	public Requestor(InstanceInfo targetInfo, InstanceInfo senderInfo, MethodType methodName, ParameterObject params,PollObject object) {
+	public Requestor(InstanceInfo recieverInfo, InstanceInfo targetInfo, MethodName methodName, ParameterObject params) {
+	
 	}
 
 	@Override
 	public void run() {
 	
 	}
+	
+	public void setCurrentPollObject(PollObject pollObject) {
+		this.pollObject = pollObject;
+	}
 
-	private RequestMessage createRequestMessage(InstanceInfo sender, InstanceInfo target, ParameterObject params,MethodType methodName) {
+	private RequestMessage createRequestMessage() {
 		return null;
 	}
 	

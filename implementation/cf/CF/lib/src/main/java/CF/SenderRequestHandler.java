@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public class SenderRequestHandler {
 	private int port;
-	private String ip;
+	private String ipAdress;
 	
 	public SenderRequestHandler(int port, String ip) {
 	}

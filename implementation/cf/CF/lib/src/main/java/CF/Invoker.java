@@ -8,7 +8,6 @@ public class Invoker <T> {
 		this.remoteObject = remoteObject;
 	}
 	
-	
 	public byte[] invoke(byte[] data) {
 		return null;
 	}
