@@ -1,0 +1,24 @@
+prosumers:
+  - id: "P1"
+    energy_available: 50
+    initial_balance: 1000
+    producers:
+      - id: "PR1"
+        power_rating: 5
+        producing_hours: 6
+    consumers:
+      - id: "C1"
+        power_rating: 3
+        consuming_hours: 4
+  - id: "P2"
+    energy_available: 75
+    initial_balance: 1500
+    producers:
+      - id: "PR2"
+        power_rating: 10
+        producing_hours: 8
+    consumers:
+      - id: "C2"
+        power_rating: 7
+        consuming_hours: 6
+
