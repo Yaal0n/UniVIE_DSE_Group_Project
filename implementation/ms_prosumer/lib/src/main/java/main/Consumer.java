@@ -3,13 +3,13 @@ package main;
 public class Consumer {
 	private String prosumerId;
 	private String consumerId;
-	private float powerRating;
+	private EPredictionType type;
 	private float consumingHours;
 	
-	public Consumer(String prosumerId, String consumerId, float powerRating, float consumingHours) {
+	public Consumer(String prosumerId, String consumerId, EPredictionType type, float consumingHours) {
 		this.prosumerId = prosumerId;
 		this.consumerId = consumerId;
-		this.powerRating = powerRating;
+		this.type = type;
 		this.consumingHours = consumingHours;
 	}
 	
@@ -19,7 +19,7 @@ public class Consumer {
 
 	@Override
 	public String toString() {
-		return "consumerId=" + consumerId + ", powerRating=" + powerRating + ", consumingHours="
+		return "consumerId=" + consumerId + ", type=" + type.toString() + ", consumingHours="
 				+ consumingHours;
 	}
 	

@@ -64,7 +64,7 @@ public class Config {
 
     public static class ProducerConfig {
         private String id;
-        private float power_rating;
+        private EPredictionType type;
         private float producing_hours;
 
         public String getId() {
@@ -75,12 +75,12 @@ public class Config {
             this.id = id;
         }
 
-        public float getPower_rating() {
-            return power_rating;
+        public EPredictionType getType() {
+            return type;
         }
 
-        public void setPower_rating(float power_rating) {
-            this.power_rating = power_rating;
+        public void setType(EPredictionType type) {
+            this.type = type;
         }
 
         public float getProducing_hours() {
@@ -94,7 +94,7 @@ public class Config {
 
     public static class ConsumerConfig {
         private String id;
-        private float power_rating;
+        private EPredictionType type;
         private float consuming_hours;
 
         public String getId() {
@@ -105,12 +105,12 @@ public class Config {
             this.id = id;
         }
 
-        public float getPower_rating() {
-            return power_rating;
+        public EPredictionType getType() {
+            return type;
         }
 
-        public void setPower_rating(float power_rating) {
-            this.power_rating = power_rating;
+        public void setType(EPredictionType type) {
+            this.type = type;
         }
 
         public float getConsuming_hours() {

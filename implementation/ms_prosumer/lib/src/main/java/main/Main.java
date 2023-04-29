@@ -21,10 +21,10 @@ public class Main {
         List<Prosumer> prosumers = config.getProsumers().stream()
                 .map(p -> {
                     List<Producer> producers = p.getProducers().stream()
-                            .map(pr -> new Producer(p.getId(), pr.getId(), pr.getPower_rating(), pr.getProducing_hours()))
+                            .map(pr -> new Producer(p.getId(), pr.getId(), pr.getType(), pr.getProducing_hours()))
                             .collect(Collectors.toList());
                     List<Consumer> consumers = p.getConsumers().stream()
-                            .map(c -> new Consumer(p.getId(), c.getId(), c.getPower_rating(), c.getConsuming_hours()))
+                            .map(c -> new Consumer(p.getId(), c.getId(), c.getType(), c.getConsuming_hours()))
                             .collect(Collectors.toList());
                     return new Prosumer(p.getId(), p.getEnergy_available(), p.getInitial_balance(), producers, consumers);
                 })
