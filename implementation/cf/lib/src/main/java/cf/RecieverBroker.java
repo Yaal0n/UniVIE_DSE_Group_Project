@@ -5,21 +5,28 @@ import java.io.IOException;
 public class RecieverBroker <T> {
 	private int port;
 	private String ipAdress;
-	private RecieverController controller;
+	private RecieverController<T> controller;
 	private T remoteObject; 
 	private Thread server;
 	
-	public RecieverBroker(int port, String ipAdress,T object) {
-	
+	public RecieverBroker(int port, String ipAdress) {
+		this.port = port;
+		this.ipAdress = ipAdress;
 	}
+	
 	public void registerRemoteObject(T remoteObject) {
-		
+		this.remoteObject = remoteObject;
 	}
 	
 	public void startListening() {
+		System.out.println("Starts Listening!");
+		controller = new RecieverController<T>(port, ipAdress, remoteObject);
+		server = new Thread(controller);
+		server.start();
 	}
+	
 	public void stopListening() {
-		
+		controller.stop();
 	}
 	
 }

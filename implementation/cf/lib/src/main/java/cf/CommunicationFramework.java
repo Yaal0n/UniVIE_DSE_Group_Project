@@ -12,9 +12,11 @@ public class CommunicationFramework  <T>{
 	}
 	
 	
-	public RecieverBroker createRecieverBroker(int port,String ipAdress,T remoteObject) {
-		return null;
+	public RecieverBroker createRecieverBroker(int port,String ipAdress) {
+		return new RecieverBroker(port,ipAdress);
 	}
+	
+	
 	public SenderBroker createSenderBroker(String instanceID,int port, String ip) {
 		return new SenderBroker(register,instanceID,port,ip);
 		
