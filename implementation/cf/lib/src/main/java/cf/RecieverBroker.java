@@ -6,7 +6,7 @@ public class RecieverBroker <T> {
 	private int port;
 	private String ipAdress;
 	private RecieverController<T> controller;
-	private T remoteObject; 
+	private IProcessRequest<?,?,?,?> remoteObject; 
 	private Thread server;
 	
 	public RecieverBroker(int port, String ipAdress) {
@@ -14,7 +14,7 @@ public class RecieverBroker <T> {
 		this.ipAdress = ipAdress;
 	}
 	
-	public void registerRemoteObject(T remoteObject) {
+	public void registerRemoteObject(IProcessRequest<?,?,?,?> remoteObject) {
 		this.remoteObject = remoteObject;
 	}
 	

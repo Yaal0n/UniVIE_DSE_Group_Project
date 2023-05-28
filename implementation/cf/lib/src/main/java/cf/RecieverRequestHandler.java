@@ -12,18 +12,31 @@ import java.util.Queue;
 public class RecieverRequestHandler <T>implements Runnable {
 	private Invoker invoker;
 	private DatagramPacket currentPacket;
-	private int targetPort;
-	private String targetIP;
-	private T remoteObject;
+	private DatagramSocket socket;
+	private IProcessRequest<?,?,?,?> remoteObject;
 	
-	public RecieverRequestHandler(DatagramPacket packet,T remoteObject) {
-		
+	public RecieverRequestHandler(DatagramPacket packet, IProcessRequest<?,?,?,?> remoteObject, DatagramSocket socket) {
+		this.currentPacket = packet;
+		this.remoteObject = remoteObject;
+		this.socket = socket;
+		this.invoker = new Invoker(remoteObject);
 	}
 	
 	@Override
 	public void run() {
+		byte[] data = invoker.invoke(this.currentPacket.getData());
+		
+		InetAddress ip = currentPacket.getAddress();
+		int port = currentPacket.getPort();
+		
+		DatagramPacket response = new DatagramPacket(data,data.length,ip,port);
+		
+		try {
+			socket.send(response);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
 	}
 	
-	private void setTargetInfo(DatagramPacket packet){
-	}
 }

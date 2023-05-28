@@ -15,15 +15,19 @@ public class RecieverController <T> implements Runnable {
 	private DatagramSocket socket;
 	
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 
-	private BlockingQueue<DatagramPacket> toSend = new ArrayBlockingQueue<>(10);
+	private BlockingQueue<DatagramPacket> toSend = new ArrayBlockingQueue<>(10);  
 	
 	private boolean isClosed = false;
-	private Invoker invoker;
 	
-	public RecieverController(int port, String ipAdress,T remoteObject) {
+	private Invoker invoker;
+	private RecieverRequestHandler<T> handler;
+	private BlockingQueue<DatagramPacket> outGoing;
+	private IProcessRequest<?,?,?,?> remoteObject;
+	public RecieverController(int port, String ipAdress,IProcessRequest<?,?,?,?> remoteObject) {
 		this.port = port;
 		this.ipAdress = ipAdress;
-		this.invoker = new Invoker<T>(remoteObject);
+		this.outGoing = new ArrayBlockingQueue<>(10);
+		this.remoteObject = remoteObject;
 	}
 	
 	
@@ -36,13 +40,13 @@ public class RecieverController <T> implements Runnable {
 				DatagramPacket packet = new DatagramPacket(buffer,buffer.length);
 				System.out.println("Server is waiting...");
 				socket.receive(packet);
-				invoker.addNewJob(packet);
-		}
-		
-	
+				executor.execute(new RecieverRequestHandler<T>(packet,remoteObject,socket));
+			}
+			executor.shutdown();
 		}catch(IOException e) {
 			if(isClosed) {
 				System.out.println("Server is closed...");
+				executor.shutdown();
 			}
 			e.getStackTrace();
 		}
