@@ -7,7 +7,7 @@ import java.net.InetAddress;
 
 public class MainSender {
 
-	public static void main(String[] args) throws IOException, ClassNotFoundException {
+	public static void main(String[] args) throws IOException, ClassNotFoundException, InterruptedException {
 		/*
 		DatagramSocket clientSocket = new DatagramSocket();
 		
@@ -41,10 +41,12 @@ public class MainSender {
 		
 		CommunicationFramework cf = CommunicationFramework.getInstance();
 		SenderBroker senderBroker = cf.createSenderBroker("MSA", 3500, "localhost");
+		senderBroker.startRequestor();
+		MSForeCastProxy proxy = senderBroker.createForeCastProxy();
+		proxy.asynch_getCounter(1, "ping", false);
 		
-		
-		
-		
+		Thread.sleep(4000);
+		senderBroker.stop();
 		
 	}
 }

@@ -40,8 +40,14 @@ public class RequestorCoordinator implements Runnable{
 		while(!isClosed()) {
 			if(!this.toDo.isEmpty()) {
 				InvocationData currentInvoc = toDo.poll();
+				System.out.println("Coodrinator has polled an Invoc!");
+				System.out.println(currentInvoc.getIpAdress());
+				System.out.println(currentInvoc.getPort());
+				System.out.println(currentInvoc.getParams());
 			}
 		}
+		executor.shutdown();
+		System.out.println("Requestor is stopped!");
 	}
 	
 	private InstanceInfo performLookupInRegister(String targetID) {

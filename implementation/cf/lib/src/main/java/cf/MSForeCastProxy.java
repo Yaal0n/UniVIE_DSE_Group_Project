@@ -2,14 +2,21 @@ package cf;
 //MSForecast,MSExchange,MSProsumer
 //Integer,String,Boolean
 public class MSForeCastProxy{
+	private RequestorCoordinator coordinator;
+	private String ipAdress;
+	private int portNumber;
+	
+	public MSForeCastProxy(RequestorCoordinator coor) {
+		this.coordinator = coor;
+		this.ipAdress = "localhost";
+		this.portNumber = 1234;
+	}
+	
 	
 	public PollObject<?> asynch_getCounter(int param1,String param2,boolean param3) {
 		ParameterObject<Integer, String,Boolean> params = new ParameterObject<>(param1,param2,param3);
-		
-		
-		
-		//logik für übertragung.
-		
+		InvocationData invocData = new InvocationData(params,ipAdress,portNumber);
+		this.coordinator.submitTask(invocData);
 		return new PollObject<>();
 	}
 
