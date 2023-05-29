@@ -1,11 +1,10 @@
 
 package cf;
 
-import java.net.DatagramPacket;
-import java.util.concurrent.BlockingQueue;
+import java.io.IOException;
 
-public class Invoker extends Thread{
-	private BlockingQueue<DatagramPacket> toDo;
+
+public class Invoker <T>{
 	private IProcessRequest<?, ?, ?, ?> remoteObject;
 	
 
@@ -15,9 +14,28 @@ public class Invoker extends Thread{
 	
 	
 	public byte[] invoke(byte[] data) {
-		System.out.println("Invocation...");
-		remoteObject.process(null);
-		return new byte[1000];
+		ResponseMessage<T> response = new ResponseMessage<T>(null,null);
+		
+		try {
+			RequestMessage request = (RequestMessage) Marshaller.unmarshallReqeust(data);
+			ParameterObject params = request.getParameterObject();
+			System.out.println("Invoker: " + params);
+			
+			T result = (T) remoteObject.process(params);
+			
+			response.setResult(result);
+			response.setErrorCode(ErrorCode.OK);
+			byte[] test = Marshaller.marshallResponse(response);
+			ResponseMessage<?> testResponse = Marshaller.unmarshallResponse(test);
+			System.out.println(testResponse.getErrorCode());
+			System.out.println(testResponse.getResult());
+
+			return Marshaller.marshallResponse(response);
+			
+		} catch (ClassNotFoundException | IOException e) {
+			response.setErrorCode(ErrorCode.ERROR);
+			e.printStackTrace();
+		}
+		return null;
 	}	
-	
 }

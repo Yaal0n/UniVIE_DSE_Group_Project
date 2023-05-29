@@ -2,18 +2,16 @@ package cf;
 
 import java.io.Serializable;
 
-public class RequestMessage <T> extends Message implements Serializable{
-	private MethodName methodName ;
-	private ParameterObject params;
+public class RequestMessage extends Message implements Serializable{
+	private ParameterObject<?, ?, ?> params;
 	
-	public RequestMessage(InstanceInfo sender,InstanceInfo reciever,ParameterObject params,MethodName methodName) {
+	public RequestMessage(InstanceInfo sender,InstanceInfo reciever,ParameterObject<?, ?, ?> params) {
 		super(sender,reciever);
+		this.params = params;
 	}
 	
-	public MethodName getMethodType() {
-		return this.methodName;
-	}
-	public ParameterObject getParameterObject() {
+	
+	public ParameterObject<?, ?, ?> getParameterObject() {
 		return this.params;
 	}
 	public InstanceInfo getSenderInfo() {

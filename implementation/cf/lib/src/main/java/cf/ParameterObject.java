@@ -3,6 +3,7 @@ package cf;
 import java.io.Serializable;
 
 public class ParameterObject <T1,T2,T3> implements Serializable{
+	private static final long serialVersionUID = 1L;
 	private T1 param1;
 	private T2 param2;
 	private T3 param3;

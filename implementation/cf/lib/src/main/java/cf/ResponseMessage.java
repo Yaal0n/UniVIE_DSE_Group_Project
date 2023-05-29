@@ -17,4 +17,12 @@ public class ResponseMessage <T> extends Message implements Serializable{
 	public ErrorCode getErrorCode() {
 		return this.errorCode;
 	}
+	
+	public void setResult(T result) {
+		this.result = result;
+	}
+	
+	public void setErrorCode(ErrorCode code) {
+		this.errorCode = code;
+	}
 }
