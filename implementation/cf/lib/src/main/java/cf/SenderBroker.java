@@ -10,10 +10,23 @@ public class SenderBroker {
 	private RequestorCoordinator requestor = null;
 	
 	public SenderBroker(HashMap<String,InstanceInfo> register, String hostID, int port, String ip  ) {
-		
+		this.register = register;
+		this.hostID = hostID;
+		this.portNumber = port;
+		this.ipAdress = ip;
 	}
 	
-	public RequestorCoordinator createRequestor() {
+	public void createRequestor() {
+		this.requestor = new RequestorCoordinator(new HashMap<String,InstanceInfo>(),this.portNumber,this.ipAdress);
+		Thread requestorThread = new Thread(this.requestor);
+		requestorThread.start();
+	}
+	
+	public void stop() {
+		this.requestor.stop();
+	}
+	
+	public MSForeCastProxy createForeCastProxy() {
 		return null;
 	}
 }

@@ -17,20 +17,14 @@ public class Invoker <T>{
 		ResponseMessage<T> response = new ResponseMessage<T>(null,null);
 		
 		try {
-			RequestMessage request = (RequestMessage) Marshaller.unmarshallReqeust(data);
+			RequestMessage request = (RequestMessage) Marshaller.unmarshall(data);
 			ParameterObject params = request.getParameterObject();
 			System.out.println("Invoker: " + params);
 			
 			T result = (T) remoteObject.process(params);
-			
 			response.setResult(result);
 			response.setErrorCode(ErrorCode.OK);
-			byte[] test = Marshaller.marshallResponse(response);
-			ResponseMessage<?> testResponse = Marshaller.unmarshallResponse(test);
-			System.out.println(testResponse.getErrorCode());
-			System.out.println(testResponse.getResult());
-
-			return Marshaller.marshallResponse(response);
+			return Marshaller.marshall(response);
 			
 		} catch (ClassNotFoundException | IOException e) {
 			response.setErrorCode(ErrorCode.ERROR);
