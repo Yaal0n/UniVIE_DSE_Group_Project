@@ -17,6 +17,10 @@ public class InstanceInfo implements Serializable {
 	private String id;
 	
 	public InstanceInfo(InstanceType type,int port, String ip, String id) {
+		this.type = type;
+		this.port = port;
+		this.ip = ip;
+		this.id = id;
 	}
 
 	public InstanceType getType() {

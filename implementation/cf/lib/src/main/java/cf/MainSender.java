@@ -42,10 +42,12 @@ public class MainSender {
 		CommunicationFramework cf = CommunicationFramework.getInstance();
 		SenderBroker senderBroker = cf.createSenderBroker("MSA", 3500, "localhost");
 		senderBroker.startRequestor();
+		
 		MSForeCastProxy proxy = senderBroker.createForeCastProxy();
+		
 		proxy.asynch_getCounter(1, "ping", false);
 		
-		Thread.sleep(4000);
+		Thread.sleep(10000);
 		senderBroker.stop();
 		
 	}
