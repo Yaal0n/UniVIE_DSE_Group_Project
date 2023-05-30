@@ -1,4 +1,4 @@
-package MS_Exchange;
+package ms_exchange;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,6 +7,7 @@ import java.util.TimerTask;
 
 public class MsExchange implements Runnable {
 	List<Slot> availableSlots = new ArrayList<>();
+	int slotDurationInHours = 3;
 
 	public MsExchange(List<Slot> slots) {
 		super();

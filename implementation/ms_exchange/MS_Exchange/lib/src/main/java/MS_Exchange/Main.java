@@ -1,4 +1,4 @@
-package MS_Exchange;
+package ms_exchange;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -15,7 +15,7 @@ public class Main {
 	Properties properties;
 	List<MsExchange> exchangeInstances;
 
-	public void main(String[] args) {
+	public static void main(String[] args) {
 		// TODO Auto-generated method stub
 		ExecutorService executorService = Executors.newFixedThreadPool(3);
 

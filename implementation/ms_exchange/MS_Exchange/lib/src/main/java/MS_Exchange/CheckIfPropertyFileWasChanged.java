@@ -1,4 +1,4 @@
-package MS_Exchange;
+package ms_exchange;
 
 import java.util.Properties;
 
