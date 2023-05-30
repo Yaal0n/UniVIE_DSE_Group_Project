@@ -1,0 +1,36 @@
+package cf;
+
+import java.util.HashMap;
+
+public class CommunicationFramework  <T>{
+	private static CommunicationFramework instance = null;
+	private HashMap<String,InstanceInfo> register = null;
+	private NetworkScanner scanner = null;
+	
+	private CommunicationFramework() {
+		
+	}
+	
+	
+	public RecieverBroker createRecieverBroker(int port,String ipAdress) {
+		return new RecieverBroker(port,ipAdress);
+	}
+	
+	
+	public SenderBroker createSenderBroker(String instanceID,int port, String ip) {
+		return new SenderBroker(register,instanceID,port,ip);
+		
+	}
+	
+	public static CommunicationFramework getInstance() {
+		if(instance == null) {
+			instance = new CommunicationFramework();
+		}
+		return instance;
+	}
+	
+	private void startScanning() {
+		
+	}
+	
+}
