@@ -21,11 +21,4 @@ public class RequestMessage extends Message implements Serializable{
 	public InstanceInfo getRecieverInfo() {
 		return super.getReceiver();
 	}
-	
-	public void setUUID(String id) {
-		this.correlationID = id;
-	}
-	public String getUUID(String id) {
-		return this.correlationID;
-	}
 }

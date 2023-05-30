@@ -20,7 +20,9 @@ public class SenderRequestHandler {
 	
 	public byte[] send(DatagramPacket request){
 		byte[] buffer = new byte[1000];
+		
 		DatagramPacket response = new DatagramPacket(buffer,buffer.length);
+		
 		try {
 			socket.send(request);
 			System.out.println("Sender sendet packet!");
@@ -31,6 +33,8 @@ public class SenderRequestHandler {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}	
+		
+		
 		return response.getData();
 	}
 }

@@ -39,21 +39,22 @@ public class Requestor implements Runnable {
 		int currentTryCounter = 0;
 		DatagramPacket request = createRequestDatagramPacket();
 		byte[] responseByte = sender.send(request);
+		ResponseMessage myResponse = null;
 		
 		try {
 			ResponseMessage responseMessage = (ResponseMessage) Marshaller.unmarshall(responseByte);
 			
 			if(this.isReponseMyResponse(responseMessage)) {
-				
+				myResponse = responseMessage;
 			}
 			else {
 				synchronized(responseMap) {
-					responseMap.put(responseMessage.getCorrelationID(), responseMessage);
+					responseMap.put(responseMessage.getUUID(), responseMessage);
 				}
 				
 				long startTime = System.currentTimeMillis();
 		        long timeout = 5000; // Timeout von 5 Sekunden
-		        ResponseMessage myResponse = null;
+		      
 		        
 		        while (System.currentTimeMillis() - startTime < timeout) {
 		        	synchronized(responseMap) {
@@ -71,10 +72,9 @@ public class Requestor implements Runnable {
 		        		break;
 		        	}	
 		        }
-		        System.out.println("ResponseMessage UUID: " + myResponse.getCorrelationID());
-		        System.out.println("MY UUID: " + this.myUID);
-
 			}
+			System.out.println("ResponseMessage UUID: " + myResponse.getUUID());
+	        System.out.println("MY UUID: " + this.myUID);
 			
 			//retry		
 		} catch (ClassNotFoundException | IOException | InterruptedException e) {
@@ -84,15 +84,18 @@ public class Requestor implements Runnable {
 	
 	private DatagramPacket createRequestDatagramPacket() {
 		RequestMessage request = new RequestMessage(null,null,this.data.getParams());
+		request.setUUID(myUID);
+		
 		byte[] data = null;
 		InetAddress ip = null;
 		int portNumber = this.data.getPort();
+		
 		try {
 			data = Marshaller.marshall(request);
 			ip = InetAddress.getByName(this.data.getIpAdress());
 			}catch(IOException e) {
 				e.getStackTrace();
-			}
+		}
 		DatagramPacket packet = new DatagramPacket(data,data.length,ip,portNumber);
 		return packet;
 	}
@@ -102,10 +105,6 @@ public class Requestor implements Runnable {
 	}
 	
 	private boolean isReponseMyResponse(ResponseMessage responseMessage) {
-		return responseMessage.getCorrelationID().equals(myUID);
+		return responseMessage.getUUID().equals(myUID);
 	}
-	
-	
-	
-	
 }

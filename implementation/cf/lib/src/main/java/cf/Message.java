@@ -19,12 +19,11 @@ public class Message implements Serializable {
     public InstanceInfo getReceiver() {
         return receiver;
     }
-    
-    public void setCorrelationID(String id) {
+     
+    public void setUUID(String id) {
     	this.correlationID = id;
     }
-    
-    public String getCorrelationID() {
+    public String getUUID() {
     	return this.correlationID;
     }
 }
