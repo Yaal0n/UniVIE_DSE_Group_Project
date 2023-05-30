@@ -1,8 +1,13 @@
 package cf;
 
 import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.SocketException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -14,19 +19,35 @@ public class RequestorCoordinator implements Runnable{
 	
 	private int portNumber;
 	private String ipAdress;
+	private DatagramSocket socket;
 	
 	private boolean isClosed;
 	
 	private Queue<InvocationData> toDo;
 	
-	//Worker
+	
+	private Map<String, ResponseMessage> responseMap = Collections.synchronizedMap(new HashMap<>());
+	//private Map<String, PollObject> pollObjectMap = Collections.synchronizedMap(new HashMap<>());
+	//EQUALS
+	
+	private InstanceInfo senderInfos;
+	
 	
 	public RequestorCoordinator(HashMap<String, InstanceInfo> register,int port, String ip) {
 		this.register = register;
 		this.portNumber = port;
+
 		this.ipAdress = ip;
 		this.isClosed = false;
 		this.toDo = new LinkedList<InvocationData>();
+		
+		try {
+			this.socket = new DatagramSocket();
+		} catch (SocketException e) {
+			e.printStackTrace();
+		}
+		
+		this.senderInfos = new InstanceInfo(InstanceType.MSForecast,this.portNumber,this.ipAdress,"12313");
 	}
 	
 	
@@ -40,10 +61,11 @@ public class RequestorCoordinator implements Runnable{
 		while(!isClosed()) {
 			if(!this.toDo.isEmpty()) {
 				InvocationData currentInvoc = toDo.poll();
-				System.out.println("Coodrinator has polled an Invoc!");
-				System.out.println(currentInvoc.getIpAdress());
-				System.out.println(currentInvoc.getPort());
-				System.out.println(currentInvoc.getParams());
+				String uuid = UUIDGenerator.generateUUID(responseMap);
+				currentInvoc.setUUID(uuid);
+				Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos);
+				req.setResponseMap(responseMap);
+				executor.execute(req);
 			}
 		}
 		executor.shutdown();

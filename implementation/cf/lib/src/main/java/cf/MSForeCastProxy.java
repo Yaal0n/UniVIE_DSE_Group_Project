@@ -8,16 +8,17 @@ public class MSForeCastProxy{
 	
 	public MSForeCastProxy(RequestorCoordinator coor) {
 		this.coordinator = coor;
-		this.ipAdress = "localhost";
-		this.portNumber = 1234;
+		this.ipAdress = "localhost";//provisorisch
+		this.portNumber = 1234; //provisorisch
 	}
 	
 	
 	public PollObject<?> asynch_getCounter(int param1,String param2,boolean param3) {
+		PollObject pollObject = new PollObject();
 		ParameterObject<Integer, String,Boolean> params = new ParameterObject<>(param1,param2,param3);
 		InvocationData invocData = new InvocationData(params,ipAdress,portNumber);
+		invocData.setPollObject(pollObject);
 		this.coordinator.submitTask(invocData);
-		return new PollObject<>();
+		return pollObject;
 	}
-
 }
