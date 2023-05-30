@@ -1,4 +1,4 @@
-package MS_Exchange;
+package ms_exchange;
 
 import java.io.FileInputStream;
 import java.io.IOException;
