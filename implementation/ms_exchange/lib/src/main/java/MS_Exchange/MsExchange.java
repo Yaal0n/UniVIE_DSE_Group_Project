@@ -7,11 +7,25 @@ import java.util.TimerTask;
 
 public class MsExchange implements Runnable {
 	List<Slot> availableSlots = new ArrayList<>();
+	int slotsAmount;
 	int slotDurationInHours = 3;
 
-	public MsExchange(List<Slot> slots) {
+	public MsExchange(int slotsAmount) {
 		super();
-		this.availableSlots = slots;
+		this.slotsAmount = slotsAmount;
+	}
+
+	public void start() {
+		System.out.println("jsdjf");
+		Timer timer = new Timer();
+		timer.scheduleAtFixedRate(new TimerTask() {
+			@Override
+			public void run() {
+				System.out.println("SlotSize: " + availableSlots.size());
+				for (int i = 0; i < availableSlots.size(); ++i)
+					availableSlots.get(i).run();
+			}
+		}, 0, 60);
 	}
 
 	@Override

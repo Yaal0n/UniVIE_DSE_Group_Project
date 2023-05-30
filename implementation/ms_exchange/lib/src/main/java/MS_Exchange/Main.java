@@ -55,7 +55,7 @@ public class Main {
 			Slot slot = new Slot();
 			slots.add(slot);
 		}
-		Runnable newInstance = new MsExchange(slots);
+		Runnable newInstance = new MsExchange(3);
 		while (true) {
 			System.out.println("Create new Slots");
 			newInstance.run();
