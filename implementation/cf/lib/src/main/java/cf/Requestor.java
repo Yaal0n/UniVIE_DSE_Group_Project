@@ -38,48 +38,50 @@ public class Requestor implements Runnable {
 	public void run() {
 		int currentTryCounter = 0;
 		DatagramPacket request = createRequestDatagramPacket();
-		byte[] responseByte = sender.send(request);
 		ResponseMessage myResponse = null;
-		
-		try {
-			ResponseMessage responseMessage = (ResponseMessage) Marshaller.unmarshall(responseByte);
-			
-			if(this.isReponseMyResponse(responseMessage)) {
-				myResponse = responseMessage;
-			}
-			else {
-				System.out.println("TESTTSATATASTTAASTTS");
-				synchronized(responseMap) {
-					responseMap.put(responseMessage.getUUID(), responseMessage);
-				}
+			try {
 				
-				long startTime = System.currentTimeMillis();
-		        long timeout = 5000; // Timeout von 5 Sekunden
-		      
-		        
-		        while (System.currentTimeMillis() - startTime < timeout) {
-		        	synchronized(responseMap) {
-		        		myResponse = responseMap.get(myUID);
-		        	}
-		        	if(myResponse == null) {
-		        		Thread.sleep(100);
-		        	}
-		        	else {
-		        		this.rightResponseRecieved = true;
-		        		synchronized(responseMap) {
-		        			responseMap.remove(myUID);
-		        		}
-		        		break;
-		        	}	
-		        }
+			int tries = 0;	
+			while(!this.rightResponseRecieved && this.MAX_RETRIES > tries) {
+				tries++;
+				
+				this.sender = new SenderRequestHandler(data.getPort(),data.getIpAdress(),socket);
+				byte[] newResponseByte = sender.send(request);
+				ResponseMessage responseMessage = (ResponseMessage) Marshaller.unmarshall(newResponseByte);
+				
+				if(this.isReponseMyResponse(responseMessage)) {
+					myResponse = responseMessage;
+					this.rightResponseRecieved = true;
+					break;
+				}else {
+					if(responseMessage.getErrorCode() != ErrorCode.ERROR) {
+						synchronized(responseMap) {
+							responseMap.put(responseMessage.getUUID(), responseMessage);
+						}
+					}
+					long startTime = System.currentTimeMillis();
+			        long timeout = 5000; 
+			        
+					 while (System.currentTimeMillis() - startTime < timeout) {
+				        	synchronized(responseMap) {
+				        		myResponse = responseMap.get(myUID);
+				        	}
+				        	if(myResponse == null) {
+				        		Thread.sleep(100);
+				        	}
+				        	else {
+				        		this.rightResponseRecieved = true;
+				        		synchronized(responseMap) {
+				        			responseMap.remove(myUID);
+				        		}
+				        		break;
+				        	}
+					 }
+				}
 			}
-			System.out.println("ResponseMessage UUID: " + myResponse.getUUID());
-	        System.out.println("MY UUID: " + this.myUID);
-			
-			//retry		
-		} catch (ClassNotFoundException | IOException | InterruptedException e) {
-			e.printStackTrace();
-		}
+			}catch(IOException | InterruptedException | ClassNotFoundException e) {
+				e.getStackTrace();
+			}
 	}
 	
 	private DatagramPacket createRequestDatagramPacket() {
@@ -107,4 +109,9 @@ public class Requestor implements Runnable {
 	private boolean isReponseMyResponse(ResponseMessage responseMessage) {
 		return responseMessage.getUUID().equals(myUID);
 	}
+	
+	
+	
+	
+	
 }
