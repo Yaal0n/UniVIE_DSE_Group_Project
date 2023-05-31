@@ -12,16 +12,12 @@ public class SenderRequestHandler {
 	private int port;
 	private String ipAdress;
 	private DatagramSocket socket;
+	private InstanceInfo senderInfo;
 	
 	public SenderRequestHandler(int port, String ip, DatagramSocket socket) {
 		this.port = port;
 		this.ipAdress = ip;
-		//this.socket = socket;
-		try {//unsicher
-			this.socket = new DatagramSocket();
-		} catch (SocketException e) {
-			e.printStackTrace();
-		}
+		this.socket = socket;
 	}
 	
 	public byte[] send(DatagramPacket request){
@@ -31,26 +27,14 @@ public class SenderRequestHandler {
 		
 		try {
 			socket.send(request);
-			System.out.println("Sender sendet packet!");
-			socket.setSoTimeout(5000);
-			
-			socket.receive(response); //muss nicht seiner sein!
-			System.out.println("Sender recieved packet!");
+			System.out.println(Thread.currentThread().getName() + " sendet a packet!");
 			
 		} catch (IOException e) {
-			System.out.println("No package recieved!");
-			ResponseMessage<String> errorResponse = this.createErrorResponseMessage();
-			try {
-				this.socket.close();
-				return Marshaller.marshall(errorResponse);
-			} catch (IOException e1) {
-				e1.printStackTrace();
-			}
+			System.out.println("Socket got Closed!!!");
 		}
-		this.socket.close();
 		return response.getData();
 	}
-	
+
 	private ResponseMessage<String> createErrorResponseMessage() {
 		ResponseMessage<String> response = new ResponseMessage<String>(null,null);
 		response.setErrorCode(ErrorCode.ERROR);

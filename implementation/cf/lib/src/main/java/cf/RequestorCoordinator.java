@@ -3,7 +3,9 @@ package cf;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.net.InetAddress;
 import java.net.SocketException;
+import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -25,6 +27,7 @@ public class RequestorCoordinator implements Runnable{
 	
 	private Queue<InvocationData> toDo;
 	
+	private ResponseKeeper keeper;
 	
 	private Map<String, ResponseMessage> responseMap = Collections.synchronizedMap(new HashMap<>());
 	//private Map<String, PollObject> pollObjectMap = Collections.synchronizedMap(new HashMap<>());
@@ -42,12 +45,15 @@ public class RequestorCoordinator implements Runnable{
 		this.toDo = new LinkedList<InvocationData>();
 		
 		try {
-			this.socket = new DatagramSocket();
-		} catch (SocketException e) {
+			this.socket = new DatagramSocket(port,InetAddress.getByName(ip));
+		} catch (SocketException | UnknownHostException e) {
 			e.printStackTrace();
 		}
 		
 		this.senderInfos = new InstanceInfo(InstanceType.MSForecast,this.portNumber,this.ipAdress,"12313");
+		
+		this.keeper = new ResponseKeeper(responseMap,this.socket); //maybe own socket idk
+		
 	}
 	
 	
@@ -58,6 +64,7 @@ public class RequestorCoordinator implements Runnable{
 	
 	@Override
 	public void run() {
+		new Thread(this.keeper).start();
 		while(!isClosed()) {
 			if(!this.toDo.isEmpty()) {
 				InvocationData currentInvoc = toDo.poll();
@@ -69,9 +76,12 @@ public class RequestorCoordinator implements Runnable{
 			}
 		}
 		executor.shutdown();
+		this.keeper.close();
+		this.socket.close();
 		System.out.println("Requestor is stopped!");
 	}
-	
+
+
 	private InstanceInfo performLookupInRegister(String targetID) {
 		return null;
 	}

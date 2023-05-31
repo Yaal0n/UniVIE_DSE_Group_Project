@@ -39,53 +39,41 @@ public class Requestor implements Runnable {
 		int currentTryCounter = 0;
 		DatagramPacket request = createRequestDatagramPacket();
 		ResponseMessage myResponse = null;
-			try {
-				
+			try {	
 			int tries = 0;	
 			while(!this.rightResponseRecieved && this.MAX_RETRIES > tries) {
 				tries++;
 				
 				this.sender = new SenderRequestHandler(data.getPort(),data.getIpAdress(),socket);
-				byte[] newResponseByte = sender.send(request);
-				ResponseMessage responseMessage = (ResponseMessage) Marshaller.unmarshall(newResponseByte);
-				
-				if(this.isReponseMyResponse(responseMessage)) {
-					myResponse = responseMessage;
-					this.rightResponseRecieved = true;
-					break;
-				}else {
-					if(responseMessage.getErrorCode() != ErrorCode.ERROR) {
-						synchronized(responseMap) {
-							responseMap.put(responseMessage.getUUID(), responseMessage);
-						}
-					}
-					long startTime = System.currentTimeMillis();
-			        long timeout = 5000; 
-			        
-					 while (System.currentTimeMillis() - startTime < timeout) {
+				sender.send(request);
+				//ResponseMessage responseMessage = (ResponseMessage) Marshaller.unmarshall(newResponseByte);
+			
+				long startTime = System.currentTimeMillis();
+				 while (System.currentTimeMillis() - startTime < TIMEOUT) {//checking the Hashmap for korrekt response
+				       	synchronized(responseMap) {
+				        	myResponse = responseMap.get(myUID);
+				        }
+				        if(myResponse == null) {
+				        	Thread.sleep(100);
+				        }
+				        else {
+				        	this.rightResponseRecieved = true;
 				        	synchronized(responseMap) {
-				        		myResponse = responseMap.get(myUID);
-				        	}
-				        	if(myResponse == null) {
-				        		Thread.sleep(100);
-				        	}
-				        	else {
-				        		this.rightResponseRecieved = true;
-				        		synchronized(responseMap) {
-				        			responseMap.remove(myUID);
-				        		}
-				        		break;
-				        	}
+				        		responseMap.remove(myUID);
+				    			System.out.println(Thread.currentThread().getName() + " has recieved his package!");
+				        	 }
+				        	break;
+				        }
 					 }
 				}
-			}
-			}catch(IOException | InterruptedException | ClassNotFoundException e) {
+			}catch(InterruptedException e) {
 				e.getStackTrace();
 			}
+			System.out.println(Thread.currentThread().getName() + " is finished!");
 	}
 	
 	private DatagramPacket createRequestDatagramPacket() {
-		RequestMessage request = new RequestMessage(null,null,this.data.getParams());
+		RequestMessage request = new RequestMessage(this.senderInfo,null,this.data.getParams());
 		request.setUUID(myUID);
 		
 		byte[] data = null;
@@ -95,14 +83,14 @@ public class Requestor implements Runnable {
 		try {
 			data = Marshaller.marshall(request);
 			ip = InetAddress.getByName(this.data.getIpAdress());
-			}catch(IOException e) {
-				e.getStackTrace();
+		}catch(IOException e) {
+			e.getStackTrace();
 		}
 		DatagramPacket packet = new DatagramPacket(data,data.length,ip,portNumber);
 		return packet;
 	}
 	
-	public void setResponseMap( Map<String, ResponseMessage> responseMap) {
+	public void setResponseMap(Map<String, ResponseMessage> responseMap) {
 		this.responseMap = responseMap;
 	}
 	

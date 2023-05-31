@@ -2,6 +2,8 @@
 package cf;
 
 import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.InetAddress;
 
 
 public class Invoker <T>{
@@ -13,7 +15,7 @@ public class Invoker <T>{
 	}
 	
 	
-	public byte[] invoke(byte[] data) {
+	public DatagramPacket invoke(byte[] data) {
 		ResponseMessage<T> response = new ResponseMessage<T>(null,null);
 		
 		try {
@@ -22,9 +24,13 @@ public class Invoker <T>{
 			ParameterObject params = request.getParameterObject();
 			
 			T result = (T) remoteObject.process(params);
+			
 			response.setResult(result);
+			
 			response.setErrorCode(ErrorCode.OK);
-			return Marshaller.marshall(response);
+			
+			DatagramPacket packet = this.createDatagramPacket(response, request);
+			return packet;
 			
 		} catch (ClassNotFoundException | IOException e) {
 			response.setErrorCode(ErrorCode.ERROR);
@@ -32,4 +38,13 @@ public class Invoker <T>{
 		}
 		return null;
 	}	
+	
+	private DatagramPacket createDatagramPacket(ResponseMessage response,RequestMessage request) throws IOException {
+		
+		byte[] responseByte = Marshaller.marshall(response);
+		DatagramPacket packet = new DatagramPacket(responseByte,responseByte.length);
+		packet.setAddress(InetAddress.getByName(request.getSenderInfo().getIp()));
+		packet.setPort(request.getSenderInfo().getPort());
+		return packet;
+	}
 }

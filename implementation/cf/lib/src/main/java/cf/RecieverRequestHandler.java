@@ -24,19 +24,12 @@ public class RecieverRequestHandler <T>implements Runnable {
 	
 	@Override
 	public void run() {
-		byte[] data = invoker.invoke(this.currentPacket.getData());
-		
-		InetAddress ip = currentPacket.getAddress();
-		int port = currentPacket.getPort();
-		
-		DatagramPacket response = new DatagramPacket(data,data.length,ip,port);
-		
+		DatagramPacket response = invoker.invoke(this.currentPacket.getData());
 		try {
 			socket.send(response);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-		
 	}
 	
 }
