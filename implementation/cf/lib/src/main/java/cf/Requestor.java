@@ -48,6 +48,7 @@ public class Requestor implements Runnable {
 				myResponse = responseMessage;
 			}
 			else {
+				System.out.println("TESTTSATATASTTAASTTS");
 				synchronized(responseMap) {
 					responseMap.put(responseMessage.getUUID(), responseMessage);
 				}
@@ -60,7 +61,6 @@ public class Requestor implements Runnable {
 		        	synchronized(responseMap) {
 		        		myResponse = responseMap.get(myUID);
 		        	}
-		        	
 		        	if(myResponse == null) {
 		        		Thread.sleep(100);
 		        	}

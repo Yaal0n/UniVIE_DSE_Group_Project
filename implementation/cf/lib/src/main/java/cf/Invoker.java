@@ -17,12 +17,9 @@ public class Invoker <T>{
 		ResponseMessage<T> response = new ResponseMessage<T>(null,null);
 		
 		try {
-			RequestMessage request = (RequestMessage) Marshaller.unmarshall(data);
-			System.out.println("Invoker UUID: " + request.getUUID());
-			
+			RequestMessage request = (RequestMessage) Marshaller.unmarshall(data);			
 			response.setUUID(request.getUUID());
 			ParameterObject params = request.getParameterObject();
-			System.out.println("Invoker: " + params);
 			
 			T result = (T) remoteObject.process(params);
 			response.setResult(result);
