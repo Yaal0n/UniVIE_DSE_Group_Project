@@ -34,6 +34,7 @@ public class ResponseKeeper implements Runnable{
 				if(responseMessage.getDiscoveryType() == DiscoveryStatus.DISCOVERY) {
 					InstanceInfo recieverInfo = responseMessage.getReceiver();
 					this.serviceRegister.put(recieverInfo.getType(), recieverInfo);
+					System.out.println("keeper bekam das Discovery Packet!");
 				}
 				else this.responseMap.put(responseMessage.getUUID(), responseMessage);
 				

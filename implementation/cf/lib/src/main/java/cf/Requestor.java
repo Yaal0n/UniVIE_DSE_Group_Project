@@ -25,12 +25,13 @@ public class Requestor implements Runnable {
 	private Map<String, ResponseMessage> responseMap;
 	private Map<InstanceType,InstanceInfo> serviceRegister;
 	
+	private InstanceInfo reciever;
 	
 	public Requestor(InvocationData data,DatagramSocket socket,InstanceInfo senderInfo,Map<InstanceType,InstanceInfo> register) {
 		this.data = data;
 		this.socket = socket;
 		this.senderInfo = senderInfo;
-		this.sender = new SenderRequestHandler(data.getPort(),data.getIpAdress(),socket);
+		//this.sender = new SenderRequestHandler(data,socket);
 		this.myUID = data.getUUID();
 		this.serviceRegister = register;
 	}
@@ -40,19 +41,17 @@ public class Requestor implements Runnable {
 		int currentTryCounter = 0;
 		DatagramPacket request = createRequestDatagramPacket();
 		ResponseMessage myResponse = null;
-		InstanceInfo reciever = this.checkRegisterForRecieverInfo();
+		this.reciever = this.checkRegisterForRecieverInfo();
 		
-		if(reciever == null)
+		if(this.reciever == null)
 			return;
-		
-		
 		
 			try {	
 			int tries = 0;	
 			while(!this.rightResponseRecieved && this.MAX_RETRIES > tries) {
 				tries++;
 				
-				this.sender = new SenderRequestHandler(data.getPort(),data.getIpAdress(),socket);
+				this.sender = new SenderRequestHandler(reciever.getPort(),reciever.getIp(),socket);
 				sender.send(request);
 			
 				long startTime = System.currentTimeMillis();
@@ -85,11 +84,11 @@ public class Requestor implements Runnable {
 		
 		byte[] data = null;
 		InetAddress ip = null;
-		int portNumber = this.data.getPort();
+		int portNumber = this.reciever.getPort();
 		
 		try {
 			data = Marshaller.marshall(request);
-			ip = InetAddress.getByName(this.data.getIpAdress());
+			ip = InetAddress.getByName(this.reciever.getIp());
 		}catch(IOException e) {
 			e.getStackTrace();
 		}

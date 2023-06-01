@@ -33,6 +33,7 @@ public class NetworkScanner implements Runnable{
 			byte[] data = Marshaller.marshall(discoveryRequest);
 			DatagramPacket packet = new DatagramPacket(data,data.length,InetAddress.getByName("localhost"),rangeBegin);
 			socket.send(packet);
+			
 			++rangeBegin;
 		}
 	}

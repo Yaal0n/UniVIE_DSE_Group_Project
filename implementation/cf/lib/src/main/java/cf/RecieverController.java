@@ -10,8 +10,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class RecieverController <T> implements Runnable {
-	private int port;
-	private String ipAdress;
 	private DatagramSocket socket;
 	
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 
@@ -33,10 +31,11 @@ public class RecieverController <T> implements Runnable {
 	@Override
 	public void run() {
 		try {
-			socket = new DatagramSocket(port,InetAddress.getByName(ipAdress));
+			socket = new DatagramSocket(hostInfos.getPort(),InetAddress.getByName(hostInfos.getIp()));
 			while(!this.isClosed()) {
 				byte[] buffer = new byte[1000];
 				DatagramPacket packet = new DatagramPacket(buffer,buffer.length);
+
 				System.out.println("Server is waiting...");
 				socket.receive(packet);
 				System.out.println("Server has recieved Packet...");

@@ -28,6 +28,7 @@ public class Invoker <T>{
 				response.setDiscoveryType(DiscoveryStatus.DISCOVERY);
 				response.setRecieverInfo(this.myHostInfos);
 				packet = this.createDatagramPacket(response, request);
+				System.out.println("Invoker hat das Discovery Packet bearbeitete!");
 				return packet;
 			}
 			

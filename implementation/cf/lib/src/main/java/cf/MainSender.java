@@ -19,7 +19,7 @@ public class MainSender {
 		
 		MSForeCastProxy proxy = senderBroker.createForeCastProxy();
 		
-		for(int x = 0 ; x < 100; ++x) { 
+		for(int x = 0 ; x < 1; ++x) { 
 			proxy.asynch_getCounter(x, "ping", false);
 		}
 		Thread.sleep(10000);
