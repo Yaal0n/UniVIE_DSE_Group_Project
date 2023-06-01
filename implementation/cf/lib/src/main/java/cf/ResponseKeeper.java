@@ -10,12 +10,14 @@ import java.util.Map;
 //TESTING for only one Socket.
 public class ResponseKeeper implements Runnable{
 	private Map<String, ResponseMessage> responseMap;
+	private Map<InstanceType,InstanceInfo> serviceRegister;
 	private DatagramSocket socket;
 	private boolean isClosed = false; 
 	
-	public ResponseKeeper(Map<String, ResponseMessage> map , DatagramSocket socket) {
+	public ResponseKeeper(Map<String, ResponseMessage> map , DatagramSocket socket,Map<InstanceType,InstanceInfo> register) {
 		this.responseMap = map;
 		this.socket = socket;
+		this.serviceRegister = register;
 	}
 
 	@Override
@@ -28,9 +30,13 @@ public class ResponseKeeper implements Runnable{
 				socket.receive(response);
 				System.out.println("ResponseKeeper got a Packet!");
 				ResponseMessage<?> responseMessage = (ResponseMessage<?>) Marshaller.unmarshall(response.getData());
-				synchronized(responseMap) {
-					this.responseMap.put(responseMessage.getUUID(), responseMessage);
+				
+				if(responseMessage.getDiscoveryType() == DiscoveryStatus.DISCOVERY) {
+					InstanceInfo recieverInfo = responseMessage.getReceiver();
+					this.serviceRegister.put(recieverInfo.getType(), recieverInfo);
 				}
+				else this.responseMap.put(responseMessage.getUUID(), responseMessage);
+				
 			}catch (IOException | ClassNotFoundException e) {
 				if(isClosed)
 					System.out.println("ResponseKeeper finished!");

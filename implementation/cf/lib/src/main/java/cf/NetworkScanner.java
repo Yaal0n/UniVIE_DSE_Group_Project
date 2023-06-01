@@ -26,8 +26,8 @@ public class NetworkScanner implements Runnable{
 	
 	
 	private void scanNetwork() throws IOException {
-		int rangeBegin = 3000;
-		int rangeEnd = 3100;
+		int rangeBegin = 4000;
+		int rangeEnd = 4100;
 		while(rangeBegin != rangeEnd){
 			RequestMessage discoveryRequest = this.createDiscoveryReqeust();
 			byte[] data = Marshaller.marshall(discoveryRequest);
@@ -47,7 +47,10 @@ public class NetworkScanner implements Runnable{
 	
 	@Override
 	public void run() {
-		
+		try {
+			this.scanNetwork();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
-	
 }

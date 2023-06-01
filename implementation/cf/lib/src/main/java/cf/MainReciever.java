@@ -6,7 +6,8 @@ public class MainReciever {
 		
 		
 		CommunicationFramework<?> cf = CommunicationFramework.getInstance();
-		RecieverBroker<?> reciever = cf.createRecieverBroker(1234, "localhost");
+		RecieverBroker<?> reciever = cf.createRecieverBroker(4010, "localhost",InstanceType.MSForecast);
+		
 		IProcessRequest<Integer, String, Boolean, String> remoteObject = new RemoteObject();
 		reciever.registerRemoteObject(remoteObject);
 		reciever.startListening();

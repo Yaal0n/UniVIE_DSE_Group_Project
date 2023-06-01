@@ -33,4 +33,7 @@ public class Message implements Serializable {
     public DiscoveryStatus getDiscoveryType() {
     	return this.discoveryState;
     }
+    public void setRecieverInfo(InstanceInfo info) {
+    	this.receiver = info;
+    }
 }

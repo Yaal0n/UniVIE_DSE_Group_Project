@@ -15,7 +15,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class RequestorCoordinator implements Runnable{
-	private HashMap<String, InstanceInfo> register = null;
 	private String senderId = null;
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 
 	private NetworkScanner netScanner;
@@ -40,7 +39,6 @@ public class RequestorCoordinator implements Runnable{
 	
 	
 	public RequestorCoordinator(HashMap<String, InstanceInfo> register,int port, String ip) {
-		this.register = register;
 		this.portNumber = port;
 
 		this.ipAdress = ip;
@@ -53,9 +51,10 @@ public class RequestorCoordinator implements Runnable{
 			e.printStackTrace();
 		}
 		
-		this.senderInfos = new InstanceInfo(InstanceType.MSForecast,this.portNumber,this.ipAdress,"12313");
+		//das muss weg
+		this.senderInfos = new InstanceInfo(InstanceType.MSForecast,this.portNumber,this.ipAdress);
 		
-		this.keeper = new ResponseKeeper(responseMap,this.socket); //maybe own socket idk
+		this.keeper = new ResponseKeeper(responseMap,this.socket,this.serviceRegister); //maybe own socket idk
 		
 		this.netScanner = new NetworkScanner(this.socket,this.serviceRegister,this.senderInfos);
 		
@@ -76,7 +75,7 @@ public class RequestorCoordinator implements Runnable{
 				InvocationData currentInvoc = toDo.poll();
 				String uuid = UUIDGenerator.generateUUID();
 				currentInvoc.setUUID(uuid);
-				Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos);
+				Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos,this.serviceRegister);
 				req.setResponseMap(responseMap);
 				executor.execute(req);
 			}

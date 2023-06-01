@@ -13,7 +13,7 @@ public class Requestor implements Runnable {
 	private InstanceInfo senderInfo;
 	
 	private final int MAX_RETRIES = 5;
-	private final int TIMEOUT = 5000;
+	private final int TIMEOUT = 10000;
 	
 	private DatagramSocket socket;
 	
@@ -23,15 +23,16 @@ public class Requestor implements Runnable {
 	private String myUID = null;
 	
 	private Map<String, ResponseMessage> responseMap;
+	private Map<InstanceType,InstanceInfo> serviceRegister;
 	
 	
-	
-	public Requestor(InvocationData data,DatagramSocket socket,InstanceInfo senderInfo) {
+	public Requestor(InvocationData data,DatagramSocket socket,InstanceInfo senderInfo,Map<InstanceType,InstanceInfo> register) {
 		this.data = data;
 		this.socket = socket;
 		this.senderInfo = senderInfo;
 		this.sender = new SenderRequestHandler(data.getPort(),data.getIpAdress(),socket);
 		this.myUID = data.getUUID();
+		this.serviceRegister = register;
 	}
 	
 	@Override
@@ -39,6 +40,13 @@ public class Requestor implements Runnable {
 		int currentTryCounter = 0;
 		DatagramPacket request = createRequestDatagramPacket();
 		ResponseMessage myResponse = null;
+		InstanceInfo reciever = this.checkRegisterForRecieverInfo();
+		
+		if(reciever == null)
+			return;
+		
+		
+		
 			try {	
 			int tries = 0;	
 			while(!this.rightResponseRecieved && this.MAX_RETRIES > tries) {
@@ -46,7 +54,6 @@ public class Requestor implements Runnable {
 				
 				this.sender = new SenderRequestHandler(data.getPort(),data.getIpAdress(),socket);
 				sender.send(request);
-				//ResponseMessage responseMessage = (ResponseMessage) Marshaller.unmarshall(newResponseByte);
 			
 				long startTime = System.currentTimeMillis();
 				 while (System.currentTimeMillis() - startTime < TIMEOUT) {//checking the Hashmap for korrekt response
@@ -96,6 +103,15 @@ public class Requestor implements Runnable {
 	
 	private boolean isReponseMyResponse(ResponseMessage responseMessage) {
 		return responseMessage.getUUID().equals(myUID);
+	}
+	
+	private InstanceInfo checkRegisterForRecieverInfo() {
+		long startTime = System.currentTimeMillis();
+		while (System.currentTimeMillis() - startTime < TIMEOUT) {
+			if(this.serviceRegister.containsKey(this.data.getServiceType()))
+				return this.serviceRegister.get(this.data.getServiceType());
+		}
+		return null;
 	}
 	
 	

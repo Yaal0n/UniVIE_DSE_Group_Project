@@ -14,12 +14,13 @@ public class RecieverRequestHandler <T>implements Runnable {
 	private DatagramPacket currentPacket;
 	private DatagramSocket socket;
 	private IProcessRequest<?,?,?,?> remoteObject;
-	
-	public RecieverRequestHandler(DatagramPacket packet, IProcessRequest<?,?,?,?> remoteObject, DatagramSocket socket) {
+	private InstanceInfo hostInfos;
+	public RecieverRequestHandler(DatagramPacket packet, IProcessRequest<?,?,?,?> remoteObject, DatagramSocket socket,InstanceInfo hostInfos) {
 		this.currentPacket = packet;
 		this.remoteObject = remoteObject;
 		this.socket = socket;
-		this.invoker = new Invoker(remoteObject);
+		this.hostInfos = hostInfos;
+		this.invoker = new Invoker(remoteObject,this.hostInfos);
 	}
 	
 	@Override

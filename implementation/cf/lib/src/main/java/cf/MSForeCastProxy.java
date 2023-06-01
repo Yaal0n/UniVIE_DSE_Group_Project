@@ -18,6 +18,7 @@ public class MSForeCastProxy{
 		ParameterObject<Integer, String,Boolean> params = new ParameterObject<>(param1,param2,param3);
 		InvocationData invocData = new InvocationData(params,ipAdress,portNumber);
 		invocData.setPollObject(pollObject);
+		invocData.setServiceType(InstanceType.MSForecast);
 		this.coordinator.submitTask(invocData);
 		return pollObject;
 	}

@@ -12,8 +12,8 @@ public class CommunicationFramework  <T>{
 	}
 	
 	
-	public RecieverBroker createRecieverBroker(int port,String ipAdress) {
-		return new RecieverBroker(port,ipAdress);
+	public RecieverBroker createRecieverBroker(int port,String ipAdress,InstanceType msType) {
+		return new RecieverBroker(port,ipAdress,msType);
 	}
 	
 	
