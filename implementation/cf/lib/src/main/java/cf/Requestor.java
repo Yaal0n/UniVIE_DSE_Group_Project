@@ -39,9 +39,10 @@ public class Requestor implements Runnable {
 	@Override
 	public void run() {
 		int currentTryCounter = 0;
-		DatagramPacket request = createRequestDatagramPacket();
-		ResponseMessage myResponse = null;
 		this.reciever = this.checkRegisterForRecieverInfo();
+		
+		ResponseMessage myResponse = null;
+		DatagramPacket request = createRequestDatagramPacket();
 		
 		if(this.reciever == null)
 			return;
