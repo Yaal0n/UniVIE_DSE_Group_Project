@@ -6,6 +6,7 @@ public class Message implements Serializable {
 	private InstanceInfo sender;
     private InstanceInfo receiver;
     private String correlationID;
+    private DiscoveryStatus discoveryState = DiscoveryStatus.NOT_DISCOVERY;
     
     public Message(InstanceInfo sender, InstanceInfo receiver) {
         this.sender = sender;
@@ -25,5 +26,11 @@ public class Message implements Serializable {
     }
     public String getUUID() {
     	return this.correlationID;
+    }
+    public void setDiscoveryType(DiscoveryStatus state) {
+    	this.discoveryState = state;
+    }
+    public DiscoveryStatus getDiscoveryType() {
+    	return this.discoveryState;
     }
 }

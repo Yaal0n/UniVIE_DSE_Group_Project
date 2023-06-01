@@ -6,7 +6,7 @@ public class InvocationData {
 	private String ipAdress;
 	private int port;
 	private String correlationID;
-	
+	private InstanceType serviceType;
 	private PollObject pollObject;
 	
 	public InvocationData(ParameterObject<?,?,?> params, String ip, int port) {
@@ -35,5 +35,12 @@ public class InvocationData {
 	}
 	public String getUUID() {
 		return this.correlationID;
+	}
+	public void setServiceType(InstanceType type) {
+		this.serviceType = type;
+	}
+	
+	public InstanceType getServiceType() {
+		return this.serviceType;
 	}
 }

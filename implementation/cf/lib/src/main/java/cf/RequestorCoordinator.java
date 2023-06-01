@@ -18,6 +18,8 @@ public class RequestorCoordinator implements Runnable{
 	private HashMap<String, InstanceInfo> register = null;
 	private String senderId = null;
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 
+	private NetworkScanner netScanner;
+	
 	
 	private int portNumber;
 	private String ipAdress;
@@ -30,8 +32,9 @@ public class RequestorCoordinator implements Runnable{
 	private ResponseKeeper keeper;
 	
 	private Map<String, ResponseMessage> responseMap = Collections.synchronizedMap(new HashMap<>());
-	//private Map<String, PollObject> pollObjectMap = Collections.synchronizedMap(new HashMap<>());
-	//EQUALS
+	private Map<InstanceType,InstanceInfo> serviceRegister = Collections.synchronizedMap(new HashMap<>());
+	
+	
 	
 	private InstanceInfo senderInfos;
 	
@@ -54,8 +57,9 @@ public class RequestorCoordinator implements Runnable{
 		
 		this.keeper = new ResponseKeeper(responseMap,this.socket); //maybe own socket idk
 		
+		this.netScanner = new NetworkScanner(this.socket,this.serviceRegister,this.senderInfos);
+		
 	}
-	
 	
 	public synchronized void submitTask(InvocationData invocation) {
 		toDo.add(invocation);
@@ -65,10 +69,12 @@ public class RequestorCoordinator implements Runnable{
 	@Override
 	public void run() {
 		new Thread(this.keeper).start();
+		new Thread(this.netScanner).start();
+		
 		while(!isClosed()) {
 			if(!this.toDo.isEmpty()) {
 				InvocationData currentInvoc = toDo.poll();
-				String uuid = UUIDGenerator.generateUUID(responseMap);
+				String uuid = UUIDGenerator.generateUUID();
 				currentInvoc.setUUID(uuid);
 				Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos);
 				req.setResponseMap(responseMap);
