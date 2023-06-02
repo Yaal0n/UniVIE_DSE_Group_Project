@@ -8,6 +8,7 @@ public class MSForeCastRemoteObject implements IProcessRequest<Integer,String,Bo
 	
 	@Override
 	public String process(ParameterObject<Integer,String,Boolean> params) {
+		System.out.println("MSFORECAST OBJECT CALLED!");
 		synchronized(lock) {
 			this.counter++;
 			String res = params.getParam2() + ": " + this.counter;
