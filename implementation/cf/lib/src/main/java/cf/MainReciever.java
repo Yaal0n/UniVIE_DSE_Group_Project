@@ -17,8 +17,9 @@ public class MainReciever {
 		
 		
 		//remote Call
-		proxy.asynch_callMSExchange(3);
-		
+		for(int x = 0 ; x < 10; ++x) {
+			proxy.asynch_callMSExchange(x);
+		}
 		try {
 			Thread.sleep(10000);
 		} catch (InterruptedException e) {

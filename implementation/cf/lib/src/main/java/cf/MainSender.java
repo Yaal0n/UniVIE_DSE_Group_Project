@@ -24,8 +24,9 @@ public class MainSender {
 		
 		
 		//remoteCall
-		proxy.asynch_getCounter(1, "ping", false);
-		
+		for(int x = 0; x < 10; ++x) {
+			proxy.asynch_getCounter(x, "ping", false);
+		}
 		
 		Thread.sleep(10000);
 		//SHUTDOWN EVERYTHING

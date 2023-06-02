@@ -65,13 +65,6 @@ public class NetworkScanner implements Runnable{
 		executor.shutdown();
 	}
 	
-	private static RequestMessage createDiscoveryReqeust(InstanceInfo senderInfo) {
-		String uuid = UUIDGenerator.generateUUID();
-		RequestMessage discoveryRequest = new RequestMessage(senderInfo,null,null);
-		discoveryRequest.setDiscoveryType(DiscoveryStatus.DISCOVERY);
-		return discoveryRequest;
-	}
-	
 	private Runnable createScannerRunnable(String ip,int begin, int end,InstanceInfo senderInfo) {
 		DatagramSocket socket = this.socket;
 		Runnable task = new Runnable() {
@@ -105,6 +98,13 @@ public class NetworkScanner implements Runnable{
 			e.printStackTrace();
 		}
 		System.out.println("NetworkScanner is finished!");
+	}
+	
+	private static RequestMessage createDiscoveryReqeust(InstanceInfo senderInfo) {
+		String uuid = UUIDGenerator.generateUUID();
+		RequestMessage discoveryRequest = new RequestMessage(senderInfo,null,null);
+		discoveryRequest.setDiscoveryType(DiscoveryStatus.DISCOVERY);
+		return discoveryRequest;
 	}
 	
 	public synchronized void close() {

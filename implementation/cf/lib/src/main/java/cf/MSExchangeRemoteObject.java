@@ -6,7 +6,7 @@ public class MSExchangeRemoteObject implements IProcessRequest<Integer,String,Bo
 	
 	@Override
 	public String process(ParameterObject<Integer,String,Boolean> params) {
-		System.out.println("MSEXCHANGE OBJECT CALLED!");
+		System.out.println("MSEXCHANGE OBJECT CALLED!" + params.getParam1());
 		synchronized(lock) {
 			return "ARARAY";
 		}
