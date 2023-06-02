@@ -13,8 +13,8 @@ public class Requestor implements Runnable {
 	private InstanceInfo senderInfo;
 	
 	private final int MAX_RETRIES = 5;
-	private final int TIMEOUT = 10000;
-	
+	private final int TIMEOUTRETRY = 5000;
+	private final int TIMEOUTLOOKUP = 10000;
 	private DatagramSocket socket;
 	
 	private SenderRequestHandler sender;
@@ -38,14 +38,18 @@ public class Requestor implements Runnable {
 	
 	@Override
 	public void run() {
+		
+
 		int currentTryCounter = 0;
 		this.reciever = this.checkRegisterForRecieverInfo();
 		
 		ResponseMessage myResponse = null;
-		DatagramPacket request = createRequestDatagramPacket();
+		
 		
 		if(this.reciever == null)
 			return;
+		
+		DatagramPacket request = createRequestDatagramPacket();
 		
 			try {	
 			int tries = 0;	
@@ -56,7 +60,7 @@ public class Requestor implements Runnable {
 				sender.send(request);
 			
 				long startTime = System.currentTimeMillis();
-				 while (System.currentTimeMillis() - startTime < TIMEOUT) {//checking the Hashmap for korrekt response
+				 while (System.currentTimeMillis() - startTime < TIMEOUTRETRY) {//checking the Hashmap for korrekt response
 				       	synchronized(responseMap) {
 				        	myResponse = responseMap.get(myUID);
 				        }
@@ -107,15 +111,10 @@ public class Requestor implements Runnable {
 	
 	private InstanceInfo checkRegisterForRecieverInfo() {
 		long startTime = System.currentTimeMillis();
-		while (System.currentTimeMillis() - startTime < TIMEOUT) {
+		while (System.currentTimeMillis() - startTime < TIMEOUTLOOKUP) {
 			if(this.serviceRegister.containsKey(this.data.getServiceType()))
 				return this.serviceRegister.get(this.data.getServiceType());
 		}
 		return null;
 	}
-	
-	
-	
-	
-	
 }

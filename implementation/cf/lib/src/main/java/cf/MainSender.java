@@ -6,23 +6,31 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 
 public class MainSender {
-
+	//MSEXCHANGE
+	
+	
 	public static void main(String[] args) throws IOException, ClassNotFoundException, InterruptedException {
-		CommunicationFramework cf = CommunicationFramework.getInstance();
-		SenderBroker senderBroker = cf.createSenderBroker("MSA", 3500, "localhost");
-		//RecieverBroker recieverBroker = cf.createRecieverBroker(3000, "localhost");
-		//sending on 3500
-		//recieving Server on 3000
-		
+		CommunicationFramework<?> cf = CommunicationFramework.getInstance();
+		//FOR SENDING
+		SenderBroker senderBroker = cf.createSenderBroker("MSA", 3500, "localhost",InstanceType.MSExchange);
 		senderBroker.startRequestor();
-		//recieverBroker.startListening();
-		
 		MSForeCastProxy proxy = senderBroker.createForeCastProxy();
 		
-		for(int x = 0 ; x < 10; ++x) { 
-			proxy.asynch_getCounter(x, "ping", false);
-		}
+		//FOR RECIEVING
+		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(5050, "localhost", InstanceType.MSExchange);
+		IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSExchangeRemoteObject();
+		recieverBroker.registerRemoteObject(remoteObject);
+		recieverBroker.startListening();
+		
+		
+		//remoteCall
+		proxy.asynch_getCounter(1, "ping", false);
+		
+		
 		Thread.sleep(10000);
+		//SHUTDOWN EVERYTHING
 		senderBroker.stop();
+		recieverBroker.stopListening();
+		
 	}
 }

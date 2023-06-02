@@ -1,34 +1,33 @@
 package cf;
 
 public class MainReciever {
-
+	//MS FORECAST
 	public static void main(String[] args) {
 		
-		
+		//FOR RECIEVING
 		CommunicationFramework<?> cf = CommunicationFramework.getInstance();
 		RecieverBroker<?> reciever = cf.createRecieverBroker(4010, "localhost",InstanceType.MSForecast);
-		
-		IProcessRequest<Integer, String, Boolean, String> remoteObject = new RemoteObject();
+		IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSForeCastRemoteObject();
 		reciever.registerRemoteObject(remoteObject);
 		reciever.startListening();
+		//FOR SENDING
+		SenderBroker sender = cf.createSenderBroker("1234", 3600, "localhost",InstanceType.MSForecast);
+		sender.startRequestor();
+		MSExchangeProxy proxy = sender.createExchangeProxy();
 		
 		
-		//ParameterObject<Integer, String, Boolean> parameterObject = new ParameterObject<>(1,"Hello World!",null);
-		
-		//String res = remoteObject.process(parameterObject);
-		//System.out.println(res);
-		
+		//remote Call
+		proxy.asynch_callMSExchange(3);
 		
 		try {
-			Thread.sleep(4000);
+			Thread.sleep(10000);
 		} catch (InterruptedException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 		
-		
-		//reciever.stopListening();
-		
+		sender.stop();
+		reciever.stopListening();
 	}
 
 }

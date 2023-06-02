@@ -26,15 +26,13 @@ public class ResponseKeeper implements Runnable{
 			byte[] buffer = new byte[1000];
 			DatagramPacket response = new DatagramPacket(buffer,buffer.length);
 			try {
-				System.out.println("ResponseKeeper is waiting!");
 				socket.receive(response);
-				System.out.println("ResponseKeeper got a Packet!");
 				ResponseMessage<?> responseMessage = (ResponseMessage<?>) Marshaller.unmarshall(response.getData());
 				
 				if(responseMessage.getDiscoveryType() == DiscoveryStatus.DISCOVERY) {
 					InstanceInfo recieverInfo = responseMessage.getReceiver();
 					this.serviceRegister.put(recieverInfo.getType(), recieverInfo);
-					System.out.println("keeper bekam das Discovery Packet!");
+					System.out.println("Keeper hat ein Discovery Bekommen!");
 				}
 				else this.responseMap.put(responseMessage.getUUID(), responseMessage);
 				

@@ -18,7 +18,7 @@ public class RequestorCoordinator implements Runnable{
 	private String senderId = null;
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 
 	private NetworkScanner netScanner;
-	
+	private InstanceType msType;
 	
 	private int portNumber;
 	private String ipAdress;
@@ -38,9 +38,9 @@ public class RequestorCoordinator implements Runnable{
 	private InstanceInfo senderInfos;
 	
 	
-	public RequestorCoordinator(HashMap<String, InstanceInfo> register,int port, String ip) {
+	public RequestorCoordinator(HashMap<String, InstanceInfo> register,int port, String ip,InstanceType type) {
 		this.portNumber = port;
-
+		this.msType = type;
 		this.ipAdress = ip;
 		this.isClosed = false;
 		this.toDo = new LinkedList<InvocationData>();
@@ -52,7 +52,7 @@ public class RequestorCoordinator implements Runnable{
 		}
 		
 		//das muss weg
-		this.senderInfos = new InstanceInfo(InstanceType.MSForecast,this.portNumber,this.ipAdress);
+		this.senderInfos = new InstanceInfo(this.msType,this.portNumber,this.ipAdress);
 		
 		this.keeper = new ResponseKeeper(responseMap,this.socket,this.serviceRegister); //maybe own socket idk
 		
@@ -81,6 +81,7 @@ public class RequestorCoordinator implements Runnable{
 			}
 		}
 		executor.shutdown();
+		this.netScanner.close();
 		this.keeper.close();
 		this.socket.close();
 		System.out.println("Requestor is stopped!");

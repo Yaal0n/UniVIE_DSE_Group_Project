@@ -17,8 +17,8 @@ public class CommunicationFramework  <T>{
 	}
 	
 	
-	public SenderBroker createSenderBroker(String instanceID,int port, String ip) {
-		return new SenderBroker(register,instanceID,port,ip);
+	public SenderBroker createSenderBroker(String instanceID,int port, String ip,InstanceType msType) {
+		return new SenderBroker(register,instanceID,port,ip,msType);
 		
 	}
 	

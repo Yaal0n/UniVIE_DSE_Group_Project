@@ -1,0 +1,18 @@
+package cf;
+
+public class MSForeCastRemoteObject implements IProcessRequest<Integer,String,Boolean,String>{
+	private int counter = 0;
+	private Object lock = new Object();
+	
+	
+	
+	@Override
+	public String process(ParameterObject<Integer,String,Boolean> params) {
+		synchronized(lock) {
+			this.counter++;
+			String res = params.getParam2() + ": " + this.counter;
+			System.out.println(res);
+			return res;
+		}
+	}
+}

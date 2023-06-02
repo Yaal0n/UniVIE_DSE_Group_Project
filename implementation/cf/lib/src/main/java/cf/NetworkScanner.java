@@ -4,9 +4,13 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class NetworkScanner implements Runnable{
 	
@@ -16,35 +20,82 @@ public class NetworkScanner implements Runnable{
 	private UUIDGenerator generator = new UUIDGenerator();
 	private InstanceInfo senderInfo;
 	
+	private ExecutorService executor = Executors.newFixedThreadPool(3); 
+
+	private final String IPADRESSMSEXCHANGE = "localhost";
+	private final String IPADRESSMSFORECAST = "localhost";
+	private final String IPADRESSMSPROSUMER = "localhost";
+	
+	private final int MSExchangeStartRange = 5000;
+	private final int MSExchangeEndRange = 5100;
+	
+	private final int MSForecastStartRange = 4000;
+	private final int MSForecastEndRange = 4100;
+
+	
+	private boolean isClosed = false;
+
+	
 	
 	public NetworkScanner(DatagramSocket socket, Map<InstanceType, InstanceInfo> register,InstanceInfo senderInfo) {
 		this.socket = socket;
 		this.register = register;
-		this.staticIPs.put(InstanceType.MSForecast, "localhost");
 		this.senderInfo = senderInfo;
 	}
 	
 	
 	private void scanNetwork() throws IOException {
-		int rangeBegin = 4000;
-		int rangeEnd = 4100;
-		while(rangeBegin != rangeEnd){
-			RequestMessage discoveryRequest = this.createDiscoveryReqeust();
-			byte[] data = Marshaller.marshall(discoveryRequest);
-			DatagramPacket packet = new DatagramPacket(data,data.length,InetAddress.getByName("localhost"),rangeBegin);
-			socket.send(packet);
-			
-			++rangeBegin;
+		ArrayList<InstanceType> types = new ArrayList<>(Arrays.asList(InstanceType.MSExchange, InstanceType.MSForecast));
+
+		HashMap<InstanceType,Runnable> scanners = new HashMap<>();
+		scanners.put(InstanceType.MSExchange,(this.createScannerRunnable(this.IPADRESSMSEXCHANGE, this.MSExchangeStartRange, this.MSExchangeEndRange, senderInfo)));
+		scanners.put(InstanceType.MSForecast,(this.createScannerRunnable(this.IPADRESSMSFORECAST, this.MSForecastStartRange, this.MSForecastEndRange, senderInfo)));
+		
+		while(!this.isClosed()) {
+			for(InstanceType type : types) {
+				if(type != this.senderInfo.getType())
+					executor.execute(scanners.get(type));
+			}	
+			try {
+				Thread.sleep(2000);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
 		}
+		executor.shutdown();
 	}
 	
-	private RequestMessage createDiscoveryReqeust() {
-		String uuid = generator.generateUUID();
-		RequestMessage discoveryRequest = new RequestMessage(this.senderInfo,null,null);
+	private static RequestMessage createDiscoveryReqeust(InstanceInfo senderInfo) {
+		String uuid = UUIDGenerator.generateUUID();
+		RequestMessage discoveryRequest = new RequestMessage(senderInfo,null,null);
 		discoveryRequest.setDiscoveryType(DiscoveryStatus.DISCOVERY);
 		return discoveryRequest;
 	}
 	
+	private Runnable createScannerRunnable(String ip,int begin, int end,InstanceInfo senderInfo) {
+		DatagramSocket socket = this.socket;
+		Runnable task = new Runnable() {
+			@Override
+			public void run() {
+				int currentPort = begin;
+				while(currentPort < end) {
+					RequestMessage discoveryRequest = NetworkScanner.createDiscoveryReqeust(senderInfo);
+					byte[] data = null;
+					DatagramPacket packet = null;
+					try {
+						data = Marshaller.marshall(discoveryRequest);
+						packet = new DatagramPacket(data,data.length,InetAddress.getByName(ip),currentPort);
+						if(!socket.isClosed())
+							socket.send(packet);
+					} catch (IOException e) {
+						e.printStackTrace();
+					}
+					++currentPort;
+				}
+			}
+		};
+		return task;
+	}
 	
 	@Override
 	public void run() {
@@ -53,5 +104,14 @@ public class NetworkScanner implements Runnable{
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+		System.out.println("NetworkScanner is finished!");
+	}
+	
+	public synchronized void close() {
+		this.isClosed = true;
+	}
+	
+	private synchronized boolean isClosed() {
+		return this.isClosed;
 	}
 }

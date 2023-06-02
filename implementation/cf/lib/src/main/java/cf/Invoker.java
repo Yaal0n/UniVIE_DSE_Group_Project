@@ -32,7 +32,9 @@ public class Invoker <T>{
 				return packet;
 			}
 			
+			
 			T result = (T) remoteObject.process(params);
+			
 			
 			response.setResult(result);
 			
