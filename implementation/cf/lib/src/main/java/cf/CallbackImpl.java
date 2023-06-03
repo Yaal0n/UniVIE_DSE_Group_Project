@@ -1,17 +1,15 @@
 package cf;
 
-public class CallbackImpl<T> implements Callback{
-	private T data;
-
+public class CallbackImpl implements Callback<String>{
+	private String data;
+	
 	@Override
-	public void setResult(Object result) {
-		this.data = (T) result;
+	public void setResult(String result) {
+		this.data = result;
 	}
 
 	@Override
 	public void processResult() {
 		System.out.println("CALLBACK: " + data);
 	}
-	
-	
 }

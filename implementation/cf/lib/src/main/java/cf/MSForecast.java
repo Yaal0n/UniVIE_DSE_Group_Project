@@ -18,7 +18,7 @@ public class MSForecast {
 		MSExchangeProxy proxy = sender.createExchangeProxy();
 		
 		
-		CallbackImpl<String> callback = new CallbackImpl<>();
+		CallbackImpl callback = new CallbackImpl();
 
 		
 		//remote Call

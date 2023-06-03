@@ -22,7 +22,7 @@ public class MSExchange {
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
 		
-		CallbackImpl<String> callback = new CallbackImpl<>();
+		CallbackImpl callback = new CallbackImpl();
 		
 		
 		//remoteCall
