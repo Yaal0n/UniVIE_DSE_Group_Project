@@ -5,7 +5,7 @@ public class InvocationData {
 	private ParameterObject<?,?,?> params;
 	private String correlationID;
 	private InstanceType serviceType;
-	private PollObject pollObject;
+	private Callback callbackObject;
 	
 	public InvocationData(ParameterObject<?,?,?> params) {
 		this.params = params;
@@ -15,8 +15,8 @@ public class InvocationData {
 		return params;
 	}
 	
-	public void setPollObject(PollObject object) {
-		this.pollObject = object;
+	public void setCallbackObject(Callback object) {
+		this.callbackObject = object;
 	}
 	public void setUUID(String id) {
 		this.correlationID = id;
@@ -30,5 +30,9 @@ public class InvocationData {
 	
 	public InstanceType getServiceType() {
 		return this.serviceType;
+	}
+	
+	public Callback getCallbackObject() {
+		return this.callbackObject;
 	}
 }

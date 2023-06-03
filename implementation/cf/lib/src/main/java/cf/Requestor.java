@@ -42,11 +42,9 @@ public class Requestor implements Runnable {
 
 		int currentTryCounter = 0;
 		this.reciever = this.checkRegisterForRecieverInfo();
+		ResponseMessage<?> myResponse = null;
 		
-		ResponseMessage myResponse = null;
-		
-		
-		if(this.reciever == null)
+		if(this.reciever == null) //EXCEPTION HANDLING!!!
 			return;
 		
 		DatagramPacket request = createRequestDatagramPacket();
@@ -61,19 +59,18 @@ public class Requestor implements Runnable {
 			
 				long startTime = System.currentTimeMillis();
 				 while (System.currentTimeMillis() - startTime < TIMEOUTRETRY) {//checking the Hashmap for korrekt response
-				       	synchronized(responseMap) {
-				        	myResponse = responseMap.get(myUID);
-				        }
-				        if(myResponse == null) {
-				        	Thread.sleep(100);
-				        }
-				        else {
-				        	this.rightResponseRecieved = true;
-				        	synchronized(responseMap) {
-				        		responseMap.remove(myUID);
-				    			System.out.println(Thread.currentThread().getName() + " has recieved his package!");
-				        	 }
-				        	break;
+					 myResponse = responseMap.get(myUID);
+				     if(myResponse == null) {
+				    	 Thread.sleep(100);
+				       }
+				     else {
+				    	 this.rightResponseRecieved = true;
+				    	 Callback callback = this.data.getCallbackObject();
+				    	 callback.setResult(myResponse.getResult());
+				    	 callback.processResult();
+				    	 responseMap.remove(myUID);
+				    	 System.out.println(Thread.currentThread().getName() + " has recieved his package!");
+				         break;
 				        }
 					 }
 				}

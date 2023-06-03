@@ -11,7 +11,7 @@ public class MSForeCastRemoteObject implements IProcessRequest<Integer,String,Bo
 		System.out.println("MSFORECAST OBJECT CALLED! " + params.getParam1());
 		synchronized(lock) {
 			this.counter++;
-			String res = params.getParam2() + ": " + this.counter;
+			String res = params.getParam2() + ": " + this.counter + "ArrayFromForeCAST";
 			System.out.println(res);
 			return res;
 		}

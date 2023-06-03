@@ -34,12 +34,8 @@ public class Invoker <T>{
 			
 			
 			T result = (T) remoteObject.process(params);
-			
-			
 			response.setResult(result);
-			
 			response.setErrorCode(ErrorCode.OK);
-			
 			packet = this.createDatagramPacket(response, request);
 			return packet;
 			

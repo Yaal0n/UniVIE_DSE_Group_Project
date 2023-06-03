@@ -32,32 +32,35 @@ public class NetworkScanner implements Runnable{
 	private final int MSForecastStartRange = 4000;
 	private final int MSForecastEndRange = 4100;
 
+	private final int MSProsumerStartRange = 6000;
+	private final int MSProsumerEndRange = 6100;
 	
 	private boolean isClosed = false;
 
+	
+	private ArrayList<InstanceType> types = new ArrayList<>(Arrays.asList(InstanceType.MSExchange, InstanceType.MSForecast));
+
+	private HashMap<InstanceType,Runnable> scanners = new HashMap<>();
 	
 	
 	public NetworkScanner(DatagramSocket socket, Map<InstanceType, InstanceInfo> register,InstanceInfo senderInfo) {
 		this.socket = socket;
 		this.register = register;
 		this.senderInfo = senderInfo;
+		this.scanners.put(InstanceType.MSExchange,(this.createScannerRunnable(IPADRESSMSEXCHANGE, MSExchangeStartRange, MSExchangeEndRange, senderInfo)));
+		this.scanners.put(InstanceType.MSForecast,(this.createScannerRunnable(IPADRESSMSFORECAST, MSForecastStartRange, MSForecastEndRange, senderInfo)));
+		this.scanners.put(InstanceType.MSProsumer, (this.createScannerRunnable(IPADRESSMSPROSUMER, MSProsumerStartRange, MSProsumerEndRange, senderInfo)));
+		
 	}
 	
-	
 	private void scanNetwork() throws IOException {
-		ArrayList<InstanceType> types = new ArrayList<>(Arrays.asList(InstanceType.MSExchange, InstanceType.MSForecast));
-
-		HashMap<InstanceType,Runnable> scanners = new HashMap<>();
-		scanners.put(InstanceType.MSExchange,(this.createScannerRunnable(this.IPADRESSMSEXCHANGE, this.MSExchangeStartRange, this.MSExchangeEndRange, senderInfo)));
-		scanners.put(InstanceType.MSForecast,(this.createScannerRunnable(this.IPADRESSMSFORECAST, this.MSForecastStartRange, this.MSForecastEndRange, senderInfo)));
-		
 		while(!this.isClosed()) {
-			for(InstanceType type : types) {
+			for(InstanceType type : this.types) {
 				if(type != this.senderInfo.getType())
 					executor.execute(scanners.get(type));
 			}	
 			try {
-				Thread.sleep(2000);
+				Thread.sleep(3000);
 			} catch (InterruptedException e) {
 				e.printStackTrace();
 			}
@@ -84,6 +87,11 @@ public class NetworkScanner implements Runnable{
 						e.printStackTrace();
 					}
 					++currentPort;
+				}
+				try {
+					Thread.sleep(1000);
+				} catch (InterruptedException e) {
+					e.printStackTrace();
 				}
 			}
 		};

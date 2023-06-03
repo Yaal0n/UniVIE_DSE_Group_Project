@@ -1,5 +1,7 @@
 package cf;
 
+import java.util.ArrayList;
+
 public class MainReciever {
 	//MS FORECAST
 	public static void main(String[] args) {
@@ -16,9 +18,12 @@ public class MainReciever {
 		MSExchangeProxy proxy = sender.createExchangeProxy();
 		
 		
+		CallbackImpl<String> callback = new CallbackImpl<>();
+
+		
 		//remote Call
-		for(int x = 0 ; x < 10; ++x) {
-			proxy.asynch_callMSExchange(x);
+		for(int x = 0 ; x < 1; ++x) {
+			proxy.asynch_callMSExchange(callback,x);
 		}
 		try {
 			Thread.sleep(10000);

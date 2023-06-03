@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.util.ArrayList;
 
 public class MainSender {
 	//MSEXCHANGE
@@ -23,15 +24,17 @@ public class MainSender {
 		recieverBroker.startListening();
 		
 		
+		CallbackImpl<String> callback = new CallbackImpl<>();
+		
+		
 		//remoteCall
-		for(int x = 0; x < 10; ++x) {
-			proxy.asynch_getCounter(x, "ping", false);
+		for(int x = 0; x < 1; ++x) {
+			proxy.asynch_getCounter(callback,x, "ping", false);
 		}
 		
 		Thread.sleep(10000);
 		//SHUTDOWN EVERYTHING
 		senderBroker.stop();
 		recieverBroker.stopListening();
-		
 	}
 }
