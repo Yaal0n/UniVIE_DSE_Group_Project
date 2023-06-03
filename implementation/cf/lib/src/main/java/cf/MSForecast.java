@@ -2,7 +2,7 @@ package cf;
 
 import java.util.ArrayList;
 
-public class MainReciever {
+public class MSForecast {
 	//MS FORECAST
 	public static void main(String[] args) {
 		

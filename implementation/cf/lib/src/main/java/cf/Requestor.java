@@ -42,6 +42,7 @@ public class Requestor implements Runnable {
 
 		int currentTryCounter = 0;
 		this.reciever = this.checkRegisterForRecieverInfo();
+		
 		ResponseMessage<?> myResponse = null;
 		
 		if(this.reciever == null) //EXCEPTION HANDLING!!!
@@ -65,9 +66,7 @@ public class Requestor implements Runnable {
 				       }
 				     else {
 				    	 this.rightResponseRecieved = true;
-				    	 Callback callback = this.data.getCallbackObject();
-				    	 callback.setResult(myResponse.getResult());
-				    	 callback.processResult();
+				    	 this.doCallback(myResponse);
 				    	 responseMap.remove(myUID);
 				    	 System.out.println(Thread.currentThread().getName() + " has recieved his package!");
 				         break;
@@ -104,6 +103,12 @@ public class Requestor implements Runnable {
 	
 	private boolean isReponseMyResponse(ResponseMessage responseMessage) {
 		return responseMessage.getUUID().equals(myUID);
+	}
+	
+	private void doCallback(ResponseMessage myResponse) {
+		 Callback callback = this.data.getCallbackObject();
+    	 callback.setResult(myResponse.getResult());
+    	 callback.processResult();
 	}
 	
 	private InstanceInfo checkRegisterForRecieverInfo() {

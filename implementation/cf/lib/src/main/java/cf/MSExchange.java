@@ -6,9 +6,8 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.util.ArrayList;
 
-public class MainSender {
+public class MSExchange {
 	//MSEXCHANGE
-	
 	
 	public static void main(String[] args) throws IOException, ClassNotFoundException, InterruptedException {
 		CommunicationFramework<?> cf = CommunicationFramework.getInstance();
@@ -22,7 +21,6 @@ public class MainSender {
 		IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSExchangeRemoteObject();
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
-		
 		
 		CallbackImpl<String> callback = new CallbackImpl<>();
 		
