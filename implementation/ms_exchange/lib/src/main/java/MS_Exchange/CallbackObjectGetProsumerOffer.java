@@ -1,6 +1,6 @@
 package ms_exchange;
 
-import ms_exchange.errorHandling.EOfferTypeIsWrong;
+import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 
 public class CallbackObjectGetProsumerOffer {
 	ProsumerOffer result;
@@ -15,7 +15,7 @@ public class CallbackObjectGetProsumerOffer {
 		this.result = result;
 	}
 
-	public void executeCallback() throws EOfferTypeIsWrong {
+	public void executeCallback() throws EOfferTypeIsWrongCheckedException {
 		System.out.println("Execute Callback: ");
 		currentAuction.storeNewBidOrAsk(result);
 		currentAuction.setOfferDelivered(true);

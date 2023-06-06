@@ -20,6 +20,7 @@ public class Slot implements Runnable {
 				networkEndpoint.getOfferFromProsumer(auction);
 			if (System.currentTimeMillis() - startTime >= 60 * 1000) { // + 3 * 60
 				isSlotOpen = false;
+				auction.close();
 			}
 		}
 	}

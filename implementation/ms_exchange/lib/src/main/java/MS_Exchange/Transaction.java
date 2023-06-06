@@ -1,12 +1,12 @@
 package ms_exchange;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 public class Transaction {
 	int transactionId;
 	List<String> prosumerIds;
-	Date timestamp;
+	Instant timestamp;
 	double price;
 	double energy;
 
@@ -14,7 +14,7 @@ public class Transaction {
 		super();
 	}
 
-	public Transaction(int transactionId, List<String> prosumerIds, Date timestamp, double price, double energy) {
+	public Transaction(int transactionId, List<String> prosumerIds, Instant timestamp, double price, double energy) {
 		super();
 		this.transactionId = transactionId;
 		this.prosumerIds = prosumerIds;
