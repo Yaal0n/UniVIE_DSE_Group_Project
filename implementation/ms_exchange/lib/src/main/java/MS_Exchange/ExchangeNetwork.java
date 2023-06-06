@@ -1,5 +1,7 @@
 package ms_exchange;
 
+import java.util.List;
+
 import cf.CommunicationFramework;
 import cf.IProcessRequest;
 import cf.InstanceType;
@@ -11,6 +13,7 @@ import cf.SenderBroker;
 public class ExchangeNetwork {
 	String ipAdress = "localhost";
 	int portNumber = 4000;
+	List<Transaction> storedTransactions;
 	CommunicationFramework<?> cf = CommunicationFramework.getInstance();
 	MSForeCastProxy proxy;
 
@@ -26,7 +29,14 @@ public class ExchangeNetwork {
 		IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSExchangeRemoteObject();
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
+	}
 
+	public List<Transaction> getStoredTransactions() {
+		return storedTransactions;
+	}
+
+	public void setStoredTransactions(List<Transaction> storedTransactions) {
+		this.storedTransactions = storedTransactions;
 	}
 
 	public void getOfferFromProsumer(Auction currentAuction) {
@@ -35,8 +45,7 @@ public class ExchangeNetwork {
 		// proxy.asynch_getCounter(callback, portNumber, ipAdress, false);
 	}
 
-	public Transaction sendSuccessfulExecutedTransactionsToProsumer() {
-		Transaction sendTransaction = new Transaction();
-		return sendTransaction;
+	public List<Transaction> storeSuccessfulExecutedTransactionForProsumer() {
+		return storedTransactions;
 	}
 }

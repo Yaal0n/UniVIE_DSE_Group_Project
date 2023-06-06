@@ -12,7 +12,7 @@ public class MsExchange {
 		super();
 		this.slotsAmount = slotsAmount;
 		for (int i = 0; i < slotsAmount; ++i) {
-			Slot newSlot = new Slot(slotDurationInHours);
+			Slot newSlot = new Slot(i, slotDurationInHours);
 			availableSlots.add(newSlot);
 		}
 	}

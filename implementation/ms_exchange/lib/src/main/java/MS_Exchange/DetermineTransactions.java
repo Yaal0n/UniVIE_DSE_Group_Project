@@ -5,14 +5,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
+
 public class DetermineTransactions {
-	public static List<Transaction> createTransactions(List<ProsumerOffer> bids, List<ProsumerOffer> asks) {
+	public static List<Transaction> createTransactions(List<ProsumerOffer> bids, List<ProsumerOffer> asks)
+			throws NoBreakEvenPointFoundCheckedException {
 
 		List<Transaction> transactions = new ArrayList();
 		int breakEvenPoint = determineBreakEvenPoint(bids, asks);
 		if (breakEvenPoint < 0) {
+			throw new NoBreakEvenPointFoundCheckedException("NoBreakEvenPointFound!");
 		}
-		// throw new NoBreakEvenPointFoundCheckedException("NoBreakEvenPointFound!");
 
 		double buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
 
@@ -23,6 +26,11 @@ public class DetermineTransactions {
 				prosumerIds.addAll(Arrays.asList(bids.get(i).getProsumerId(), asks.get(i).getProsumerId()));
 				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
 						bids.get(i).getVolume()));
+			} else {
+				List<String> prosumerIds = new ArrayList();
+				prosumerIds.addAll(Arrays.asList(bids.get(i).getProsumerId(), asks.get(i).getProsumerId()));
+				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
+						asks.get(i).getVolume()));
 			}
 		}
 		return transactions;

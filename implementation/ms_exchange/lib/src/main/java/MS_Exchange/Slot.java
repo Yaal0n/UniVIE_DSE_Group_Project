@@ -1,11 +1,14 @@
 package ms_exchange;
 
+import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
+
 public class Slot implements Runnable {
+	int slotId;
+	int slotDurationInHours;
 	Auction auction;
 	ExchangeNetwork networkEndpoint;
-	int slotDurationInHours;
 
-	public Slot(int slotDurationInHours) {
+	public Slot(int slotId, int slotDurationInHours) {
 		this.slotDurationInHours = slotDurationInHours;
 		auction = new Auction();
 		networkEndpoint = new ExchangeNetwork();
@@ -20,7 +23,11 @@ public class Slot implements Runnable {
 				networkEndpoint.getOfferFromProsumer(auction);
 			if (System.currentTimeMillis() - startTime >= 60 * 1000) { // + 3 * 60
 				isSlotOpen = false;
-				auction.close();
+				try {
+					networkEndpoint.setStoredTransactions(auction.close());
+				} catch (NoBreakEvenPointFoundCheckedException e) {
+					e.printStackTrace();
+				}
 			}
 		}
 	}

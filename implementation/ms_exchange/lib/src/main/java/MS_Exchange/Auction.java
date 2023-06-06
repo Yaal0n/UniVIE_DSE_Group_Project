@@ -1,14 +1,15 @@
 package ms_exchange;
 
+import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.PriorityQueue;
-import java.util.Queue;
+import java.util.List;
 
 import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
+import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
 public class Auction {
-	Queue<ProsumerOffer> bids = new PriorityQueue<>(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
-	Queue<ProsumerOffer> asks = new PriorityQueue<>(Comparator.comparing(ProsumerOffer::getPricePerVolume));
+	List<ProsumerOffer> bids = new ArrayList<>();
+	List<ProsumerOffer> asks = new ArrayList<>();
 	double pricePerkWh;
 	boolean OfferDelivered = false;
 
@@ -29,24 +30,26 @@ public class Auction {
 		OfferDelivered = offerDelivered;
 	}
 
-	public Queue<ProsumerOffer> getBids() {
+	public List<ProsumerOffer> getBids() {
 		return bids;
 	}
 
-	public void setBids(Queue<ProsumerOffer> bids) {
+	public void setBids(List<ProsumerOffer> bids) {
 		this.bids = bids;
 	}
 
-	public Queue<ProsumerOffer> getAsks() {
+	public List<ProsumerOffer> getAsks() {
 		return asks;
 	}
 
-	public void setAsks(Queue<ProsumerOffer> asks) {
+	public void setAsks(List<ProsumerOffer> asks) {
 		this.asks = asks;
 	}
 
-	public void close() {
-
+	public List<Transaction> close() throws NoBreakEvenPointFoundCheckedException {
+		bids.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
+		asks.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
+		return DetermineTransactions.createTransactions(bids, asks);
 	}
 
 	private Transaction createTransaction() {
