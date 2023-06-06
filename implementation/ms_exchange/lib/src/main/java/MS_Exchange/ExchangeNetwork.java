@@ -1,22 +1,18 @@
 package ms_exchange;
+package cf;
 
 public class ExchangeNetwork {
 	String ipAdress = "localhost";
 	int portNumber = 4000;
-	PollObjectHandlerProsumerOffer pollObjectHandlerProsumerOffer;
 
-	public ExchangeNetwork(String ipAdress, int portNumber,
-			PollObjectHandlerProsumerOffer pollObjectHandlerProsumerOffer) {
+	public ExchangeNetwork() {
 		super();
-		this.ipAdress = ipAdress;
-		this.portNumber = portNumber;
-		this.pollObjectHandlerProsumerOffer = pollObjectHandlerProsumerOffer;
 	}
 
-	public PollObjectHandlerProsumerOffer getOfferFromProsumer() {
-		PollObjectHandlerProsumerOffer returnValue = new PollObjectHandlerProsumerOffer(); // requestor.invoke(this.getClass(),
-																							// "getOfferFromProsumer");
-		return returnValue;
+	public void getOfferFromProsumer(Auction currentAuction) {
+		CallbackObjectGetProsumerOffer callback = new CallbackObjectGetProsumerOffer(currentAuction);
+		currentAuction.setOfferDelivered(false);
+		// requestor.invoke(EMethodsFromProsumer.sendOfferToExchange, callback);
 	}
 
 	public Transaction sendSuccessfulExecutedTransactionsToProsumer() {
