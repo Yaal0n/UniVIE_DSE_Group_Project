@@ -14,29 +14,23 @@ public class RecieverRequestHandler <T>implements Runnable {
 	private DatagramPacket currentPacket;
 	private DatagramSocket socket;
 	private IProcessRequest<?,?,?,?> remoteObject;
-	
-	public RecieverRequestHandler(DatagramPacket packet, IProcessRequest<?,?,?,?> remoteObject, DatagramSocket socket) {
+	private InstanceInfo hostInfos;
+	public RecieverRequestHandler(DatagramPacket packet, IProcessRequest<?,?,?,?> remoteObject, DatagramSocket socket,InstanceInfo hostInfos) {
 		this.currentPacket = packet;
 		this.remoteObject = remoteObject;
 		this.socket = socket;
-		this.invoker = new Invoker(remoteObject);
+		this.hostInfos = hostInfos;
+		this.invoker = new Invoker(remoteObject,this.hostInfos);
 	}
 	
 	@Override
 	public void run() {
-		byte[] data = invoker.invoke(this.currentPacket.getData());
-		
-		InetAddress ip = currentPacket.getAddress();
-		int port = currentPacket.getPort();
-		
-		DatagramPacket response = new DatagramPacket(data,data.length,ip,port);
-		
+		DatagramPacket response = invoker.invoke(this.currentPacket.getData());
 		try {
 			socket.send(response);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-		
 	}
 	
 }
