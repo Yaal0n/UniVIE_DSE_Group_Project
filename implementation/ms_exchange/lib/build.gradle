@@ -17,15 +17,34 @@ repositories {
     mavenCentral()
 }
 
+test {
+    // enables the build in jUnit 5 support for gradle
+    // useful if you want to run unit tests as part of gradle check or gradle test
+    useJUnitPlatform()
+}
+
 dependencies {
-    // Use JUnit Jupiter for testing.
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.8.1'
+    // Use JUnit test framework, we support only version 5
+    // JUnit 4 should no longer be used, check out the unit testing slides on Moodle 
+    // to get some assistance when transitioning existing tests from 4 to 5
+    testImplementation 'org.hamcrest:hamcrest:2.2'
+    
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.8.1' //for data driven tests
+
+    testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+    testImplementation 'org.junit.vintage:junit-vintage-engine:5.8.1'
 
     // This dependency is exported to consumers, that is to say found on their compile classpath.
     api 'org.apache.commons:commons-math3:3.6.1'
 
     // This dependency is used internally, and not exposed to consumers on their own compile classpath.
     implementation 'com.google.guava:guava:30.1.1-jre'
+    
+     // Use LogBack with the slf facade
+    implementation group: 'org.slf4j', name:'slf4j-api', version: '1.7.32'
+    implementation group: 'ch.qos.logback', name:'logback-classic', version: '1.2.6'
+    implementation group: 'ch.qos.logback', name:'logback-core', version: '1.2.6'
 }
 
 tasks.named('test') {

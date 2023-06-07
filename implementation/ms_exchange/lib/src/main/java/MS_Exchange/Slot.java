@@ -1,30 +1,44 @@
 package ms_exchange;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
 public class Slot implements Runnable {
 	int slotId;
 	int slotDurationInHours;
 	Auction auction;
-	ExchangeNetwork networkEndpoint;
+	ExchangeNetwork networkHandler;
 
-	public Slot(int slotId, int slotDurationInHours) {
+	public Slot(int slotId, int slotDurationInHours, ExchangeNetwork networkHandler) {
 		this.slotDurationInHours = slotDurationInHours;
 		auction = new Auction();
-		networkEndpoint = new ExchangeNetwork();
+		this.networkHandler = networkHandler;
 	}
 
 	@Override
 	public void run() {
+		System.out.println("started Slot...");
 		long startTime = System.currentTimeMillis();
+		System.out.println(startTime);
+		List<ProsumerOffer> bids = new ArrayList<>();
+		List<ProsumerOffer> asks = new ArrayList<>();
+		asks.add(new ProsumerOffer("a", 30.34, 5000, EOffer.Ask));
+		asks.add(new ProsumerOffer("a", 34, 3400, EOffer.Ask));
+		bids.add(new ProsumerOffer("a", 32.34, 4300, EOffer.Bid));
+		bids.add(new ProsumerOffer("a", 33, 6000, EOffer.Bid));
 		boolean isSlotOpen = true;
 		while (isSlotOpen) {
-			if (auction.isOfferDelivered())
-				networkEndpoint.getOfferFromProsumer(auction);
+			// if (auction.isOfferDelivered())
+			// networkHandler.getOfferFromProsumer(auction);
+			// System.out.println(System.currentTimeMillis() - startTime + ": " + 60 *
+			// 1000);
 			if (System.currentTimeMillis() - startTime >= 60 * 1000) { // + 3 * 60
 				isSlotOpen = false;
+				System.out.println("Slot Concluded...");
 				try {
-					networkEndpoint.setStoredTransactions(auction.close());
+					networkHandler.setStoredTransactions(auction.closeTest(asks, bids));
 				} catch (NoBreakEvenPointFoundCheckedException e) {
 					e.printStackTrace();
 				}
@@ -40,6 +54,6 @@ public class Slot implements Runnable {
 	 * System.out.println("Program wird nach 2 Stunden beendet");
 	 * 
 	 * // System.exit(0); // Programm beenden } }, 0, 60 * 60 * 1000);
-	 * System.out.println("Slot schlieﬂt"); }
+	 * System.out.println("Slot schliet"); }
 	 */
 }

@@ -23,4 +23,10 @@ public class Transaction {
 		this.energy = energy;
 	}
 
+	@Override
+	public String toString() {
+		return "Transaction [transactionId=" + transactionId + ", prosumerIds=" + prosumerIds + ", timestamp="
+				+ timestamp + ", price=" + price + ", energy=" + energy + "]";
+	}
+
 }

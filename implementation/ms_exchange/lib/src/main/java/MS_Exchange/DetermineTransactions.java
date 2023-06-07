@@ -5,19 +5,27 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
 public class DetermineTransactions {
+
+	private static Logger logger = LoggerFactory.getLogger(Auction.class);
+
 	public static List<Transaction> createTransactions(List<ProsumerOffer> bids, List<ProsumerOffer> asks)
 			throws NoBreakEvenPointFoundCheckedException {
 
 		List<Transaction> transactions = new ArrayList();
 		int breakEvenPoint = determineBreakEvenPoint(bids, asks);
+		logger.info("BreakEvenPoint: " + breakEvenPoint);
 		if (breakEvenPoint < 0) {
 			throw new NoBreakEvenPointFoundCheckedException("NoBreakEvenPointFound!");
 		}
 
 		double buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
+		logger.info("BuyPrice: " + buyPrice);
 
 		int transactionId = 0;
 		for (int i = 0; i < breakEvenPoint; ++i) {
@@ -33,17 +41,30 @@ public class DetermineTransactions {
 						asks.get(i).getVolume()));
 			}
 		}
+		logger.info("Transactions: " + transactions);
 		return transactions;
 	}
 
 	private static int determineBreakEvenPoint(List<ProsumerOffer> bids, List<ProsumerOffer> asks) {
 		int breakEvenIndex = -1;
-		for (int i = 0; i < bids.size(); ++i) {
-			for (int j = 0; j < asks.size(); ++j) {
-				if (bids.get(i).getPricePerVolume() < asks.get(i).getPricePerVolume()) {
-					return i - 1;
-				}
+		int listSize = 0;
+		if (bids.size() >= asks.size()) {
+			listSize = asks.size();
+		} else {
+			listSize = bids.size();
+		}
+
+		if (listSize <= 0) {
+			System.out.println("ListSize ist kleiner gleich 0!!");
+		}
+
+		for (int i = 0; i < listSize; ++i) {
+			if (bids.get(i).getPricePerVolume() < asks.get(i).getPricePerVolume()) {
+				return i - 1;
 			}
+		}
+		if (bids.get(listSize - 1).getPricePerVolume() >= asks.get(listSize - 1).getPricePerVolume()) {
+			return listSize - 1;
 		}
 		return breakEvenIndex;
 	}

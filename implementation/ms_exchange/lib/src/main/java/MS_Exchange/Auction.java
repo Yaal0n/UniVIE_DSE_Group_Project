@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
@@ -13,7 +16,13 @@ public class Auction {
 	double pricePerkWh;
 	boolean OfferDelivered = false;
 
+	private static Logger logger = LoggerFactory.getLogger(Auction.class);
+
 	public void storeNewBidOrAsk(ProsumerOffer offer) throws EOfferTypeIsWrongCheckedException {
+
+		if (offer == null)
+			throw new EOfferTypeIsWrongCheckedException("EOfferTypeIsWrong!");
+
 		if (offer.offerType == EOffer.Bid)
 			bids.add(offer);
 		else if (offer.offerType == EOffer.Ask)
@@ -50,6 +59,13 @@ public class Auction {
 		bids.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
 		asks.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
 		return DetermineTransactions.createTransactions(bids, asks);
+	}
+
+	public List<Transaction> closeTest(List<ProsumerOffer> asksTest, List<ProsumerOffer> bidsTest)
+			throws NoBreakEvenPointFoundCheckedException {
+		bidsTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
+		asksTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
+		return DetermineTransactions.createTransactions(bidsTest, asksTest);
 	}
 
 	private Transaction createTransaction() {
