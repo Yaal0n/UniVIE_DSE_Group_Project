@@ -19,6 +19,7 @@ public class RequestorCoordinator implements Runnable{
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 
 	private NetworkScanner netScanner;
 	private InstanceType msType;
+	private String instanceID;
 	
 	private int portNumber;
 	private String ipAdress;
@@ -31,19 +32,21 @@ public class RequestorCoordinator implements Runnable{
 	private ResponseKeeper keeper;
 	
 	private Map<String, ResponseMessage> responseMap = Collections.synchronizedMap(new HashMap<>());
-	private Map<InstanceType,InstanceInfo> serviceRegister = Collections.synchronizedMap(new HashMap<>());
+	
+	private Map<String,InstanceInfo> serviceRegister = Collections.synchronizedMap(new HashMap<>());
 	
 	
 	
 	private InstanceInfo senderInfos;
 	
 	
-	public RequestorCoordinator(HashMap<String, InstanceInfo> register,int port, String ip,InstanceType type) {
+	public RequestorCoordinator(HashMap<String, InstanceInfo> register,int port, String ip,InstanceType type,String id) {
 		this.portNumber = port;
 		this.msType = type;
 		this.ipAdress = ip;
 		this.isClosed = false;
 		this.toDo = new LinkedList<InvocationData>();
+		this.instanceID = id;
 		
 		try {
 			this.socket = new DatagramSocket(port,InetAddress.getByName(ip));
@@ -52,7 +55,7 @@ public class RequestorCoordinator implements Runnable{
 		}
 		
 		//das muss weg
-		this.senderInfos = new InstanceInfo(this.msType,this.portNumber,this.ipAdress);
+		this.senderInfos = new InstanceInfo(this.msType,this.portNumber,this.ipAdress,this.instanceID);
 		
 		this.keeper = new ResponseKeeper(responseMap,this.socket,this.serviceRegister); //maybe own socket idk
 		

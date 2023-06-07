@@ -10,11 +10,11 @@ import java.util.Map;
 //TESTING for only one Socket.
 public class ResponseKeeper implements Runnable{
 	private Map<String, ResponseMessage> responseMap;
-	private Map<InstanceType,InstanceInfo> serviceRegister;
+	private Map<String,InstanceInfo> serviceRegister;
 	private DatagramSocket socket;
 	private boolean isClosed = false; 
 	
-	public ResponseKeeper(Map<String, ResponseMessage> map , DatagramSocket socket,Map<InstanceType,InstanceInfo> register) {
+	public ResponseKeeper(Map<String, ResponseMessage> map , DatagramSocket socket,Map<String,InstanceInfo> register) {
 		this.responseMap = map;
 		this.socket = socket;
 		this.serviceRegister = register;
@@ -28,11 +28,11 @@ public class ResponseKeeper implements Runnable{
 			try {
 				socket.receive(response);
 				ResponseMessage<?> responseMessage = (ResponseMessage<?>) Marshaller.unmarshall(response.getData());
-				
+				 
 				if(responseMessage.getDiscoveryType() == DiscoveryStatus.DISCOVERY) {
 					InstanceInfo recieverInfo = responseMessage.getReceiver();
-					this.serviceRegister.put(recieverInfo.getType(), recieverInfo);
-					System.out.println("Keeper hat ein Discovery Bekommen!");
+					this.serviceRegister.put(recieverInfo.getInstanceID(), recieverInfo);
+					System.out.println(this.serviceRegister);
 				}
 				else this.responseMap.put(responseMessage.getUUID(), responseMessage);
 				

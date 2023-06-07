@@ -6,9 +6,11 @@ public class InvocationData {
 	private String correlationID;
 	private InstanceType serviceType;
 	private Callback callbackObject;
+	private String targetInstanceID;
 	
-	public InvocationData(ParameterObject<?,?,?> params) {
+	public InvocationData(ParameterObject<?,?,?> params,String targetInstanceID) {
 		this.params = params;
+		this.targetInstanceID = targetInstanceID;
 	}
 
 	public ParameterObject<?, ?, ?> getParams() {
@@ -34,5 +36,9 @@ public class InvocationData {
 	
 	public Callback getCallbackObject() {
 		return this.callbackObject;
+	}
+	
+	public String getTargetInstanceID() {
+		return this.targetInstanceID;
 	}
 }

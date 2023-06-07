@@ -4,7 +4,7 @@ import java.util.HashMap;
 
 public class SenderBroker {
 	private HashMap<String,InstanceInfo> register = null;
-	private String hostID = null;
+	private String instanceID = null;
 	private int portNumber;
 	private String ipAdress = null;
 	private RequestorCoordinator requestor = null;
@@ -13,22 +13,23 @@ public class SenderBroker {
 	
 	private MSForeCastProxy foreCastProxy = null;
 	private MSExchangeProxy exchangeProxy = null;
+	private MSProsumerProxy prosumerProxy = null;
+	private MSStorageProxy  storageProxy = null;
 	
-	
-	public SenderBroker(HashMap<String,InstanceInfo> register, String hostID, int port, String ip,InstanceType type  ) {
+	public SenderBroker(HashMap<String,InstanceInfo> register, String instanceID, int port, String ip,InstanceType type  ) {
 		this.register = register;
-		this.hostID = hostID;
+		this.instanceID = instanceID;
 		this.portNumber = port;
 		this.ipAdress = ip;
 		this.msType = type;
 	}
 	
 	public void startRequestor() {
-		this.requestor = new RequestorCoordinator(new HashMap<String,InstanceInfo>(),this.portNumber,this.ipAdress,this.msType);
+		this.requestor = new RequestorCoordinator(new HashMap<String,InstanceInfo>(),this.portNumber,this.ipAdress,this.msType,this.instanceID);
 		Thread requestorThread = new Thread(this.requestor);
 		requestorThread.start();
 	}
-	
+	 
 	public void stop() {
 		this.requestor.stop();
 	}
@@ -45,4 +46,20 @@ public class SenderBroker {
 			return new MSExchangeProxy(this.requestor);
 		return this.exchangeProxy;
 	}
+	
+	public MSStorageProxy createMSStorageProy() {
+		if(this.storageProxy == null) {
+			return new MSStorageProxy(this.requestor);
+		}
+		return this.storageProxy;
+	}
+	
+	public MSProsumerProxy createProsumerProxy() {
+		if(this.prosumerProxy == null)
+			return new MSProsumerProxy(this.requestor);
+		return this.prosumerProxy;
+	}
+	
+	
+	
 }

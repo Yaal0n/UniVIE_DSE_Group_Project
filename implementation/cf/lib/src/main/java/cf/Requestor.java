@@ -23,11 +23,11 @@ public class Requestor implements Runnable {
 	private String myUID = null;
 	
 	private Map<String, ResponseMessage> responseMap;
-	private Map<InstanceType,InstanceInfo> serviceRegister;
+	private Map<String,InstanceInfo> serviceRegister;
 	
 	private InstanceInfo reciever;
 	
-	public Requestor(InvocationData data,DatagramSocket socket,InstanceInfo senderInfo,Map<InstanceType,InstanceInfo> register) {
+	public Requestor(InvocationData data,DatagramSocket socket,InstanceInfo senderInfo,Map<String,InstanceInfo> register) {
 		this.data = data;
 		this.socket = socket;
 		this.senderInfo = senderInfo;
@@ -114,8 +114,8 @@ public class Requestor implements Runnable {
 	private InstanceInfo checkRegisterForRecieverInfo() {
 		long startTime = System.currentTimeMillis();
 		while (System.currentTimeMillis() - startTime < TIMEOUTLOOKUP) {
-			if(this.serviceRegister.containsKey(this.data.getServiceType()))
-				return this.serviceRegister.get(this.data.getServiceType());
+			if(this.serviceRegister.containsKey(this.data.getTargetInstanceID()))
+				return this.serviceRegister.get(this.data.getTargetInstanceID());
 		}
 		return null;
 	}
