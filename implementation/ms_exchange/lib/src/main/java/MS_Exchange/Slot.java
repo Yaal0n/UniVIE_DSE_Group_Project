@@ -35,10 +35,7 @@ public class Slot implements Runnable {
 		bids.add(new ProsumerOffer("f", 31, 4000, EOffer.Bid));
 		boolean isSlotOpen = true;
 		while (isSlotOpen) {
-			// if (auction.isOfferDelivered())
-			// networkHandler.getOfferFromProsumer(auction);
-			// System.out.println(System.currentTimeMillis() - startTime + ": " + 60 *
-			// 1000);
+
 			if (System.currentTimeMillis() - startTime >= 5 * 1000) { // + 3 * 60
 				isSlotOpen = false;
 				System.out.println("Slot Concluded...");

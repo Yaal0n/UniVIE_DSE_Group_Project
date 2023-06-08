@@ -1,11 +1,17 @@
 package ms_exchange;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 
 public class ExchangeNetwork {
 	String ipAdress = "localhost";
 	int portNumber = 4000;
 	List<Transaction> storedTransactions;
+	List<Auction> auctions = new ArrayList<>();
+	int auctionCounterForBids = 0;
+	int auctionCounterForAsks = 0;
 	// CommunicationFramework<?> cf = CommunicationFramework.getInstance();
 	// MSForeCastProxy proxy;
 
@@ -27,17 +33,38 @@ public class ExchangeNetwork {
 		return storedTransactions;
 	}
 
+	public void setAuction(Auction auction) {
+		auctions.add(auction);
+	}
+
 	public void setStoredTransactions(List<Transaction> storedTransactions) {
 		this.storedTransactions = storedTransactions;
 	}
 
-	public void getOfferFromProsumer(Auction currentAuction) {
-		CallbackObjectGetProsumerOffer callback = new CallbackObjectGetProsumerOffer(currentAuction);
-		currentAuction.setOfferDelivered(false);
-		// proxy.asynch_getCounter(callback, portNumber, ipAdress, false);
+	public boolean getOfferFromProsumer(ProsumerOffer prosumerOffer) throws EOfferTypeIsWrongCheckedException {
+		if (prosumerOffer.getOfferType() == EOffer.Ask) {
+			auctions.get(auctionCounterForAsks).storeNewBidOrAsk(prosumerOffer);
+			if (auctionCounterForAsks == auctions.size() - 1)
+				auctionCounterForAsks = 0;
+			else
+				++auctionCounterForAsks;
+		} else {
+			auctions.get(auctionCounterForBids).storeNewBidOrAsk(prosumerOffer);
+			if (auctionCounterForBids == auctions.size() - 1)
+				auctionCounterForBids = 0;
+			else
+				++auctionCounterForBids;
+		}
+		return true;
+
 	}
 
-	public List<Transaction> storeSuccessfulExecutedTransactionForProsumer() {
-		return storedTransactions;
+	public void sendSuccessfulExecutedTransactionToProsumer(List<Transaction> transactions) {
+		CallbackObjectSendSuccessfulExecutedTransactionToProsumer callback = new CallbackObjectSendSuccessfulExecutedTransactionToProsumer();
+		// proxy.asynch_getCounter(callback, transactions, "MethodNameFromProsumer");
 	}
+	/*
+	 * public List<Transaction> storeSuccessfulExecutedTransactionForProsumer() {
+	 * return storedTransactions; }
+	 */
 }

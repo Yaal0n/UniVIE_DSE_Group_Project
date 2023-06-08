@@ -17,12 +17,14 @@ public class DetermineTransactions {
 		List<Transaction> transactions = new ArrayList();
 		int breakEvenPoint = determineBreakEvenPoint(bids, asks);
 		// logger.info("BreakEvenPoint: " + breakEvenPoint);
+		System.out.println("BreakEvenPoint: " + breakEvenPoint);
 		if (breakEvenPoint < 0) {
 			throw new NoBreakEvenPointFoundCheckedException("NoBreakEvenPointFound!");
 		}
 
 		double buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
 		// logger.info("BuyPrice: " + buyPrice);
+		System.out.println("BuyPrice: " + buyPrice);
 
 		int transactionId = 0;
 		for (int i = 0; i < breakEvenPoint + 1; ++i) {
@@ -39,6 +41,7 @@ public class DetermineTransactions {
 			}
 		}
 		// logger.info("Transactions: " + transactions);
+		System.out.println("Transactions: " + transactions);
 		return transactions;
 	}
 

@@ -16,6 +16,14 @@ public class ProsumerOffer {
 		this.offerType = offerType;
 	}
 
+	public EOffer getOfferType() {
+		return offerType;
+	}
+
+	public void setOfferType(EOffer offerType) {
+		this.offerType = offerType;
+	}
+
 	public double getPricePerVolume() {
 		return pricePerVolume;
 	}
