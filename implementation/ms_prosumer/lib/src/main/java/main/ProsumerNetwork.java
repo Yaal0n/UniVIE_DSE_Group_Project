@@ -20,17 +20,17 @@ public class ProsumerNetwork {
         this.ipAddress = ipAddress;
         this.portNumber = portNumber;
 
-        CommunicationFramework<?> cf = CommunicationFramework.getInstance();
-        
-        // Create SenderBroker for this ProsumerNetwork
-        senderBroker = cf.createSenderBroker("MSA", portNumber, ipAddress, InstanceType.MSExchange);
-        senderBroker.startRequestor();
-        
-        // Create RecieverBroker for this ProsumerNetwork
-        recieverBroker = cf.createRecieverBroker(portNumber, ipAddress, InstanceType.MSExchange);
-        IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSExchangeRemoteObject();
-        recieverBroker.registerRemoteObject(remoteObject);
-        recieverBroker.startListening();
+//        CommunicationFramework<?> cf = CommunicationFramework.getInstance();
+//        
+//        // Create SenderBroker for this ProsumerNetwork
+//        senderBroker = cf.createSenderBroker("MSA", portNumber, ipAddress, InstanceType.MSExchange);
+//        senderBroker.startRequestor();
+//        
+//        // Create RecieverBroker for this ProsumerNetwork
+//        recieverBroker = cf.createRecieverBroker(portNumber, ipAddress, InstanceType.MSExchange);
+//        IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSExchangeRemoteObject();
+//        recieverBroker.registerRemoteObject(remoteObject);
+//        recieverBroker.startListening();
     }
     
     public float getForecast() {

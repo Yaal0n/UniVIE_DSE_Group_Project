@@ -16,6 +16,6 @@ public class Producer {
 	public float simulateProduction() {
 		// send simulation request to forecast
 		// get float for simulated energy
-		return 0;
+		return 25;
 	}
 }

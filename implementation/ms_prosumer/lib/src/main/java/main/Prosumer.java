@@ -40,11 +40,13 @@ public class Prosumer {
 	        float surplus = energyAvailable - averageEnergy;
 	        float price = calculatePrice(surplus);
 	        sellEnergy(surplus, price);
+	        System.out.println("Prosumer " + this.prosumerId + " has sold " + surplus + " amount of surplus energy for " + price + " euro");
 	    } else if (energyAvailable < averageEnergy) {
 	        // Prosumer lacks energy, buy the needed amount
 	        float needed = averageEnergy - energyAvailable;
 	        float price = calculatePrice(needed);
 	        buyEnergy(needed, price);
+	        System.out.println("Prosumer " + this.prosumerId + " has bought " + needed + " amount of needed energy for " + price + " euro");
 	    }
 	    // If energyAvailable == averageEnergy, Prosumer already has balanced energy
 	}
@@ -54,22 +56,26 @@ public class Prosumer {
 	}
 	
 	public void buyEnergy(float volume, float price) {
-	    if (wallet.getBalance() >= volume * price) { // Ensure the Prosumer has enough money
-	        this.prosumerNetwork.sendOfferToExchange(volume, price, EOffer.Bid);
-	    }
+//	    if (wallet.getBalance() >= volume * price) { // Ensure the Prosumer has enough money
+//	        this.prosumerNetwork.sendOfferToExchange(volume, price, EOffer.Bid);
+//	    }
 	    
 	    // After successful transaction:
-        // wallet.changeBalance(-volume * price);
-	    // energyAvailable += volume;
+        wallet.changeBalance(-volume * price);
+	    energyAvailable += volume;
 	}
 	
 	public void sellEnergy(float volume, float price) {
-	    if (energyAvailable >= volume) { // Ensure the Prosumer has enough energy
-	        this.prosumerNetwork.sendOfferToExchange(volume, price, EOffer.Ask);
-	    }
+//	    if (energyAvailable >= volume) { // Ensure the Prosumer has enough energy
+//	        this.prosumerNetwork.sendOfferToExchange(volume, price, EOffer.Ask);
+//	    }
 	    
 	    // After successful transaction:
-	    // wallet.changeBalance(volume * price);
-        // energyAvailable -= volume;
+	    wallet.changeBalance(volume * price);
+        energyAvailable -= volume;
+	}
+	
+	public float getEnergyAvailable() {
+		return this.energyAvailable;
 	}
 }

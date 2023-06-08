@@ -16,6 +16,6 @@ public class Consumer {
 	public float simulateConsumption() {
 		// send simulation request to forecast
 		// get float for simulated energy
-		return 0;
+		return 20;
 	}
 }

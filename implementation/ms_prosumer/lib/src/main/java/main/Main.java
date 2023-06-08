@@ -1,6 +1,9 @@
 package main;
 
 import java.util.Properties;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.List;
@@ -8,6 +11,7 @@ import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
+    	List<Prosumer> prosumers = new ArrayList<>();
     	try {
             FileReader reader = new FileReader("./config.properties"); 
             Properties props = new Properties(); 
@@ -42,19 +46,38 @@ public class Main {
 
                 Prosumer prosumer = new Prosumer(prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
                 
-                Thread prosumerThread = new Thread(() -> {
-                    // each Prosumer should execute
-                    prosumer.produceEnergy();
-                    prosumer.consumeEnergy();
-                });
-                prosumerThread.start();
+//                Thread prosumerThread = new Thread(() -> {
+//                    // each Prosumer should execute
+//                    prosumer.balanceEnergy(100);
+//                });
+//                prosumerThread.start();
 
+                prosumers.add(prosumer);
                 i++;
             }
         } catch (IOException ex) {
             ex.printStackTrace();
         }
     	System.out.println("Setting are read!");
-    	
+    	ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(prosumers.size());
+
+        for (Prosumer prosumer : prosumers) {
+            Runnable task = () -> {
+                prosumer.produceEnergy();
+                prosumer.consumeEnergy();
+                // Calculate the average energy of the whole system here
+                float averageEnergy = calculateAverageEnergy(prosumers);
+                prosumer.balanceEnergy(averageEnergy);
+            };
+            scheduler.scheduleAtFixedRate(task, 0, 1, TimeUnit.MINUTES);
+        }
+    }
+    
+    private static float calculateAverageEnergy(List<Prosumer> prosumers) {
+        float totalEnergy = 0;
+        for (Prosumer prosumer : prosumers) {
+            totalEnergy += prosumer.getEnergyAvailable();
+        }
+        return totalEnergy / prosumers.size();
     }
 }
