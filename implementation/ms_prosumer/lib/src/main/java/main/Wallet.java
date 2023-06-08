@@ -9,14 +9,11 @@ public class Wallet {
 		this.balance = balance;
 	}
 	
-	public void changeBalance() {
-		
-	}
-
-	@Override
-	public String toString() {
-		return balance + "";
+	public void changeBalance(float amount) {
+	    this.balance += amount;
 	}
 	
-	
+	public float getBalance() {
+		return this.balance;
+	}
 }

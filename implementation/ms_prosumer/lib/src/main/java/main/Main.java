@@ -1,36 +1,60 @@
 package main;
 
-import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.constructor.Constructor;
-
-import java.io.InputStream;
+import java.util.Properties;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
-        EnergyCommunity community = readSettings();
-        System.out.println(community);
-    }
-    
-    public static EnergyCommunity readSettings() {
-    	Yaml yaml = new Yaml(new Constructor(Config.class));
-        InputStream inputStream = Main.class.getClassLoader().getResourceAsStream("config.yaml");
-        Config config = yaml.load(inputStream);
+    	try {
+            FileReader reader = new FileReader("./config.properties"); 
+            Properties props = new Properties(); 
+            props.load(reader);
+            
+            int i = 1;
+            while(props.getProperty("prosumer" + i + ".id") != null) {
+                String prosumerId = props.getProperty("prosumer" + i + ".id");
+                float energyAvailable = Float.parseFloat(props.getProperty("prosumer" + i + ".energyAvailable"));
+                float initialBalance = Float.parseFloat(props.getProperty("prosumer" + i + ".initialBalance"));
 
-        List<Prosumer> prosumers = config.getProsumers().stream()
-                .map(p -> {
-                    List<Producer> producers = p.getProducers().stream()
-                            .map(pr -> new Producer(p.getId(), pr.getId(), pr.getType(), pr.getProducing_hours()))
-                            .collect(Collectors.toList());
-                    List<Consumer> consumers = p.getConsumers().stream()
-                            .map(c -> new Consumer(p.getId(), c.getId(), c.getType(), c.getConsuming_hours()))
-                            .collect(Collectors.toList());
-                    return new Prosumer(p.getId(), p.getEnergy_available(), p.getInitial_balance(), producers, consumers);
-                })
-                .collect(Collectors.toList());
-        
-        return new EnergyCommunity(prosumers);
+                List<Producer> producers = new ArrayList<>();
+                int producerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".producer.count"));
+                for (int j = 1; j <= producerCount; j++) {
+                    String producerId = props.getProperty("prosumer" + i + ".producer" + j + ".id");
+                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".producer" + j + ".type"));
+                    float producingHours = Float.parseFloat(props.getProperty("prosumer" + i + ".producer" + j + ".producingHours"));
+                    producers.add(new Producer(prosumerId, producerId, type, producingHours));
+                }
 
+                List<Consumer> consumers = new ArrayList<>();
+                int consumerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer.count"));
+                for (int j = 1; j <= consumerCount; j++) {
+                    String consumerId = props.getProperty("prosumer" + i + ".consumer" + j + ".id");
+                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".consumer" + j + ".type"));
+                    float consumingHours = Float.parseFloat(props.getProperty("prosumer" + i + ".consumer" + j + ".consumingHours"));
+                    consumers.add(new Consumer(prosumerId, consumerId, type, consumingHours));
+                }
+                String ipAddress = props.getProperty("prosumer" + i + ".ipAddress");
+                int portNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".portNumber"));
+                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(prosumerId, ipAddress, portNumber);
+
+                Prosumer prosumer = new Prosumer(prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
+                
+                Thread prosumerThread = new Thread(() -> {
+                    // each Prosumer should execute
+                    prosumer.produceEnergy();
+                    prosumer.consumeEnergy();
+                });
+                prosumerThread.start();
+
+                i++;
+            }
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
+    	System.out.println("Setting are read!");
+    	
     }
 }

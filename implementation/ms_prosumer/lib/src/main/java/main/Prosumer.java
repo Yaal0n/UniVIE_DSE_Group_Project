@@ -8,50 +8,68 @@ public class Prosumer {
 	private Wallet wallet;
 	private List<Producer> producers;
     private List<Consumer> consumers;
+    private ProsumerNetwork prosumerNetwork;
+    private static final float ENERGY_PRICE = 1.0f; // Price per unit of energy
 	
-	public Prosumer(String prosumerId, float energyAvailable, float initialBalance, List<Producer> producers, List<Consumer> consumers) {
+	public Prosumer(String prosumerId, float energyAvailable, float initialBalance, List<Producer> producers, List<Consumer> consumers, ProsumerNetwork prosumerNetwork) {
 		this.prosumerId = prosumerId;
 		this.energyAvailable = energyAvailable;
 		this.wallet = new Wallet(prosumerId, initialBalance);
 		this.producers = producers;
 		this.consumers = consumers;
+		this.prosumerNetwork = prosumerNetwork;
 	}
 	
 	public void produceEnergy() {
-		
-	}
+        for (Producer producer : producers) {
+            float simulated = producer.simulateProduction();
+            energyAvailable += simulated;
+        }
+    }
 	
 	public void consumeEnergy() {
-		
+		for (Consumer consumer : consumers) {
+			float simulated = consumer.simulateConsumption();
+			energyAvailable -= simulated;
+        }
 	}
 	
-	public void balanceEnergy() {
-	
-	}
-	
-	public void buyEnergy() {
-		
-	}
-	
-	public void sellEnergy() {
-		
+	public void balanceEnergy(float averageEnergy) {
+	    if (energyAvailable > averageEnergy) {
+	        // Prosumer has surplus energy, sell the surplus
+	        float surplus = energyAvailable - averageEnergy;
+	        float price = calculatePrice(surplus);
+	        sellEnergy(surplus, price);
+	    } else if (energyAvailable < averageEnergy) {
+	        // Prosumer lacks energy, buy the needed amount
+	        float needed = averageEnergy - energyAvailable;
+	        float price = calculatePrice(needed);
+	        buyEnergy(needed, price);
+	    }
+	    // If energyAvailable == averageEnergy, Prosumer already has balanced energy
 	}
 
-	@Override
-	public String toString() {
-		StringBuilder sb = new StringBuilder();
-		sb.append("prosumerId=" + prosumerId + ", energyAvailable=" + energyAvailable + ", wallet=" + wallet + "\n");
-		for (Producer p : producers) {
-			sb.append("      ");
-	        sb.append(p.toString()).append("\n");
-	    }
-		for (Consumer c: consumers) {
-			sb.append("      ");
-	        sb.append(c.toString()).append("\n");
-	    }
-	    return sb.toString();
+	private float calculatePrice(float volume) {
+	    return ENERGY_PRICE * volume;
 	}
 	
+	public void buyEnergy(float volume, float price) {
+	    if (wallet.getBalance() >= volume * price) { // Ensure the Prosumer has enough money
+	        this.prosumerNetwork.sendOfferToExchange(volume, price, EOffer.Bid);
+	    }
+	    
+	    // After successful transaction:
+        // wallet.changeBalance(-volume * price);
+	    // energyAvailable += volume;
+	}
 	
-	
+	public void sellEnergy(float volume, float price) {
+	    if (energyAvailable >= volume) { // Ensure the Prosumer has enough energy
+	        this.prosumerNetwork.sendOfferToExchange(volume, price, EOffer.Ask);
+	    }
+	    
+	    // After successful transaction:
+	    // wallet.changeBalance(volume * price);
+        // energyAvailable -= volume;
+	}
 }

@@ -13,15 +13,9 @@ public class Producer {
 		this.producingHours = producingHours;
 	}
 	
-	public void simulateProduction() {
-		
+	public float simulateProduction() {
+		// send simulation request to forecast
+		// get float for simulated energy
+		return 0;
 	}
-
-	@Override
-	public String toString() {
-		return "producerId=" + producerId + ", type=" + type.toString() + ", producingHours="
-				+ producingHours;
-	}
-	
-	
 }

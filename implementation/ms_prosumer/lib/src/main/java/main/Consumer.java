@@ -13,15 +13,9 @@ public class Consumer {
 		this.consumingHours = consumingHours;
 	}
 	
-	public void simulateConsumption() {
-		
+	public float simulateConsumption() {
+		// send simulation request to forecast
+		// get float for simulated energy
+		return 0;
 	}
-
-	@Override
-	public String toString() {
-		return "consumerId=" + consumerId + ", type=" + type.toString() + ", consumingHours="
-				+ consumingHours;
-	}
-	
-	
 }
