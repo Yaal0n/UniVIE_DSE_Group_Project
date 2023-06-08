@@ -59,4 +59,11 @@ public class ProsumerOffer {
 				&& Objects.equals(prosumerId, other.prosumerId)
 				&& Double.doubleToLongBits(volume) == Double.doubleToLongBits(other.volume);
 	}
+
+	@Override
+	public String toString() {
+		return "ProsumerOffer [prosumerId=" + prosumerId + ", pricePerVolume=" + pricePerVolume + ", volume=" + volume
+				+ ", offerType=" + offerType + "]";
+	}
+
 }

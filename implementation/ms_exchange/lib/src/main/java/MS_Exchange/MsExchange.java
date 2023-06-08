@@ -22,7 +22,6 @@ public class MsExchange {
 	}
 
 	public void start() {
-		System.out.println("jsdjf");
 		System.out.println("SlotSize: " + availableSlots.size());
 		for (int i = 0; i < availableSlots.size(); ++i)
 			executorService.execute(availableSlots.get(i));
@@ -32,6 +31,7 @@ public class MsExchange {
 		// Warten Sie, bis alle Slots beendet sind
 		while (!executorService.isTerminated()) {
 			// Warten Sie auf die Beendigung aller Slots
+			// System.out.println("Warten...");
 		}
 	}
 }

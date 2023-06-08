@@ -5,30 +5,27 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
 public class DetermineTransactions {
 
-	private static Logger logger = LoggerFactory.getLogger(Auction.class);
+	// private static Logger logger = LoggerFactory.getLogger(Auction.class);
 
 	public static List<Transaction> createTransactions(List<ProsumerOffer> bids, List<ProsumerOffer> asks)
 			throws NoBreakEvenPointFoundCheckedException {
 
 		List<Transaction> transactions = new ArrayList();
 		int breakEvenPoint = determineBreakEvenPoint(bids, asks);
-		logger.info("BreakEvenPoint: " + breakEvenPoint);
+		// logger.info("BreakEvenPoint: " + breakEvenPoint);
 		if (breakEvenPoint < 0) {
 			throw new NoBreakEvenPointFoundCheckedException("NoBreakEvenPointFound!");
 		}
 
 		double buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
-		logger.info("BuyPrice: " + buyPrice);
+		// logger.info("BuyPrice: " + buyPrice);
 
 		int transactionId = 0;
-		for (int i = 0; i < breakEvenPoint; ++i) {
+		for (int i = 0; i < breakEvenPoint + 1; ++i) {
 			if (bids.get(i).getVolume() < asks.get(i).getVolume()) {
 				List<String> prosumerIds = new ArrayList();
 				prosumerIds.addAll(Arrays.asList(bids.get(i).getProsumerId(), asks.get(i).getProsumerId()));
@@ -41,7 +38,7 @@ public class DetermineTransactions {
 						asks.get(i).getVolume()));
 			}
 		}
-		logger.info("Transactions: " + transactions);
+		// logger.info("Transactions: " + transactions);
 		return transactions;
 	}
 

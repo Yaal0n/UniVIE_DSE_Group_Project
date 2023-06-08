@@ -65,6 +65,8 @@ public class Auction {
 			throws NoBreakEvenPointFoundCheckedException {
 		bidsTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
 		asksTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
+		logger.info("bids: " + bidsTest);
+		logger.info("asks: " + asksTest);
 		return DetermineTransactions.createTransactions(bidsTest, asksTest);
 	}
 
