@@ -42,6 +42,10 @@ public class ExchangeNetwork {
 	}
 
 	public boolean getOfferFromProsumer(ProsumerOffer prosumerOffer) throws EOfferTypeIsWrongCheckedException {
+
+		if (CheckProsumerBidsAndAsks.getAsks() >= 30 || CheckProsumerBidsAndAsks.getBids() >= 30)
+			return false;
+
 		if (prosumerOffer.getOfferType() == EOffer.Ask) {
 			auctions.get(auctionCounterForAsks).storeNewBidOrAsk(prosumerOffer);
 			if (auctionCounterForAsks == auctions.size() - 1)

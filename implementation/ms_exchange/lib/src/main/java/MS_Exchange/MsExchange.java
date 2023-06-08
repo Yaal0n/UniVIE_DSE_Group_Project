@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class MsExchange {
 	List<Slot> availableSlots = new ArrayList<>();
@@ -18,7 +20,8 @@ public class MsExchange {
 	int maxAmountOfAsksInOneInstance;
 	int maxAmountOfBidsInOneInstance;
 
-	ExecutorService executorService = Executors.newFixedThreadPool(3);
+	ExecutorService executorServiceForRunningSlots;
+	ScheduledExecutorService executorServiceForCheckingAmountOfBidsAndAsks;
 
 	public MsExchange() {
 		super();
@@ -34,6 +37,8 @@ public class MsExchange {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+
+		// while (true) {
 		LocalTime currentTime = LocalTime.now();
 		System.out.println(currentTime);
 		if (currentTime.isAfter(LocalTime.of(8, 0)) && currentTime.isBefore(LocalTime.of(23, 59))) {
@@ -51,6 +56,8 @@ public class MsExchange {
 		maxAmountOfAsksInOneInstance = Integer.parseInt(properties.getProperty("maxAmountOfAsksPerSlot"));
 		maxAmountOfBidsInOneInstance = Integer.parseInt(properties.getProperty("maxAmountOfBidsPerSlot"));
 
+		executorServiceForRunningSlots = Executors.newFixedThreadPool(slotAmount);
+
 		System.out.println("slotLenght: " + slotLenght);
 		System.out.println("slotAmount" + slotAmount);
 		System.out.println("maxAmountOfAsksInOneInstance" + maxAmountOfAsksInOneInstance);
@@ -61,16 +68,21 @@ public class MsExchange {
 		System.out.println("SlotSize: " + availableSlots.size());
 
 		for (int i = 0; i < availableSlots.size(); ++i)
-			executorService.execute(availableSlots.get(i));
+			executorServiceForRunningSlots.execute(availableSlots.get(i));
 		System.out.println("MSExchnage fertig");
 
-		executorService.shutdown();
+		checkAmountOfBidsAndAsks();
+
+		executorServiceForRunningSlots.shutdown();
 
 		// Warten Sie, bis alle Slots beendet sind
-		while (!executorService.isTerminated()) {
+		while (!executorServiceForRunningSlots.isTerminated()) {
 			// Warten Sie auf die Beendigung aller Slots
 			// System.out.println("Warten...");
 		}
+
+		stopCheckingAmountOfBidsAndAsks();
+		// }
 	}
 
 	private void initializeNewSlots() {
@@ -79,4 +91,35 @@ public class MsExchange {
 			availableSlots.add(newSlot);
 		}
 	}
+
+	private void checkAmountOfBidsAndAsks() {
+		executorServiceForCheckingAmountOfBidsAndAsks = Executors.newSingleThreadScheduledExecutor();
+
+		// Definieren des Runnable, das den Check durchführt
+		Runnable checkAmountOfBidsAndAsks = () -> {
+			if (CheckProsumerBidsAndAsks.getAsks() >= 30 || CheckProsumerBidsAndAsks.getAsks() >= 30) {
+				StartNewMSInstance.startNewInstance();
+				executorServiceForCheckingAmountOfBidsAndAsks.shutdown();
+			}
+		};
+
+		// Schedule das Runnable für periodische Ausführung
+		executorServiceForCheckingAmountOfBidsAndAsks.scheduleAtFixedRate(checkAmountOfBidsAndAsks, 0, 1,
+				TimeUnit.MINUTES);
+	}
+
+	public void stopCheckingAmountOfBidsAndAsks() {
+		if (executorServiceForCheckingAmountOfBidsAndAsks != null
+				&& !executorServiceForCheckingAmountOfBidsAndAsks.isShutdown()) {
+			executorServiceForCheckingAmountOfBidsAndAsks.shutdown(); // Hintergrund-Thread beenden
+			try {
+				// Warten, bis der Hintergrund-Thread beendet ist (optional)
+				executorServiceForCheckingAmountOfBidsAndAsks.awaitTermination(5, TimeUnit.SECONDS);
+			} catch (InterruptedException e) {
+				// Behandlung von Unterbrechungen
+				Thread.currentThread().interrupt();
+			}
+		}
+	}
+
 }

@@ -17,13 +17,16 @@ public class Auction {
 
 	public void storeNewBidOrAsk(ProsumerOffer offer) throws EOfferTypeIsWrongCheckedException {
 
-		if (offer == null)
+		if (offer == null) {
 			throw new EOfferTypeIsWrongCheckedException("EOfferTypeIsWrong!");
-		if (offer.offerType == EOffer.Bid)
+		}
+		if (offer.offerType == EOffer.Bid) {
 			bids.add(offer);
-		else if (offer.offerType == EOffer.Ask)
+			CheckProsumerBidsAndAsks.setBids();
+		} else if (offer.offerType == EOffer.Ask) {
 			asks.add(offer);
-		else
+			CheckProsumerBidsAndAsks.setAsks();
+		} else
 			throw new EOfferTypeIsWrongCheckedException("EOfferTypeIsWrong!");
 	}
 
@@ -54,6 +57,7 @@ public class Auction {
 	public List<Transaction> close() throws NoBreakEvenPointFoundCheckedException {
 		bids.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
 		asks.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
+		CheckProsumerBidsAndAsks.clearBidsAndAsks();
 		return DetermineTransactions.createTransactions(bids, asks);
 	}
 
