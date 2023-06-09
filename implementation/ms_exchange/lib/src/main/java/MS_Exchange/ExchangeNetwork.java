@@ -15,6 +15,7 @@ public class ExchangeNetwork {
 	int auctionCounterForBids = 0;
 	int auctionCounterForAsks = 0;
 	boolean isFirstTime = false;
+	List<Boolean> isSlotEmpty = new ArrayList<>();
 	// CommunicationFramework<?> cf = CommunicationFramework.getInstance();
 	// MSForeCastProxy proxy;
 
@@ -49,7 +50,7 @@ public class ExchangeNetwork {
 				|| CheckProsumerBidsAndAsks.getBids() >= maxAmountOfBidsInOneInstance) {
 			System.out.println("Maximum erreicht!!");
 			if (!isFirstTime) {
-				StartNewMSInstance.startNewInstance(portNumber + 1);
+				NewMsInstance.startNewInstance(portNumber + 1);
 				isFirstTime = true;
 				System.out.println("StartNewInstance Executed...");
 			}
@@ -82,6 +83,14 @@ public class ExchangeNetwork {
 			}
 		}
 		return null;
+	}
+
+	public void setIsSlotEmpty() {
+		isSlotEmpty.add(true);
+	}
+
+	public List<Boolean> isSlotEmpty() {
+		return isSlotEmpty;
 	}
 
 	public synchronized void sendSuccessfulExecutedTransactionToProsumer(List<Transaction> transactions) {

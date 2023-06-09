@@ -4,7 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
-public class StartNewMSInstance {
+public class NewMsInstance {
 
 	public static void startNewInstance(int port) {
 		String javaPath = "C:\\Program Files\\Java\\jdk-17.0.1\\bin\\javaw.exe";
@@ -56,5 +56,9 @@ public class StartNewMSInstance {
 		} catch (IOException | InterruptedException e) {
 			e.printStackTrace();
 		}
+	}
+
+	public static void terminateInstance() {
+		System.exit(0); // successful termination
 	}
 }

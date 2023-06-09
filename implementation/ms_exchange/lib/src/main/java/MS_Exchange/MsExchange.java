@@ -142,7 +142,7 @@ public class MsExchange {
 			executorServiceForRunningSlots.execute(availableSlots.get(i));
 		System.out.println("MSExchnage fertig");
 
-		checkAmountOfBidsAndAsks();
+		// checkAmountOfBidsAndAsks();
 
 		executorServiceForRunningSlots.shutdown();
 
@@ -151,8 +151,10 @@ public class MsExchange {
 			// Warten Sie auf die Beendigung aller Slots
 			// System.out.println("Warten...");
 		}
-
-		stopCheckingAmountOfBidsAndAsks();
+		if (CheckIfInstanceHasToTerminate.checkifSlotsWereEmpty(networkHandler.isSlotEmpty()) && port != 5000) {
+			NewMsInstance.terminateInstance();
+		}
+		// stopCheckingAmountOfBidsAndAsks();
 		// }
 	}
 

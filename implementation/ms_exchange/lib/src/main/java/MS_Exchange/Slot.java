@@ -32,7 +32,7 @@ public class Slot implements Runnable {
 					// networkHandler.sendSuccessfulExecutedTransactionToProsumer(auction.closeTest(asks,
 					// bids));
 					List<Transaction> transactions = auction.close();
-					if (transactions != null) {
+					if (transactions != null && !transactions.isEmpty()) {
 						networkHandler.sendSuccessfulExecutedTransactionToProsumer(transactions);
 					}
 				} catch (NoBreakEvenPointFoundCheckedException e) {
