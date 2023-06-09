@@ -27,6 +27,9 @@ public class Requestor implements Runnable {
 	
 	private InstanceInfo reciever;
 	
+	
+	
+	
 	public Requestor(InvocationData data,DatagramSocket socket,InstanceInfo senderInfo,Map<String,InstanceInfo> register) {
 		this.data = data;
 		this.socket = socket;
@@ -36,46 +39,68 @@ public class Requestor implements Runnable {
 		this.serviceRegister = register;
 	}
 	
+	public Requestor(InvocationData data,DatagramSocket socket,InstanceInfo senderInfo,Map<String,InstanceInfo> register,InstanceInfo reciever) {
+		this.data = data;
+		this.socket = socket;
+		this.senderInfo = senderInfo;
+		//this.sender = new SenderRequestHandler(data,socket);
+		this.myUID = data.getUUID();
+		this.serviceRegister = register;
+		this.reciever = reciever;
+	}
+	
 	@Override
 	public void run() {
 		
-
 		int currentTryCounter = 0;
-		this.reciever = this.checkRegisterForRecieverInfo();
+		String UUID = UUIDGenerator.generateUUID();
+		this.data.setUUID(UUID);
+		this.myUID = UUID;
+		
+		
+		if(!this.data.isBroadcasting())
+			this.reciever = this.checkRegisterForRecieverInfo();
 		
 		ResponseMessage<?> myResponse = null;
 		
-		if(this.reciever == null) //EXCEPTION HANDLING!!!
+		if(this.reciever == null) { 
+			this.data.getCallbackObject().setErrorCode(ErrorCode.NO_INSTANCES_FOUND);
+			this.data.getCallbackObject().processResult();
 			return;
-		
+		}
 		DatagramPacket request = createRequestDatagramPacket();
 		
 			try {	
 			int tries = 0;	
 			while(!this.rightResponseRecieved && this.MAX_RETRIES > tries) {
 				tries++;
-				
 				this.sender = new SenderRequestHandler(reciever.getPort(),reciever.getIp(),socket);
 				sender.send(request);
-			
+				System.out.println(Thread.currentThread() + " has sent");
 				long startTime = System.currentTimeMillis();
-				 while (System.currentTimeMillis() - startTime < TIMEOUTRETRY) {//checking the Hashmap for korrekt response
+				 while (System.currentTimeMillis() - startTime < TIMEOUTRETRY) {
 					 myResponse = responseMap.get(myUID);
 				     if(myResponse == null) {
 				    	 Thread.sleep(100);
-				       }
+				     }
 				     else {
 				    	 this.rightResponseRecieved = true;
-				    	 this.doCallback(myResponse);
+				    	
+				    	 if(!this.data.isBroadcasting())
+				    		 this.doCallback(myResponse);
 				    	 responseMap.remove(myUID);
-				    	 System.out.println(Thread.currentThread().getName() + " has recieved his package!");
-				         break;
+				    	 return;
 				        }
 					 }
 				}
 			}catch(InterruptedException e) {
 				e.getStackTrace();
 			}
+			if(myResponse == null) {
+				this.data.getCallbackObject().setErrorCode(ErrorCode.NO_INSTANCES_FOUND);
+				this.data.getCallbackObject().onError();
+			}
+			
 			System.out.println(Thread.currentThread().getName() + " is finished!");
 	}
 	
@@ -119,4 +144,7 @@ public class Requestor implements Runnable {
 		}
 		return null;
 	}
+	
+	
+	
 }

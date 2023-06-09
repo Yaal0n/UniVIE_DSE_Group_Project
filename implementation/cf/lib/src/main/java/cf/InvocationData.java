@@ -8,6 +8,9 @@ public class InvocationData {
 	private Callback callbackObject;
 	private String targetInstanceID;
 	
+	private boolean broadcasting = false;
+	
+	
 	public InvocationData(ParameterObject<?,?,?> params,String targetInstanceID) {
 		this.params = params;
 		this.targetInstanceID = targetInstanceID;
@@ -40,5 +43,13 @@ public class InvocationData {
 	
 	public String getTargetInstanceID() {
 		return this.targetInstanceID;
+	}
+	
+	public boolean isBroadcasting() {
+		return this.broadcasting;
+	}
+	
+	public void setBroadcasting(boolean bool) {
+		this.broadcasting = bool;
 	}
 }

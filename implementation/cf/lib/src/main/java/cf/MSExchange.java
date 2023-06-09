@@ -10,29 +10,23 @@ public class MSExchange {
 	//MSEXCHANGE
 	
 	public static void main(String[] args) throws IOException, ClassNotFoundException, InterruptedException {
+		
 		CommunicationFramework<?> cf = CommunicationFramework.getInstance();
 		String instanceID = "MSExchange1";
 		//FOR SENDING
 		SenderBroker senderBroker = cf.createSenderBroker(instanceID, 3500, "localhost",InstanceType.MSExchange);
 		senderBroker.startRequestor();
-		MSForeCastProxy proxy = senderBroker.createForeCastProxy();
+		MSForeCastProxy forecastProxy = senderBroker.createForeCastProxy();
+		MSExchangeProxy exchangeProxy = senderBroker.createExchangeProxy(); 
 		
 		//FOR RECIEVING 
 		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(5050, "localhost", InstanceType.MSExchange,instanceID);
-		IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSExchangeRemoteObject();
+		IProcessRequest<Float, Float, String, String> remoteObject = new MSExchangeRemoteObject();
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
 		
-		CallbackImpl callback = new CallbackImpl("MSForecast1");
 		
-		
-		//remoteCall
-		for(int x = 0; x < 10; ++x) {
-			proxy.asynch_getCounter(callback,x, "ping", false);
-		}
-		System.out.println("TEST ASYNCH!!!!");
-		
-		Thread.sleep(10000);
+		Thread.sleep(20000);
 		//SHUTDOWN EVERYTHING
 		senderBroker.stop();
 		recieverBroker.stopListening();

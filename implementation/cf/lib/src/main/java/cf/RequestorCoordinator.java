@@ -8,7 +8,9 @@ import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ExecutorService;
@@ -78,9 +80,29 @@ public class RequestorCoordinator implements Runnable{
 				InvocationData currentInvoc = toDo.poll();
 				String uuid = UUIDGenerator.generateUUID();
 				currentInvoc.setUUID(uuid);
-				Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos,this.serviceRegister);
-				req.setResponseMap(responseMap);
-				executor.execute(req);
+				
+				if(currentInvoc.isBroadcasting()) {
+					LinkedList<InstanceInfo> instances = getAllInstancesforBroadCasting(currentInvoc);
+					if(instances.isEmpty()) {
+						Callback<?> callback = currentInvoc.getCallbackObject();
+						callback.setErrorCode(ErrorCode.NO_INSTANCES_FOUND);
+						callback.onError();
+					}
+					else {
+						for(InstanceInfo recieverInfo : instances) {
+							Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos,this.serviceRegister,recieverInfo);
+							req.setResponseMap(responseMap);
+							executor.execute(req);
+						}
+					}
+				}
+				
+				else {
+					Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos,this.serviceRegister);
+					req.setResponseMap(responseMap);
+					executor.execute(req);
+				}
+				System.out.println("Reqeustor war hier");
 			}
 		}
 		executor.shutdown();
@@ -102,4 +124,25 @@ public class RequestorCoordinator implements Runnable{
 	private synchronized boolean isClosed() {
 		return this.isClosed;
 	}
+	
+	private LinkedList<InstanceInfo> getAllInstancesforBroadCasting(InvocationData invocData) {
+		HashMap<String,InstanceInfo> targetInstanzesMap = new HashMap<>();
+		LinkedList<InstanceInfo> targetInstanzesList = new LinkedList<>();
+
+		long startTime = System.currentTimeMillis();
+
+		do {
+		    for (Map.Entry<String, InstanceInfo> entry : this.serviceRegister.entrySet()) {
+		        String key = entry.getKey();
+		        InstanceInfo value = entry.getValue();
+		        if (value.getType() == invocData.getServiceType()) {
+		        	targetInstanzesMap.put(key,value);
+		        }
+		    }
+		} while (System.currentTimeMillis() - startTime < 2000);
+		
+		targetInstanzesList = new LinkedList<InstanceInfo>(targetInstanzesMap.values());
+		return targetInstanzesList;
+	}
+	
 }
