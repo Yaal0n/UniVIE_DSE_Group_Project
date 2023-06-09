@@ -8,15 +8,23 @@ import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 public class ExchangeNetwork {
 	String ipAdress = "localhost";
 	int portNumber = 4000;
-	List<Transaction> storedTransactions;
+	int maxAmountOfAsksInOneInstance;
+	int maxAmountOfBidsInOneInstance;
+	// List<Transaction> storedTransactions = new ArrayList<>();
 	List<Auction> auctions = new ArrayList<>();
 	int auctionCounterForBids = 0;
 	int auctionCounterForAsks = 0;
+	boolean isFirstTime = false;
 	// CommunicationFramework<?> cf = CommunicationFramework.getInstance();
 	// MSForeCastProxy proxy;
 
-	public ExchangeNetwork() {
+	public ExchangeNetwork(int port, int maxAmountOfAsksInOneInstance, int maxAmountOfBidsInOneInstance) {
 		super();
+		this.portNumber = port;
+		this.maxAmountOfAsksInOneInstance = maxAmountOfAsksInOneInstance;
+		this.maxAmountOfBidsInOneInstance = maxAmountOfBidsInOneInstance;
+		System.out.println("auctionCounterForAsks: " + auctionCounterForAsks);
+		System.out.println("auctionCounterForBids: " + auctionCounterForBids);
 		// FOR SENDING
 //SenderBroker senderBroker = cf.createSenderBroker("MSA", 3500, "localhost", InstanceType.MSExchange);
 //		senderBroker.startRequestor();
@@ -29,41 +37,54 @@ public class ExchangeNetwork {
 //		recieverBroker.startListening();
 	}
 
-	public List<Transaction> getStoredTransactions() {
-		return storedTransactions;
-	}
-
-	public void setAuction(Auction auction) {
+	public synchronized void setAuction(Auction auction) {
 		auctions.add(auction);
+		System.out.println("auctionsSize: " + auctions.size());
 	}
 
-	public void setStoredTransactions(List<Transaction> storedTransactions) {
-		this.storedTransactions = storedTransactions;
-	}
+	public synchronized boolean getOfferFromProsumer(ProsumerOffer prosumerOffer)
+			throws EOfferTypeIsWrongCheckedException {
 
-	public boolean getOfferFromProsumer(ProsumerOffer prosumerOffer) throws EOfferTypeIsWrongCheckedException {
-
-		if (CheckProsumerBidsAndAsks.getAsks() >= 30 || CheckProsumerBidsAndAsks.getBids() >= 30)
+		if (CheckProsumerBidsAndAsks.getAsks() >= maxAmountOfAsksInOneInstance
+				|| CheckProsumerBidsAndAsks.getBids() >= maxAmountOfBidsInOneInstance) {
+			System.out.println("Maximum erreicht!!");
+			if (!isFirstTime) {
+				StartNewMSInstance.startNewInstance(portNumber + 1);
+				isFirstTime = true;
+				System.out.println("StartNewInstance Executed...");
+			}
 			return false;
+		}
 
-		if (prosumerOffer.getOfferType() == EOffer.Ask) {
-			auctions.get(auctionCounterForAsks).storeNewBidOrAsk(prosumerOffer);
-			if (auctionCounterForAsks == auctions.size() - 1)
-				auctionCounterForAsks = 0;
-			else
-				++auctionCounterForAsks;
-		} else {
-			auctions.get(auctionCounterForBids).storeNewBidOrAsk(prosumerOffer);
-			if (auctionCounterForBids == auctions.size() - 1)
-				auctionCounterForBids = 0;
-			else
-				++auctionCounterForBids;
+		Auction auction = getNextAvailableAuction(prosumerOffer.getOfferType());
+		if (auction != null) {
+			auction.storeNewBidOrAsk(prosumerOffer);
+			System.out.println("Stored!");
+			return true;
 		}
 		return true;
-
 	}
 
-	public void sendSuccessfulExecutedTransactionToProsumer(List<Transaction> transactions) {
+	private Auction getNextAvailableAuction(EOffer offerType) {
+		int auctionCounter;
+		if (offerType == EOffer.Bid) {
+			auctionCounter = auctionCounterForBids;
+			auctionCounterForBids = (++auctionCounterForBids) % auctions.size();
+		} else {
+			auctionCounter = auctionCounterForAsks;
+			auctionCounterForAsks = (++auctionCounterForAsks) % auctions.size();
+		}
+
+		for (int i = 0; i < auctions.size(); i++) {
+			Auction auction = auctions.get((auctionCounter + 1) % auctions.size());
+			if (!auction.isAuctionFull()) {
+				return auction;
+			}
+		}
+		return null;
+	}
+
+	public synchronized void sendSuccessfulExecutedTransactionToProsumer(List<Transaction> transactions) {
 		CallbackObjectSendSuccessfulExecutedTransactionToProsumer callback = new CallbackObjectSendSuccessfulExecutedTransactionToProsumer();
 		// proxy.asynch_getCounter(callback, transactions, "MethodNameFromProsumer");
 	}

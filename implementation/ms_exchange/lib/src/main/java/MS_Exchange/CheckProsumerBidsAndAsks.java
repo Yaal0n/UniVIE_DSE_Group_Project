@@ -11,6 +11,7 @@ public class CheckProsumerBidsAndAsks {
 
 	public static void setAsks() {
 		++asks;
+		System.out.println("Asks: " + asks);
 	}
 
 	public static int getBids() {
@@ -19,6 +20,7 @@ public class CheckProsumerBidsAndAsks {
 
 	public static void setBids() {
 		++bids;
+		System.out.println("Bids: " + bids);
 	}
 
 	public static void clearBidsAndAsks() {
