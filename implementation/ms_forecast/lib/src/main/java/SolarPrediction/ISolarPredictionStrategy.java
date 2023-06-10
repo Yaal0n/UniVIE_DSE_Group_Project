@@ -3,7 +3,7 @@ package SolarPrediction;
 import helper.EForeCastPeriod;
 
 public interface ISolarPredictionStrategy {
-	private final static HistoricSolarData historyData;
+	public static final HistoricSolarData historyData = new HistoricSolarData();
 	
 	public float predictSolarEnergy(EForeCastPeriod timePeriod);
 	
