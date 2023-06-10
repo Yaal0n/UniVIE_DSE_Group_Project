@@ -54,10 +54,18 @@ public class Auction {
 		this.asks = asks;
 	}
 
+	public boolean isAuctionFull() {
+		if (bids.size() >= 10 || asks.size() >= 10)
+			return true;
+		return false;
+	}
+
 	public List<Transaction> close() throws NoBreakEvenPointFoundCheckedException {
 		bids.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
 		asks.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
 		CheckProsumerBidsAndAsks.clearBidsAndAsks();
+		System.out.println(bids);
+		System.out.println(asks);
 		return DetermineTransactions.createTransactions(bids, asks);
 	}
 

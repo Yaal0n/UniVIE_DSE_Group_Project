@@ -2,8 +2,9 @@ package ms_exchange;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
@@ -19,7 +20,8 @@ public class DetermineTransactions {
 		// logger.info("BreakEvenPoint: " + breakEvenPoint);
 		System.out.println("BreakEvenPoint: " + breakEvenPoint);
 		if (breakEvenPoint < 0) {
-			throw new NoBreakEvenPointFoundCheckedException("NoBreakEvenPointFound!");
+			return null;
+			// throw new NoBreakEvenPointFoundCheckedException("NoBreakEvenPointFound!");
 		}
 
 		double buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
@@ -29,13 +31,15 @@ public class DetermineTransactions {
 		int transactionId = 0;
 		for (int i = 0; i < breakEvenPoint + 1; ++i) {
 			if (bids.get(i).getVolume() < asks.get(i).getVolume()) {
-				List<String> prosumerIds = new ArrayList();
-				prosumerIds.addAll(Arrays.asList(bids.get(i).getProsumerId(), asks.get(i).getProsumerId()));
+				Map<String, EOffer> prosumerIds = new HashMap<>();
+				prosumerIds.put(bids.get(i).getProsumerId(), EOffer.Bid);
+				prosumerIds.put(asks.get(i).getProsumerId(), EOffer.Ask);
 				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
 						bids.get(i).getVolume()));
 			} else {
-				List<String> prosumerIds = new ArrayList();
-				prosumerIds.addAll(Arrays.asList(bids.get(i).getProsumerId(), asks.get(i).getProsumerId()));
+				Map<String, EOffer> prosumerIds = new HashMap<>();
+				prosumerIds.put(bids.get(i).getProsumerId(), EOffer.Bid);
+				prosumerIds.put(asks.get(i).getProsumerId(), EOffer.Ask);
 				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
 						asks.get(i).getVolume()));
 			}
@@ -56,6 +60,7 @@ public class DetermineTransactions {
 
 		if (listSize <= 0) {
 			System.out.println("ListSize ist kleiner gleich 0!!");
+			return -1;
 		}
 
 		for (int i = 0; i < listSize; ++i) {

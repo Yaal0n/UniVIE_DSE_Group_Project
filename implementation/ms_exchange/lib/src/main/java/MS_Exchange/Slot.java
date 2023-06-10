@@ -1,6 +1,5 @@
 package ms_exchange;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
@@ -15,6 +14,7 @@ public class Slot implements Runnable {
 		this.slotDurationInHours = slotDurationInHours;
 		auction = new Auction();
 		this.networkHandler = networkHandler;
+		this.networkHandler.setAuction(auction);
 	}
 
 	@Override
@@ -22,25 +22,19 @@ public class Slot implements Runnable {
 		System.out.println("started Slot...");
 		long startTime = System.currentTimeMillis();
 		System.out.println(startTime);
-		List<ProsumerOffer> bids = new ArrayList<>();
-		List<ProsumerOffer> asks = new ArrayList<>();
-		asks.add(new ProsumerOffer("a", 30.34, 5000, EOffer.Ask));
-		asks.add(new ProsumerOffer("r", 32.34, 2980, EOffer.Ask));
-		asks.add(new ProsumerOffer("t", 31, 4300, EOffer.Ask));
-		asks.add(new ProsumerOffer("u", 32.67, 2000, EOffer.Ask));
-		asks.add(new ProsumerOffer("b", 34, 3400, EOffer.Ask));
-		bids.add(new ProsumerOffer("c", 32.34, 4300, EOffer.Bid));
-		bids.add(new ProsumerOffer("d", 33, 6000, EOffer.Bid));
-		bids.add(new ProsumerOffer("e", 32.34, 2900, EOffer.Bid));
-		bids.add(new ProsumerOffer("f", 31, 4000, EOffer.Bid));
 		boolean isSlotOpen = true;
 		while (isSlotOpen) {
-
 			if (System.currentTimeMillis() - startTime >= 5 * 1000) { // + 3 * 60
 				isSlotOpen = false;
 				System.out.println("Slot Concluded...");
 				try {
-					networkHandler.setStoredTransactions(auction.closeTest(asks, bids));
+					// networkHandler.setStoredTransactions(auction.closeTest(asks, bids));
+					// networkHandler.sendSuccessfulExecutedTransactionToProsumer(auction.closeTest(asks,
+					// bids));
+					List<Transaction> transactions = auction.close();
+					if (transactions != null && !transactions.isEmpty()) {
+						networkHandler.sendSuccessfulExecutedTransactionToProsumer(transactions);
+					}
 				} catch (NoBreakEvenPointFoundCheckedException e) {
 					e.printStackTrace();
 				}
