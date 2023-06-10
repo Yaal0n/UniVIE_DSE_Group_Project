@@ -33,7 +33,7 @@ public class RecieverController <T> implements Runnable {
 		try {
 			socket = new DatagramSocket(hostInfos.getPort(),InetAddress.getByName(hostInfos.getIp()));
 			while(!this.isClosed()) {
-				byte[] buffer = new byte[1000];
+				byte[] buffer = new byte[5000];
 				DatagramPacket packet = new DatagramPacket(buffer,buffer.length);
 
 				System.out.println("Server is waiting...");

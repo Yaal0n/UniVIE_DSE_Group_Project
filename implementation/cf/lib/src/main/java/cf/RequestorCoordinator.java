@@ -80,16 +80,15 @@ public class RequestorCoordinator implements Runnable{
 				InvocationData newInvoc = toDo.poll();
 				
 				LinkedList<InstanceInfo> destinationInstances = getAllInstancesforBroadCasting(newInvoc.getRequest());
-				
-				
-				//wenn leer dann callback das response da ist und zeigen nicht erfolgreich!
-				
-				
-				Requestor req = new Requestor(newInvoc,this.socket,this.senderInfos,destinationInstances);
-				req.setResponseMap(responseMap);
-				executor.execute(req);
-				
-				//System.out.println("Reqeustor war hier");
+
+				if(destinationInstances.isEmpty()) {
+					newInvoc.getCallback().onError();
+				}
+				else {
+					Requestor req = new Requestor(newInvoc,this.socket,this.senderInfos,destinationInstances);
+					req.setResponseMap(responseMap);
+					executor.execute(req);
+				}
 			}
 		}
 		executor.shutdown();

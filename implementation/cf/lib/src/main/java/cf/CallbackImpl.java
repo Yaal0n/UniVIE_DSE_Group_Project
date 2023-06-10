@@ -15,7 +15,7 @@ public class CallbackImpl implements Callback{
 
 	@Override
 	public void onError() {
-		System.out.println("");
+		System.out.println("ERROR");
 		
 	}
 

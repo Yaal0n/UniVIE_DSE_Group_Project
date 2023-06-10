@@ -53,9 +53,6 @@ public class Requestor implements Runnable {
 	@Override
 	public void run() {
 		int currentTryCounter = 0;
-		
-		
-		
 		//System.out.println("DESTINATIONS: " + this.destinationInstances);
 		
 		HashMap<String,RequestMessage> messagesSended = new HashMap<>();
@@ -67,7 +64,7 @@ public class Requestor implements Runnable {
 		
 		while(currentTryCounter < this.MAX_RETRIES && !checkResponseMapForResponses(messagesSended,messagesRecieved)) {
 			++currentTryCounter;
-			
+			System.out.println("CURRENT TRY: " + currentTryCounter);
 			for(RequestMessage request : messagesSended.values()) {
 				if(!messagesRecieved.containsKey(request.getCorrelationID())) {
 					executor.execute(new SenderRequestHandler(this.socket,createRequestDatagramPacket(request)));

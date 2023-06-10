@@ -23,7 +23,7 @@ public class ResponseKeeper implements Runnable{
 	@Override
 	public void run() {
 		while(!this.isClosed()) {
-			byte[] buffer = new byte[1000];
+			byte[] buffer = new byte[5000];
 			DatagramPacket response = new DatagramPacket(buffer,buffer.length);
 			try {
 				socket.receive(response);

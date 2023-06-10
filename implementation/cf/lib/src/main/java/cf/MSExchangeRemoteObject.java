@@ -7,10 +7,11 @@ public class MSExchangeRemoteObject implements IProcessRequest<Float,Float,Strin
 	@Override
 	public String process(RequestMessage request) {
 		request.getParameterObject();
+		System.out.println((ProsumerOffer)request.getParameterObject().getParam1());
 		System.out.println(request.getMethodNameExchanged());
 		System.out.println(request.getMethodNameForecast());
 		System.out.println(request.getMethodNameProsumer());
-		return "";
+		return "hello from Prosumer";
 	}
 }
  

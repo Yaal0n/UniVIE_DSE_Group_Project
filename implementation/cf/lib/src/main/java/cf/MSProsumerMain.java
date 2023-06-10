@@ -21,9 +21,11 @@ public class MSProsumerMain {
 		
 		//USE CASE OFFER BITS AND ASK TO ANY KNOWN MSEXCHANGE
 		
-		MSProsumerMain.offerBitsAndAsks(senderBroker);
+		//MSProsumerMain.offerBitsAndAsks(senderBroker);
 		
 		//USE CASE ASK FORECAST FOR FORECAST
+		
+		
 		MSProsumerMain.askForForecast(senderBroker);
 		
 		System.out.println("ASYNCH TEST");
@@ -33,11 +35,14 @@ public class MSProsumerMain {
 		senderBroker.stop();
 	}
 	
-	static void askForForecast(SenderBroker senderBroker) {
-		ParameterObject<Float,Float,String> params = new ParameterObject<Float,Float,String>(3.14f,3.15f,"");
+	static void askForForecast(SenderBroker senderBroker) throws InterruptedException {
+		ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject<ProsumerOffer,Float,String>
+		(new ProsumerOffer
+				(null, 0, 0),3.15f,"");
 		RequestMessage request = new RequestMessage(params,InstanceType.MSForecast);
 		MSForecastMethods methodName = MSForecastMethods.getForecast;
 		request.setMethodName(methodName);
+		
 		
 		while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSForecast)) {
 			try {
@@ -46,6 +51,8 @@ public class MSProsumerMain {
 				e.printStackTrace();
 			}
 		}
+		
+	
 		Callback callback = new CallbackImpl();
 		senderBroker.send(request,callback);
 	}
