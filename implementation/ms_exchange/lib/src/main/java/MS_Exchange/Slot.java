@@ -28,6 +28,7 @@ public class Slot implements Runnable {
 				isSlotOpen = false;
 				System.out.println("Slot Concluded...");
 				try {
+					networkHandler.forwardingProsumerOfferToNextExchange();
 					// networkHandler.setStoredTransactions(auction.closeTest(asks, bids));
 					// networkHandler.sendSuccessfulExecutedTransactionToProsumer(auction.closeTest(asks,
 					// bids));

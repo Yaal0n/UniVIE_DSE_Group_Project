@@ -1,15 +1,19 @@
 package ms_exchange;
 
+import java.io.Serializable;
 import java.util.Objects;
 
-public class ProsumerOffer {
+public class ProsumerOffer implements Serializable {
 	String prosumerId;
 	double pricePerVolume;
 	double volume;
 	EOffer offerType;
 
-	public ProsumerOffer(String prosumerId, double pricePerVolume, double volume, EOffer offerType) {
+	public ProsumerOffer() {
 		super();
+	}
+
+	public ProsumerOffer(String prosumerId, double pricePerVolume, double volume, EOffer offerType) {
 		this.prosumerId = prosumerId;
 		this.pricePerVolume = pricePerVolume;
 		this.volume = volume;
@@ -73,5 +77,4 @@ public class ProsumerOffer {
 		return "ProsumerOffer [prosumerId=" + prosumerId + ", pricePerVolume=" + pricePerVolume + ", volume=" + volume
 				+ ", offerType=" + offerType + "]";
 	}
-
 }

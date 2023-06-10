@@ -6,59 +6,66 @@ import java.io.InputStreamReader;
 
 public class NewMsInstance {
 
-	public static void startNewInstance(int port) {
-		String javaPath = "C:\\Program Files\\Java\\jdk-17.0.1\\bin\\javaw.exe";
+	public static void startNewInstance(int port, int portForReceiver) {
+		Runnable newProcess = () -> {
 
-		// Pfad zur Jar-Datei des Microservices
-		String microserviceJarPath = "C:\\Users\\kilia\\git\\DSE_Team_101\\implementation\\ms_exchange\\lib\\build\\libs\\lib.jar";
+			String javaPath = "C:\\Program Files\\Java\\jdk-17.0.1\\bin\\javaw.exe";
 
-		// Verzeichnis, in dem der neue Prozess ausgeführt werden soll
-		// String workingDirectory = "C:\\Users\\kilia\\Desktop";
+			// Pfad zur Jar-Datei des Microservices
+			String microserviceJarPath = "C:\\Users\\kilia\\git\\DSE_Team_101\\implementation\\ms_exchange\\lib\\build\\libs\\lib.jar";
 
-		// Starten einer neuen Instanz des Microservices
-		System.out.println("Start new Instance");
+			// Verzeichnis, in dem der neue Prozess ausgeführt werden soll
+			// String workingDirectory = "C:\\Users\\kilia\\Desktop";
 
-		try {
-			// Erstellen des ProcessBuilder für den Java-Befehl
-			ProcessBuilder processBuilder = new ProcessBuilder(javaPath, "-jar", microserviceJarPath,
-					String.valueOf(port));
-			// ProcessBuilder processBuilder = new ProcessBuilder("notepad.exe",
-			// "test.txt");
+			// Starten einer neuen Instanz des Microservices
+			System.out.println("Start new Instance");
 
-			// int newPort = port + 1;
-			// processBuilder.environment().put("PORT", String.valueOf(newPort));
+			try {
+				// Erstellen des ProcessBuilder für den Java-Befehl
+				ProcessBuilder processBuilder = new ProcessBuilder(javaPath, "-jar", microserviceJarPath,
+						String.valueOf(port), String.valueOf(portForReceiver));
+				// ProcessBuilder processBuilder = new ProcessBuilder("notepad.exe",
+				// "test.txt");
 
-			// Setzen des Arbeitsverzeichnisses
-			// processBuilder.directory(new File("C:\\Users\\kilia\\OneDrive\\Desktop"));
-			System.out.println("command: " + processBuilder.command());
+				// int newPort = port + 1;
+				// processBuilder.environment().put("PORT", String.valueOf(newPort));
 
-			// Starten des neuen Prozesses
-			Process microserviceInstance = processBuilder.start();
-			System.out.println("Instance builded");
-			processBuilder.redirectErrorStream(true);
+				// Setzen des Arbeitsverzeichnisses
+				// processBuilder.directory(new File("C:\\Users\\kilia\\OneDrive\\Desktop"));
+				System.out.println("command: " + processBuilder.command());
 
-			System.out.println(processBuilder.redirectErrorStream());
+				// Starten des neuen Prozesses
+				Process microserviceInstance = processBuilder.start();
+				System.out.println("Instance builded");
+				processBuilder.redirectErrorStream(true);
 
-			// Lesen und überprüfen Sie die Ausgabe des Prozesses
-			BufferedReader reader = new BufferedReader(new InputStreamReader(microserviceInstance.getInputStream()));
-			String line;
-			while ((line = reader.readLine()) != null) {
-				System.out.println(line);
+				System.out.println(processBuilder.redirectErrorStream());
+
+				// Lesen und überprüfen Sie die Ausgabe des Prozesses
+				BufferedReader reader = new BufferedReader(
+						new InputStreamReader(microserviceInstance.getInputStream()));
+				String line;
+				while ((line = reader.readLine()) != null) {
+					System.out.println(line);
+				}
+				// Thread.sleep(1111110);
+				// Überprüfen Sie die Exit-Code des Prozesses
+				int exitCode = microserviceInstance.waitFor();
+				if (exitCode == 0) {
+					// Die Instanz wurde erfolgreich beendet
+				} else {
+					// Es ist ein Fehler aufgetreten
+				}
+			} catch (IOException | InterruptedException e) {
+				e.printStackTrace();
 			}
-			// Thread.sleep(1111110);
-			// Überprüfen Sie die Exit-Code des Prozesses
-			int exitCode = microserviceInstance.waitFor();
-			if (exitCode == 0) {
-				// Die Instanz wurde erfolgreich beendet
-			} else {
-				// Es ist ein Fehler aufgetreten
-			}
-		} catch (IOException | InterruptedException e) {
-			e.printStackTrace();
-		}
+		};
+		Thread newProcessThread = new Thread(newProcess);
+		newProcessThread.start();
 	}
 
 	public static void terminateInstance() {
+		System.out.println("Instance Terminated...");
 		System.exit(0); // successful termination
 	}
 }
