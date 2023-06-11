@@ -41,8 +41,9 @@ public class Main {
                     consumers.add(new Consumer(prosumerId, consumerId, type, consumingHours));
                 }
                 String ipAddress = props.getProperty("prosumer" + i + ".ipAddress");
-                int portNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".portNumber"));
-                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(prosumerId, ipAddress, portNumber);
+                int sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
+                int recievePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
+                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(prosumerId, ipAddress, sendPortNumber, recievePortNumber);
 
                 Prosumer prosumer = new Prosumer(prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
                 
@@ -69,7 +70,7 @@ public class Main {
                 float averageEnergy = calculateAverageEnergy(prosumers);
                 prosumer.balanceEnergy(averageEnergy);
             };
-            scheduler.scheduleAtFixedRate(task, 0, 1, TimeUnit.MINUTES);
+            scheduler.scheduleAtFixedRate(task, 0, 2, TimeUnit.SECONDS);
         }
     }
     

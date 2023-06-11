@@ -8,7 +8,9 @@ import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ExecutorService;
@@ -19,6 +21,7 @@ public class RequestorCoordinator implements Runnable{
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 
 	private NetworkScanner netScanner;
 	private InstanceType msType;
+	private String instanceID;
 	
 	private int portNumber;
 	private String ipAdress;
@@ -31,19 +34,21 @@ public class RequestorCoordinator implements Runnable{
 	private ResponseKeeper keeper;
 	
 	private Map<String, ResponseMessage> responseMap = Collections.synchronizedMap(new HashMap<>());
-	private Map<InstanceType,InstanceInfo> serviceRegister = Collections.synchronizedMap(new HashMap<>());
+	
+	private Map<String,InstanceInfo> serviceRegister = Collections.synchronizedMap(new HashMap<>());
 	
 	
 	
 	private InstanceInfo senderInfos;
 	
 	
-	public RequestorCoordinator(HashMap<String, InstanceInfo> register,int port, String ip,InstanceType type) {
+	public RequestorCoordinator(HashMap<String, InstanceInfo> register,int port, String ip,InstanceType type,String id) {
 		this.portNumber = port;
 		this.msType = type;
 		this.ipAdress = ip;
 		this.isClosed = false;
 		this.toDo = new LinkedList<InvocationData>();
+		this.instanceID = id;
 		
 		try {
 			this.socket = new DatagramSocket(port,InetAddress.getByName(ip));
@@ -51,8 +56,8 @@ public class RequestorCoordinator implements Runnable{
 			e.printStackTrace();
 		}
 		
-		//das muss weg
-		this.senderInfos = new InstanceInfo(this.msType,this.portNumber,this.ipAdress);
+		
+		this.senderInfos = new InstanceInfo(this.msType,this.portNumber,this.ipAdress,this.instanceID);
 		
 		this.keeper = new ResponseKeeper(responseMap,this.socket,this.serviceRegister); //maybe own socket idk
 		
@@ -60,8 +65,8 @@ public class RequestorCoordinator implements Runnable{
 		
 	}
 	
-	public synchronized void submitTask(InvocationData invocation) {
-		toDo.add(invocation);
+	public synchronized void submitTask(InvocationData invoc) {
+		toDo.add(invoc);
 	}
 	
 	
@@ -72,12 +77,18 @@ public class RequestorCoordinator implements Runnable{
 		
 		while(!isClosed()) {
 			if(!this.toDo.isEmpty()) {
-				InvocationData currentInvoc = toDo.poll();
-				String uuid = UUIDGenerator.generateUUID();
-				currentInvoc.setUUID(uuid);
-				Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos,this.serviceRegister);
-				req.setResponseMap(responseMap);
-				executor.execute(req);
+				InvocationData newInvoc = toDo.poll();
+				
+				LinkedList<InstanceInfo> destinationInstances = getAllInstancesforBroadCasting(newInvoc.getRequest());
+
+				if(destinationInstances.isEmpty()) {
+					newInvoc.getCallback().onError();
+				}
+				else {
+					Requestor req = new Requestor(newInvoc,this.socket,this.senderInfos,destinationInstances);
+					req.setResponseMap(responseMap);
+					executor.execute(req);
+				}
 			}
 		}
 		executor.shutdown();
@@ -98,5 +109,33 @@ public class RequestorCoordinator implements Runnable{
 	
 	private synchronized boolean isClosed() {
 		return this.isClosed;
+	}
+	
+	private LinkedList<InstanceInfo> getAllInstancesforBroadCasting(RequestMessage request) {
+		HashMap<String,InstanceInfo> targetInstanzesMap = new HashMap<>();
+		LinkedList<InstanceInfo> targetInstanzesList = new LinkedList<>();
+
+		long startTime = System.currentTimeMillis();
+
+		do {
+		    for (Map.Entry<String, InstanceInfo> entry : this.serviceRegister.entrySet()) {
+		        String key = entry.getKey();
+		        InstanceInfo value = entry.getValue();
+		        if (value.getType() == request.getTargetInstanceType()){
+		        	targetInstanzesMap.put(key,value);
+		        }
+		    }
+		} while (System.currentTimeMillis() - startTime < 0.500);
+		
+		targetInstanzesList = new LinkedList<InstanceInfo>(targetInstanzesMap.values());
+		return targetInstanzesList;
+	}
+
+	public boolean checkForInstanceType(InstanceType type) {
+		for(InstanceInfo info : this.serviceRegister.values()) {
+			if(info.getType() == type)
+				return true;
+		}
+		return false;
 	}
 }

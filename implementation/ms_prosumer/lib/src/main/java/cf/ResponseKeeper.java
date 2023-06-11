@@ -10,11 +10,11 @@ import java.util.Map;
 //TESTING for only one Socket.
 public class ResponseKeeper implements Runnable{
 	private Map<String, ResponseMessage> responseMap;
-	private Map<InstanceType,InstanceInfo> serviceRegister;
+	private Map<String,InstanceInfo> serviceRegister;
 	private DatagramSocket socket;
 	private boolean isClosed = false; 
 	
-	public ResponseKeeper(Map<String, ResponseMessage> map , DatagramSocket socket,Map<InstanceType,InstanceInfo> register) {
+	public ResponseKeeper(Map<String, ResponseMessage> map , DatagramSocket socket,Map<String,InstanceInfo> register) {
 		this.responseMap = map;
 		this.socket = socket;
 		this.serviceRegister = register;
@@ -23,24 +23,24 @@ public class ResponseKeeper implements Runnable{
 	@Override
 	public void run() {
 		while(!this.isClosed()) {
-			byte[] buffer = new byte[1000];
+			byte[] buffer = new byte[5000];
 			DatagramPacket response = new DatagramPacket(buffer,buffer.length);
 			try {
 				socket.receive(response);
-				ResponseMessage<?> responseMessage = (ResponseMessage<?>) Marshaller.unmarshall(response.getData());
-				
-				if(responseMessage.getDiscoveryType() == DiscoveryStatus.DISCOVERY) {
-					InstanceInfo recieverInfo = responseMessage.getReceiver();
-					this.serviceRegister.put(recieverInfo.getType(), recieverInfo);
-					System.out.println("Keeper hat ein Discovery Bekommen!");
+				ResponseMessage<?> responseMessage = (ResponseMessage<?>) Marshaller.unmarshallResponse(response.getData());
+				 
+				if(responseMessage.getDiscoveryStatus() == DiscoveryStatus.DISCOVERY) {
+					InstanceInfo recieverInfo = responseMessage.getReciever();
+					this.serviceRegister.put(recieverInfo.getInstanceID(), recieverInfo);
 				}
-				else this.responseMap.put(responseMessage.getUUID(), responseMessage);
+				else this.responseMap.put(responseMessage.getCorrelationID(), responseMessage);
 				
 			}catch (IOException | ClassNotFoundException e) {
 				if(isClosed)
 					System.out.println("ResponseKeeper finished!");
 			}
 		}
+		
 		System.out.println("Map Size: " + this.responseMap.size());
 	}
 	

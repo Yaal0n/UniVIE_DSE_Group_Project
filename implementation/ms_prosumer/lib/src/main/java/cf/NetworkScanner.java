@@ -16,15 +16,17 @@ public class NetworkScanner implements Runnable{
 	
 	private HashMap<InstanceType,String> staticIPs= new HashMap<>();
 	private DatagramSocket socket;
-	private Map<InstanceType,InstanceInfo> register;
+	private Map<String,InstanceInfo> register;
 	private UUIDGenerator generator = new UUIDGenerator();
 	private InstanceInfo senderInfo;
 	
-	private ExecutorService executor = Executors.newFixedThreadPool(3); 
+	private ExecutorService executor = Executors.newFixedThreadPool(4); 
 
 	private final String IPADRESSMSEXCHANGE = "localhost";
 	private final String IPADRESSMSFORECAST = "localhost";
 	private final String IPADRESSMSPROSUMER = "localhost";
+	private final String IPADDRESSMSSTORAGE = "localhost";
+	
 	
 	private final int MSExchangeStartRange = 5000;
 	private final int MSExchangeEndRange = 5100;
@@ -35,29 +37,33 @@ public class NetworkScanner implements Runnable{
 	private final int MSProsumerStartRange = 6000;
 	private final int MSProsumerEndRange = 6100;
 	
+	private final int MSStorageStartRange = 7000;
+	private final int MSStorageEndRange = 7020;
+
 	private boolean isClosed = false;
 
 	
-	private ArrayList<InstanceType> types = new ArrayList<>(Arrays.asList(InstanceType.MSExchange, InstanceType.MSForecast));
+	private ArrayList<InstanceType> types = new ArrayList<>(Arrays.asList(InstanceType.MSExchange, InstanceType.MSForecast,InstanceType.MSProsumer,InstanceType.MSExchange));
 
 	private HashMap<InstanceType,Runnable> scanners = new HashMap<>();
 	
 	
-	public NetworkScanner(DatagramSocket socket, Map<InstanceType, InstanceInfo> register,InstanceInfo senderInfo) {
+	public NetworkScanner(DatagramSocket socket, Map<String, InstanceInfo> register,InstanceInfo senderInfo) {
 		this.socket = socket;
 		this.register = register;
 		this.senderInfo = senderInfo;
 		this.scanners.put(InstanceType.MSExchange,(this.createScannerRunnable(IPADRESSMSEXCHANGE, MSExchangeStartRange, MSExchangeEndRange, senderInfo)));
 		this.scanners.put(InstanceType.MSForecast,(this.createScannerRunnable(IPADRESSMSFORECAST, MSForecastStartRange, MSForecastEndRange, senderInfo)));
 		this.scanners.put(InstanceType.MSProsumer, (this.createScannerRunnable(IPADRESSMSPROSUMER, MSProsumerStartRange, MSProsumerEndRange, senderInfo)));
-		
+		this.scanners.put(InstanceType.MSStorage, (this.createScannerRunnable(IPADDRESSMSSTORAGE, MSStorageStartRange, MSStorageEndRange, senderInfo)));
+
 	}
+	
 	
 	private void scanNetwork() throws IOException {
 		while(!this.isClosed()) {
 			for(InstanceType type : this.types) {
-				if(type != this.senderInfo.getType())
-					executor.execute(scanners.get(type));
+				executor.execute(scanners.get(type));
 			}	
 			try {
 				Thread.sleep(3000);
@@ -79,10 +85,12 @@ public class NetworkScanner implements Runnable{
 					byte[] data = null;
 					DatagramPacket packet = null;
 					try {
-						data = Marshaller.marshall(discoveryRequest);
+						data = Marshaller.marshallRequest(discoveryRequest);
 						packet = new DatagramPacket(data,data.length,InetAddress.getByName(ip),currentPort);
-						if(!socket.isClosed())
+						if(!socket.isClosed()) {
 							socket.send(packet);
+						}
+						
 					} catch (IOException e) {
 						e.printStackTrace();
 					}
@@ -95,7 +103,7 @@ public class NetworkScanner implements Runnable{
 				}
 			}
 		};
-		return task;
+		return task; 
 	}
 	
 	@Override
@@ -110,8 +118,9 @@ public class NetworkScanner implements Runnable{
 	
 	private static RequestMessage createDiscoveryReqeust(InstanceInfo senderInfo) {
 		String uuid = UUIDGenerator.generateUUID();
+		
 		RequestMessage discoveryRequest = new RequestMessage(senderInfo,null,null);
-		discoveryRequest.setDiscoveryType(DiscoveryStatus.DISCOVERY);
+		discoveryRequest.setDiscoveryStatus(DiscoveryStatus.DISCOVERY);
 		return discoveryRequest;
 	}
 	

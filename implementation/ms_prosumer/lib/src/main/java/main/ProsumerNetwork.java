@@ -1,50 +1,94 @@
 package main;
 
+import java.util.List;
+
 import cf.CommunicationFramework;
 import cf.IProcessRequest;
 import cf.InstanceType;
+import cf.MSExchangeMethods;
 import cf.MSExchangeRemoteObject;
-import cf.MSForeCastProxy;
+import cf.MSProsumerMethods;
 import cf.RecieverBroker;
+import cf.RequestMessage;
 import cf.SenderBroker;
+import cf.ParameterObject;
+import cf.Callback;
 
-public class ProsumerNetwork {
+public class ProsumerNetwork implements IProcessRequest {
 	private String prosumerId;
     private String ipAddress;
-    private int portNumber;
+    private int sendPortNumber;
+    private int receivePortNumber;
     private SenderBroker senderBroker;
     private RecieverBroker<?> recieverBroker;
+    private List<Transaction> transactions;
     
-    public ProsumerNetwork(String prosumerId, String ipAddress, int portNumber) {
+    public ProsumerNetwork(String prosumerId, String ipAddress, int sendPortNumber, int receivePortNumber) {
     	this.prosumerId = prosumerId;
         this.ipAddress = ipAddress;
-        this.portNumber = portNumber;
+        this.sendPortNumber = sendPortNumber;
+        this.receivePortNumber = receivePortNumber;
 
-//        CommunicationFramework<?> cf = CommunicationFramework.getInstance();
-//        
-//        // Create SenderBroker for this ProsumerNetwork
-//        senderBroker = cf.createSenderBroker("MSA", portNumber, ipAddress, InstanceType.MSExchange);
-//        senderBroker.startRequestor();
-//        
-//        // Create RecieverBroker for this ProsumerNetwork
-//        recieverBroker = cf.createRecieverBroker(portNumber, ipAddress, InstanceType.MSExchange);
-//        IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSExchangeRemoteObject();
-//        recieverBroker.registerRemoteObject(remoteObject);
-//        recieverBroker.startListening();
+        CommunicationFramework<?> cf = CommunicationFramework.getInstance();
+        String instanceID = "prosumer1";
+
+        //FOR SENDING (ports 7100 - ...)
+        System.out.println(sendPortNumber + " Start send");
+        SenderBroker senderBroker = cf.createSenderBroker(this.sendPortNumber, "localhost",instanceID,InstanceType.MSProsumer);
+        senderBroker.startRequestor();
+
+
+        //FOR RECIEVING (ports 6000 - 6100)
+        System.out.println(receivePortNumber + " Start receive");
+        RecieverBroker<?> recieverBroker = cf.createRecieverBroker(this.receivePortNumber, "localhost",instanceID,InstanceType.MSProsumer);
+        IProcessRequest<Float, Float, String, String> remoteObject = this;
+        recieverBroker.registerRemoteObject(remoteObject);
+        recieverBroker.startListening();
     }
     
-    public float getForecast() {
-        MSForeCastProxy proxy = senderBroker.createForeCastProxy();
-        // Use the proxy to get the forecast...
-
-        return 0;
-    }
+//    public float getForecast() {
+//        MSForeCastProxy proxy = senderBroker.createForeCastProxy();
+//        // Use the proxy to get the forecast...
+//
+//        return 0;
+//    }
     
-    public ProsumerOffer sendOfferToExchange(float volume, float price, EOffer type) {
+    // ProsumerOffer -> void
+    public void sendOfferToExchange(float volume, float price, EOffer type) {
         // Use the SenderBroker to send the offer...
-
-        return new ProsumerOffer(this.prosumerId, volume, price, type);
+    	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new ProsumerOffer(this.prosumerId, volume, price, type), 0, 0);
+    	RequestMessage request = new RequestMessage(params, InstanceType.MSExchange); // Inst -> ZielType
+    	MSExchangeMethods methodName = MSExchangeMethods.bidsAndAsks;
+        request.setMethodName(methodName);
+        Callback callback = new CallbackObject();
+        
+        // check ms existence
+        while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSExchange)) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+        
+        senderBroker.send(request, callback);
+    	
+        // return new ProsumerOffer(this.prosumerId, volume, price, type);
     }
+
+    
+    // Request von Kili mit Trans
+	@Override
+	public Object process(RequestMessage request) {
+		request.getMethodNameProsumer(); //Receive transactions von Kili
+		if(request.getMethodNameProsumer() == MSProsumerMethods.receiveTransaction) {
+			List<Transaction> transactions = (List<Transaction>) request.getParameterObject().getParam1(); // list an transactions
+		}
+		for (Transaction transaction : transactions) {
+			System.out.println(transaction.toString());
+		}
+		return 0;
+	}
     
     // Add other methods for interacting with the microservices here...
 }

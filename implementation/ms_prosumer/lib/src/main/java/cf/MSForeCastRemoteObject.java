@@ -1,19 +1,14 @@
 package cf;
 
-public class MSForeCastRemoteObject implements IProcessRequest<Integer,String,Boolean,String>{
+public class MSForeCastRemoteObject implements IProcessRequest<Float,Float,String,String>{
 	private int counter = 0;
 	private Object lock = new Object();
 	
 	
-	
+
 	@Override
-	public String process(ParameterObject<Integer,String,Boolean> params) {
-		System.out.println("MSFORECAST OBJECT CALLED! " + params.getParam1());
-		synchronized(lock) {
-			this.counter++;
-			String res = params.getParam2() + ": " + this.counter + "ArrayFromForeCAST";
-			System.out.println(res);
-			return res;
-		}
+	public String process(RequestMessage request) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 }

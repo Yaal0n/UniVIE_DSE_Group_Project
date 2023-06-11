@@ -10,29 +10,53 @@ public class MSExchange {
 	//MSEXCHANGE
 	
 	public static void main(String[] args) throws IOException, ClassNotFoundException, InterruptedException {
-		CommunicationFramework<?> cf = CommunicationFramework.getInstance();
-		//FOR SENDING
-		SenderBroker senderBroker = cf.createSenderBroker("MSA", 3500, "localhost",InstanceType.MSExchange);
-		senderBroker.startRequestor();
-		MSForeCastProxy proxy = senderBroker.createForeCastProxy();
 		
-		//FOR RECIEVING
-		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(5050, "localhost", InstanceType.MSExchange);
-		IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSExchangeRemoteObject();
+		CommunicationFramework<?> cf = CommunicationFramework.getInstance();
+		String instanceID = "MSExchange1";
+		
+		//FOR RECIEVING 
+		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(5050, "localhost",instanceID,InstanceType.MSExchange);
+		IProcessRequest<Float, Float, String, String> remoteObject = new MSExchangeRemoteObject();
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
 		
-		CallbackImpl callback = new CallbackImpl();
+		/*
+		//FOR SENDING
+		SenderBroker senderBroker = cf.createSenderBroker(8000, "localhost",instanceID,InstanceType.MSExchange);
+		senderBroker.startRequestor();
+		*/
 		
 		
-		//remoteCall
-		for(int x = 0; x < 1; ++x) {
-			proxy.asynch_getCounter(callback,x, "ping", false);
+		
+		
+		//for(int x  = 0 ; x < 3; ++x) {
+		//	MSExchange.askProsumer(senderBroker);
+		//}
+		Thread.sleep(20000);
+		//SHUTDOWN EVERYTHING
+		//recieverBroker.stopListening();
+	}
+	
+	static void askProsumer(SenderBroker senderBroker) throws InterruptedException {
+		ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject<ProsumerOffer,Float,String>
+		(new ProsumerOffer
+				("MSEXHANGE1", 0, 0),3.15f,"");
+		RequestMessage request = new RequestMessage(params,InstanceType.MSProsumer);
+		MSProsumerMethods methodName = MSProsumerMethods.receiveTransaction;
+		request.setMethodName(methodName);
+		
+		
+		while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSProsumer)) {
+			try {
+				Thread.sleep(100);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
 		}
 		
-		Thread.sleep(10000);
-		//SHUTDOWN EVERYTHING
-		senderBroker.stop();
-		recieverBroker.stopListening();
+		Callback callback = new CallbackImpl();
+		senderBroker.send(request,callback);
 	}
+	
+	
 }

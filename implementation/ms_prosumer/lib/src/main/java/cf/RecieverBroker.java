@@ -9,10 +9,13 @@ public class RecieverBroker <T> {
 	private IProcessRequest<?,?,?,?> remoteObject; 
 	private Thread server;
 	private InstanceType msType;
-	public RecieverBroker(int port, String ipAdress,InstanceType msType) {
+	private String instanceID;
+	public RecieverBroker(int port, String ipAdress,InstanceType msType,String id) {
 		this.port = port;
 		this.ipAdress = ipAdress;
 		this.msType = msType;
+		this.instanceID = id;
+		
 	}
 	
 	public void registerRemoteObject(IProcessRequest<?,?,?,?> remoteObject) {
@@ -21,9 +24,9 @@ public class RecieverBroker <T> {
 	
 	public void startListening() {
 		System.out.println("Starts Listening!");		
-		controller = new RecieverController<T>(new InstanceInfo(this.msType,this.port,this.ipAdress),remoteObject);
+		controller = new RecieverController<T>(new InstanceInfo(this.msType,this.port,this.ipAdress,this.instanceID),remoteObject);
 		server = new Thread(controller);
-		server.start();
+		server.start(); 
 	}
 	
 	public void stopListening() {
