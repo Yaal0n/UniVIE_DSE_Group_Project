@@ -47,7 +47,6 @@ public class Invoker <T>{
 					//System.out.println("gleicher respones zurückgeschickt!");
 					return packet = this.createDatagramPacket(this.alreadyRecieved.get(response.getCorrelationID()));
 				}
-				
 				T result = (T) remoteObject.process(request);
 				response.setResult(result);
 				response.setErrorCode(ErrorCode.OK);

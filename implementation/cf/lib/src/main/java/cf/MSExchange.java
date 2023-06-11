@@ -42,7 +42,7 @@ public class MSExchange {
 		(new ProsumerOffer
 				("MSEXHANGE1", 0, 0),3.15f,"");
 		RequestMessage request = new RequestMessage(params,InstanceType.MSProsumer);
-		MSProsumerMethods methodName = MSProsumerMethods.test;
+		MSProsumerMethods methodName = MSProsumerMethods.receiveTransaction;
 		request.setMethodName(methodName);
 		
 		

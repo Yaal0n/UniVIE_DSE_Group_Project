@@ -60,7 +60,7 @@ public class MSProsumerMain {
 	static void offerBitsAndAsks(SenderBroker senderBroker) {
 		ParameterObject<Float,Float,String> params = new ParameterObject<Float,Float,String>(3.14f,3.15f,"");
 		RequestMessage request = new RequestMessage(params,InstanceType.MSExchange);
-		MSExchangeMethods methodName = MSExchangeMethods.BitsAndAsk;
+		MSExchangeMethods methodName = MSExchangeMethods.bidsAndAsks;
 		
 		request.setMethodName(methodName);
 		
