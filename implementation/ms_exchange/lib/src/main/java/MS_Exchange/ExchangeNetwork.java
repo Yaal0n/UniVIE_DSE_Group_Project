@@ -163,11 +163,11 @@ public class ExchangeNetwork implements IProcessRequest {
 	@Override
 	public Object process(RequestMessage request) {
 		if (request.getMethodNameExchanged() == MSExchangeMethods.forwardingProsumerOfferToNextExchange) {
-			System.out.println("RESULT: " + request.getParameterObject().getParam1());
+			System.out.println("RESULT Exchange: " + request.getParameterObject().getParam1());
 		}
 
 		if (request.getMethodNameExchanged() == MSExchangeMethods.bidsAndAsks) {
-			System.out.println("RESULT: " + request.getParameterObject().getParam1());
+			System.out.println("RESULT Prosumer: " + request.getParameterObject().getParam1());
 			try {
 				getOfferFromProsumer((ProsumerOffer) request.getParameterObject().getParam1());
 			} catch (EOfferTypeIsWrongCheckedException e) {

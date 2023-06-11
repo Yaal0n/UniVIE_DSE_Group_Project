@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="src" path="cf/lib/src/main/java"/>
+	<classpathentry kind="src" path="ms_exchange/lib/src/launcher/java"/>
+	<classpathentry kind="src" path="ms_exchange/lib/src/main/java"/>
+	<classpathentry kind="src" path="ms_exchange/lib/src/test/java"/>
+	<classpathentry kind="src" path="ms_forecast/lib/src/main/java"/>
+	<classpathentry kind="src" path="ms_forecast/lib/src/test/java"/>
+	<classpathentry kind="src" path="ms_prosumer/lib/src/main/java"/>
+	<classpathentry kind="lib" path="cf/gradle/wrapper/gradle-wrapper.jar"/>
+	<classpathentry kind="lib" path="ms_exchange/gradle/wrapper/gradle-wrapper.jar"/>
+	<classpathentry kind="lib" path="ms_exchange/lib/build/libs/lib.jar"/>
+	<classpathentry kind="lib" path="ms_forecast/gradle/wrapper/gradle-wrapper.jar"/>
+	<classpathentry kind="lib" path="ms_prosumer/gradle/wrapper/gradle-wrapper.jar"/>
+	<classpathentry kind="lib" path="ms_prosumer/lib/build/libs/lib.jar"/>
+	<classpathentry kind="output" path="ms_exchange/lib/bin/default"/>
+</classpath>

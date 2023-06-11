@@ -130,9 +130,10 @@ public class MsExchange {
 			 * networkHandler.getOfferFromProsumer(asks.get(9));
 			 * networkHandler.getOfferFromProsumer(asks.get(10));
 			 * 
-			 * } catch (EOfferTypeIsWrongCheckedException e) { // TODO Auto-generated catch
-			 * block e.printStackTrace(); } // }
+			 * } catch (EOfferTypeIsWrongCheckedException e) { e.printStackTrace(); }
 			 */
+			// }
+
 			System.out.println("SlotSize: " + availableSlots.size());
 
 			for (int i = 0; i < availableSlots.size(); ++i)
