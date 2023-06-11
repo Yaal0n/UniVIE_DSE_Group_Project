@@ -1,38 +1,29 @@
 package cf;
 
 public class InvocationData {
+	private RequestMessage request;
+	private Callback callback;
 	
-	private ParameterObject<?,?,?> params;
-	private String correlationID;
-	private InstanceType serviceType;
-	private Callback callbackObject;
-	
-	public InvocationData(ParameterObject<?,?,?> params) {
-		this.params = params;
+	public InvocationData(RequestMessage request,Callback callback){
+		this.request = request;
+		this.callback = callback;
 	}
 
-	public ParameterObject<?, ?, ?> getParams() {
-		return params;
+	public RequestMessage getRequest() {
+		return request;
+	}
+
+	public void setRequest(RequestMessage request) {
+		this.request = request;
+	}
+
+	public Callback getCallback() {
+		return callback;
+	}
+
+	public void setCallback(Callback callback) {
+		this.callback = callback;
 	}
 	
-	public void setCallbackObject(Callback object) {
-		this.callbackObject = object;
-	}
-	public void setUUID(String id) {
-		this.correlationID = id;
-	}
-	public String getUUID() {
-		return this.correlationID;
-	}
-	public void setServiceType(InstanceType type) {
-		this.serviceType = type;
-	}
 	
-	public InstanceType getServiceType() {
-		return this.serviceType;
-	}
-	
-	public Callback getCallbackObject() {
-		return this.callbackObject;
-	}
 }

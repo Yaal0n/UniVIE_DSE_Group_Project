@@ -1,15 +1,29 @@
 package cf;
 
-public class CallbackImpl implements Callback<String>{
-	private String data;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
+
+public class CallbackImpl implements Callback{
+	private HashMap<String,ResponseMessage> responses;
+	private ErrorCode error;
 	
 	@Override
-	public void setResult(String result) {
-		this.data = result;
+	public void onSuccess() {
+		System.out.println("RESPONSESECALLBACK:" + responses);
 	}
 
 	@Override
-	public void processResult() {
-		System.out.println("CALLBACK: " + data);
+	public void onError() {
+		System.out.println("ERROR");
+		
 	}
+
+	@Override
+	public void setResponses(HashMap<String,ResponseMessage> responses) {
+		this.responses = responses;	
+	}
+	
+	
+	
 }

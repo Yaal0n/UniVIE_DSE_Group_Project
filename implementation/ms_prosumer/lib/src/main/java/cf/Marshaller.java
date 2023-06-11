@@ -8,7 +8,7 @@ import java.io.ObjectOutputStream;
 
 public class Marshaller {
 	
-	public static byte[] marshall(Message message) throws IOException {
+	public static byte[] marshallRequest(RequestMessage message) throws IOException {
 		ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
         ObjectOutputStream objectStream = new ObjectOutputStream(byteStream);
         objectStream.writeObject(message);
@@ -16,10 +16,26 @@ public class Marshaller {
         return byteStream.toByteArray();
 	}
 	
-	public static Message unmarshall(byte[] bytes) throws IOException, ClassNotFoundException {
+	public static RequestMessage unmarshallRequest(byte[] bytes) throws IOException, ClassNotFoundException {
 		ByteArrayInputStream byteStream = new ByteArrayInputStream(bytes);
         ObjectInputStream objectStream = new ObjectInputStream(byteStream);
-        Message message = (Message) objectStream.readObject();
+        RequestMessage message = (RequestMessage) objectStream.readObject();
         return message;
 	}
+
+	public static ResponseMessage<?> unmarshallResponse(byte[] bytes) throws IOException, ClassNotFoundException {
+		ByteArrayInputStream byteStream = new ByteArrayInputStream(bytes);
+        ObjectInputStream objectStream = new ObjectInputStream(byteStream);
+        ResponseMessage<?> message = (ResponseMessage<?>) objectStream.readObject();
+        return message;
+	}
+	
+	public static byte[] marshallResponse(ResponseMessage<?> message) throws IOException {
+		ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
+        ObjectOutputStream objectStream = new ObjectOutputStream(byteStream);
+        objectStream.writeObject(message);
+        objectStream.flush();
+        return byteStream.toByteArray();
+	}
 }
+

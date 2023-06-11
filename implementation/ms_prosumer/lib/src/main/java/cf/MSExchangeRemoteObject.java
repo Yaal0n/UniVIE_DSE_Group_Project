@@ -1,14 +1,15 @@
 package cf;
 
-public class MSExchangeRemoteObject implements IProcessRequest<Integer,String,Boolean,String>{
+import java.util.LinkedList;
+
+public class MSExchangeRemoteObject implements IProcessRequest<Float,Float,String,String>{
 	private int counter = 0;
 	private Object lock = new Object();
 	
 	@Override
-	public String process(ParameterObject<Integer,String,Boolean> params) {
-		System.out.println("MSEXCHANGE OBJECT CALLED!" + params.getParam1());
-		synchronized(lock) {
-			return "ArrayFromEXCHANGE";
-		}
+	public String process(RequestMessage request) {
+		++counter;
+		return "Counter: " + counter;
 	}
 }
+ 
