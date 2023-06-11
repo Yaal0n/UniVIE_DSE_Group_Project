@@ -1,10 +1,11 @@
 package ms_exchange;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
@@ -12,10 +13,10 @@ public class DetermineTransactions {
 
 	// private static Logger logger = LoggerFactory.getLogger(Auction.class);
 
-	public static List<Transaction> createTransactions(List<ProsumerOffer> bids, List<ProsumerOffer> asks)
+	public static Set<Transaction> createTransactions(List<ProsumerOffer> bids, List<ProsumerOffer> asks)
 			throws NoBreakEvenPointFoundCheckedException {
 
-		List<Transaction> transactions = new ArrayList();
+		Set<Transaction> transactions = new HashSet<>();
 		int breakEvenPoint = determineBreakEvenPoint(bids, asks);
 		// logger.info("BreakEvenPoint: " + breakEvenPoint);
 		System.out.println("BreakEvenPoint: " + breakEvenPoint);

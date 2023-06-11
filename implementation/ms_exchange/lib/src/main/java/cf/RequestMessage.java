@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 public class RequestMessage implements Serializable{
+	private static final long serialVersionUID = 1L;
 	private ParameterObject<?, ?, ?> params;
 	private String correlationID;
 	private InstanceInfo senderInfo;
@@ -105,7 +106,7 @@ public class RequestMessage implements Serializable{
 	public int hashCode() {
 		return Objects.hash(correlationID);
 	}
-	
+
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)
@@ -117,7 +118,5 @@ public class RequestMessage implements Serializable{
 		RequestMessage other = (RequestMessage) obj;
 		return Objects.equals(correlationID, other.correlationID);
 	}
-	
-	
 	
 }

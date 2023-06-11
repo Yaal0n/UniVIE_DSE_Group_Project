@@ -26,9 +26,14 @@ test {
 
 jar {
     manifest {
-        attributes 'Main-Class': 'ms_exchange.Main'
+        attributes 'Main-Class': 'ms_exchange.Main' 
     }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = 'exclude'
 }
+
 
 dependencies {
     // Use JUnit test framework, we support only version 5
@@ -49,10 +54,12 @@ dependencies {
     implementation 'com.google.guava:guava:30.1.1-jre'
     
      // Use LogBack with the slf facade
+     implementation 'org.slf4j:slf4j-simple:1.7.32'
      
+     /*
     implementation group: 'org.slf4j', name:'slf4j-api', version: '1.7.32'
     implementation group: 'ch.qos.logback', name:'logback-classic', version: '1.2.6'
-    implementation group: 'ch.qos.logback', name:'logback-core', version: '1.2.6'
+    implementation group: 'ch.qos.logback', name:'logback-core', version: '1.2.6'*/
 }
 
 tasks.named('test') {

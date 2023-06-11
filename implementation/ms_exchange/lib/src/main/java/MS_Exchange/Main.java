@@ -4,6 +4,7 @@ public class Main {
 
 	public static void main(String[] args) {
 		// Setzen des Status auf "Instanz läuft"
+		System.out.println("-----------------------");
 		int port = 0;
 		int portForSender = 0;
 		if (args.length > 0) {

@@ -1,5 +1,5 @@
 package cf;
 
-public enum MSExchangeMethods {
-	BitsAndAsk, getProsumerOfferfromExchangeInstance
+public enum MSExchangeMethods  {
+	forwardingProsumerOfferToNextExchange,bidsAndAsks,
 }

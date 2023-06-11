@@ -2,12 +2,14 @@ package ms_exchange;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import cf.Callback;
 import cf.CommunicationFramework;
 import cf.IProcessRequest;
 import cf.InstanceType;
 import cf.MSExchangeMethods;
+import cf.MSProsumerMethods;
 import cf.ParameterObject;
 import cf.RecieverBroker;
 import cf.RequestMessage;
@@ -76,7 +78,6 @@ public class ExchangeNetwork implements IProcessRequest {
 				isFirstTime = true;
 				System.out.println("StartNewInstance Executed...");
 			}
-
 			return false;
 		}
 
@@ -119,12 +120,11 @@ public class ExchangeNetwork implements IProcessRequest {
 	public synchronized void forwardingProsumerOfferToNextExchange() {
 		ProsumerOffer p = new ProsumerOffer("a", 32.34, 4300, EOffer.Bid);
 		ProsumerOfferForSending ps = new ProsumerOfferForSending(p);
-		ParameterObject<ProsumerOfferForSending, Float, String> params = new ParameterObject<ProsumerOfferForSending, Float, String>(
-				ps, 3.15f, "");
+		ParameterObject<ProsumerOffer, Float, String> params = new ParameterObject<ProsumerOffer, Float, String>(p,
+				3.15f, "");
 		RequestMessage request = new RequestMessage(params, InstanceType.MSExchange);
-		// MSExchangeM<ethods methodName = MSExchangeMethods.BitsAndAsk;
 
-		request.setMethodName(MSExchangeMethods.getProsumerOfferfromExchangeInstance);
+		request.setMethodName(MSExchangeMethods.forwardingProsumerOfferToNextExchange);
 
 		Callback callback = new CallbackObject();
 		System.out.println("Send with port: " + portForSender);
@@ -137,13 +137,13 @@ public class ExchangeNetwork implements IProcessRequest {
 
 	}
 
-	public synchronized void sendSuccessfulExecutedTransactionToProsumer(List<Transaction> transactions) {
-		ParameterObject<List<Transaction>, Float, String> params = new ParameterObject<List<Transaction>, Float, String>(
-				transactions, 3.15f, "");
-		RequestMessage request = new RequestMessage(params, InstanceType.MSExchange);
-		// MSExchangeM<ethods methodName = MSExchangeMethods.BitsAndAsk;
+	public synchronized void sendSuccessfulExecutedTransactionToProsumer(Set<Transaction> transactions) {
 
-		request.setMethodName(MSExchangeMethods.getProsumerOfferfromExchangeInstance);
+		ParameterObject<Set<Transaction>, Float, String> params = new ParameterObject<Set<Transaction>, Float, String>(
+				transactions, 3.15f, "");
+		RequestMessage request = new RequestMessage(params, InstanceType.MSProsumer);
+
+		request.setMethodName(MSProsumerMethods.receiveTransaction);
 
 		Callback callback = new CallbackObject();
 		System.out.println("Send with port: " + portForSender);
@@ -162,11 +162,22 @@ public class ExchangeNetwork implements IProcessRequest {
 
 	@Override
 	public Object process(RequestMessage request) {
-		if (request.getMethodNameExchanged().toString() == "dd")
-			// request.getMethodNameExchanged();
-			System.out.println("Entwas angekommen");
-		System.out.println(request.getMethodNameExchanged());
-		System.out.println(request.getParameterObject().getParam1());
+		if (request.getMethodNameExchanged() == MSExchangeMethods.forwardingProsumerOfferToNextExchange) {
+			System.out.println("RESULT: " + request.getParameterObject().getParam1());
+		}
+
+		if (request.getMethodNameExchanged() == MSExchangeMethods.bidsAndAsks) {
+			System.out.println("RESULT: " + request.getParameterObject().getParam1());
+			try {
+				getOfferFromProsumer((ProsumerOffer) request.getParameterObject().getParam1());
+			} catch (EOfferTypeIsWrongCheckedException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+		// request.getMethodNameExchanged();
+
+		// System.out.println(request.getParameterObject().getParam1());
 		return new String();
 	}
 }

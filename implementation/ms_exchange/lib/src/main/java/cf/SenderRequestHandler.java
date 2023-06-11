@@ -21,13 +21,8 @@ public class SenderRequestHandler implements Runnable{
 	public void run(){
 		try {
 			
-			try {
-				RequestMessage testing = (RequestMessage) Marshaller.unmarshallRequest(this.packet.getData());
-			} catch (ClassNotFoundException | IOException e) {
-				e.printStackTrace();
-			}
 			socket.send(packet);
-			System.out.println(Thread.currentThread().getName() + " sendet a packet!");
+			//System.out.println(Thread.currentThread().getName() + " sendet a packet!");
 		} catch (IOException e) {
 			System.out.println("Socket got Closed!!!");
 		}

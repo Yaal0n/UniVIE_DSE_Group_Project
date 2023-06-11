@@ -4,11 +4,11 @@ import java.time.Instant;
 import java.util.Map;
 
 public class Transaction {
-	int transactionId;
-	Map<String, EOffer> prosumerIds;
-	Instant timestamp;
-	double price;
-	double energy;
+	private int transactionId;
+	private Map<String, EOffer> prosumerIds;
+	private Instant timestamp;
+	private double price;
+	private double energy;
 
 	public Transaction() {
 		super();

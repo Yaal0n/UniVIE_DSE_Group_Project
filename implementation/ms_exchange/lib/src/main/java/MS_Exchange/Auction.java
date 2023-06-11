@@ -3,6 +3,7 @@ package ms_exchange;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,7 +64,7 @@ public class Auction {
 		return false;
 	}
 
-	public List<Transaction> close() throws NoBreakEvenPointFoundCheckedException {
+	public Set<Transaction> close() throws NoBreakEvenPointFoundCheckedException {
 		bids.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
 		asks.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
 		CheckProsumerBidsAndAsks.clearBidsAndAsks();
@@ -75,7 +76,7 @@ public class Auction {
 		return DetermineTransactions.createTransactions(bids, asks);
 	}
 
-	public List<Transaction> closeTest(List<ProsumerOffer> asksTest, List<ProsumerOffer> bidsTest)
+	public Set<Transaction> closeTest(List<ProsumerOffer> asksTest, List<ProsumerOffer> bidsTest)
 			throws NoBreakEvenPointFoundCheckedException {
 		bidsTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
 		asksTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
