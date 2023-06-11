@@ -5,11 +5,13 @@ public class MSExchangeRemoteObject implements IProcessRequest<Float,Float,Strin
 	private Object lock = new Object();
 	
 	@Override
-	public String process(ParameterObject<Float,Float,String> params) {
-		System.out.println("MSEXCHANGE OBJECT CALLED!" + params.getParam1());
-		synchronized(lock) {
-			return "ArrayFromEXCHANGE";
-		}
+	public String process(RequestMessage request) {
+		request.getParameterObject();
+		System.out.println((ProsumerOffer)request.getParameterObject().getParam1());
+		System.out.println(request.getMethodNameExchanged());
+		System.out.println(request.getMethodNameForecast());
+		System.out.println(request.getMethodNameProsumer());
+		return "hello from Prosumer";
 	}
 }
  

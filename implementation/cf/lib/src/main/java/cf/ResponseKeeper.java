@@ -23,24 +23,24 @@ public class ResponseKeeper implements Runnable{
 	@Override
 	public void run() {
 		while(!this.isClosed()) {
-			byte[] buffer = new byte[1000];
+			byte[] buffer = new byte[5000];
 			DatagramPacket response = new DatagramPacket(buffer,buffer.length);
 			try {
 				socket.receive(response);
-				ResponseMessage<?> responseMessage = (ResponseMessage<?>) Marshaller.unmarshall(response.getData());
+				ResponseMessage<?> responseMessage = (ResponseMessage<?>) Marshaller.unmarshallResponse(response.getData());
 				 
-				if(responseMessage.getDiscoveryType() == DiscoveryStatus.DISCOVERY) {
-					InstanceInfo recieverInfo = responseMessage.getReceiver();
+				if(responseMessage.getDiscoveryStatus() == DiscoveryStatus.DISCOVERY) {
+					InstanceInfo recieverInfo = responseMessage.getReciever();
 					this.serviceRegister.put(recieverInfo.getInstanceID(), recieverInfo);
-					System.out.println(this.serviceRegister);
 				}
-				else this.responseMap.put(responseMessage.getUUID(), responseMessage);
+				else this.responseMap.put(responseMessage.getCorrelationID(), responseMessage);
 				
 			}catch (IOException | ClassNotFoundException e) {
 				if(isClosed)
 					System.out.println("ResponseKeeper finished!");
 			}
 		}
+		
 		System.out.println("Map Size: " + this.responseMap.size());
 	}
 	

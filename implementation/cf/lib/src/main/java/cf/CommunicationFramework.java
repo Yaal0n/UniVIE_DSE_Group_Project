@@ -12,12 +12,12 @@ public class CommunicationFramework  <T>{
 	}
 	
 	
-	public RecieverBroker createRecieverBroker(int port,String ipAdress,InstanceType msType,String instanceID) {
+	public RecieverBroker createRecieverBroker(int port,String ipAdress,String instanceID,InstanceType msType) {
 		return new RecieverBroker(port,ipAdress,msType,instanceID);
 	}
 	
 	
-	public SenderBroker createSenderBroker(String instanceID,int port, String ip,InstanceType msType) {
+	public SenderBroker createSenderBroker(int port, String ip,String instanceID,InstanceType msType) {
 		return new SenderBroker(register,instanceID,port,ip,msType);
 		
 	}

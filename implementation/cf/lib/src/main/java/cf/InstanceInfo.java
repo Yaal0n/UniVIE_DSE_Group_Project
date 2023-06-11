@@ -33,5 +33,10 @@ public class InstanceInfo implements Serializable {
 	public String getInstanceID() {
 		return this.instanceID;
 	}
+
+	@Override
+	public String toString() {
+		return "InstanceInfo [type=" + type + ", port=" + port + ", ip=" + ip + ", instanceID=" + instanceID + "]";
+	}
 	
 }

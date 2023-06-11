@@ -26,11 +26,13 @@ public class RecieverRequestHandler <T>implements Runnable {
 	@Override
 	public void run() {
 		DatagramPacket response = invoker.invoke(this.currentPacket.getData());
+		
 		try {
 			socket.send(response);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+		
 	}
 	
 }

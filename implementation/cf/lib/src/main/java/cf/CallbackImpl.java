@@ -1,39 +1,29 @@
 package cf;
 
-public class CallbackImpl implements Callback<String>{
-	private String data;
-	private String targetInstanceID;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedList;
+
+public class CallbackImpl implements Callback{
+	private HashMap<String,ResponseMessage> responses;
 	private ErrorCode error;
 	
-	public CallbackImpl(String id) {
-		this.targetInstanceID = id;
-	}
-	
 	@Override
-	public void setResult(String result) {
-		this.data = result;
-	}
-
-	@Override
-	public void processResult() {
-		System.out.println("CALLBACK: " + data);
-	}
-
-	@Override
-	public String getTargetInstanceID() {
-		return this.targetInstanceID;
-	}
-
-	@Override
-	public void setErrorCode(ErrorCode error) {
-		this.error = error;
+	public void onSuccess() {
+		System.out.println("RESPONSESECALLBACK:" + responses);
 	}
 
 	@Override
 	public void onError() {
-		System.out.println(this.error);
-		System.out.println("Here muss man den Error behandeln");
+		System.out.println("ERROR");
+		
 	}
 
+	@Override
+	public void setResponses(HashMap<String,ResponseMessage> responses) {
+		this.responses = responses;	
+	}
+	
+	
 	
 }

@@ -20,21 +20,25 @@ public class Invoker <T>{
 		ResponseMessage<T> response = new ResponseMessage<T>(null,null);
 		DatagramPacket packet = null;
 		try {
-			RequestMessage request = (RequestMessage) Marshaller.unmarshall(data);	
-			response.setUUID(request.getUUID());
+			RequestMessage request = (RequestMessage) Marshaller.unmarshallRequest(data);	
+			
+			response.setCorrelationID(request.getCorrelationID());
+			response.setSender(request.getSenderInfo());
+			response.setReciever(this.myHostInfos);
+			
 			ParameterObject params = request.getParameterObject();
 			
-			if(request.getDiscoveryType() == DiscoveryStatus.DISCOVERY) {
-				response.setDiscoveryType(DiscoveryStatus.DISCOVERY);
-				response.setRecieverInfo(this.myHostInfos);
-				packet = this.createDatagramPacket(response, request);
+			if(request.getDiscoveryStatus() == DiscoveryStatus.DISCOVERY) {
+				response.setDiscoveryStatus(DiscoveryStatus.DISCOVERY);;
+				response.setReciever(myHostInfos);
+				packet = this.createDatagramPacket(response);
 				return packet;
 			}
 			
-			T result = (T) remoteObject.process(params);
+			T result = (T) remoteObject.process(request);
 			response.setResult(result);
 			response.setErrorCode(ErrorCode.OK);
-			packet = this.createDatagramPacket(response, request);
+			packet = this.createDatagramPacket(response);
 			return packet;
 			
 		} catch (ClassNotFoundException | IOException e) {
@@ -44,11 +48,11 @@ public class Invoker <T>{
 		return packet;
 	}	
 	
-	private DatagramPacket createDatagramPacket(ResponseMessage response,RequestMessage request) throws IOException {
-		byte[] responseByte = Marshaller.marshall(response);
+	private DatagramPacket createDatagramPacket(ResponseMessage<?> response) throws IOException {
+		byte[] responseByte = Marshaller.marshallResponse(response);
 		DatagramPacket packet = new DatagramPacket(responseByte,responseByte.length);
-		packet.setAddress(InetAddress.getByName(request.getSenderInfo().getIp()));
-		packet.setPort(request.getSenderInfo().getPort());
+		packet.setAddress(InetAddress.getByName(response.getSender().getIp()));
+		packet.setPort(response.getSender().getPort());
 		return packet;
 	}
 }

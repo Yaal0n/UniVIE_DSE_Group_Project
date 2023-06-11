@@ -3,11 +3,21 @@ package ms_exchange;
 import java.util.ArrayList;
 import java.util.List;
 
+import cf.Callback;
+import cf.CommunicationFramework;
+import cf.IProcessRequest;
+import cf.InstanceType;
+import cf.MSExchangeMethods;
+import cf.ParameterObject;
+import cf.RecieverBroker;
+import cf.RequestMessage;
+import cf.SenderBroker;
 import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 
-public class ExchangeNetwork {
+public class ExchangeNetwork implements IProcessRequest {
 	String ipAdress = "localhost";
-	int portNumber = 4000;
+	int port;
+	int portForSender;
 	int maxAmountOfAsksInOneInstance;
 	int maxAmountOfBidsInOneInstance;
 	// List<Transaction> storedTransactions = new ArrayList<>();
@@ -16,26 +26,37 @@ public class ExchangeNetwork {
 	int auctionCounterForAsks = 0;
 	boolean isFirstTime = false;
 	List<Boolean> isSlotEmpty = new ArrayList<>();
-	// CommunicationFramework<?> cf = CommunicationFramework.getInstance();
-	// MSForeCastProxy proxy;
+	CommunicationFramework<?> cf = CommunicationFramework.getInstance();
+	String instanceID;
 
-	public ExchangeNetwork(int port, int maxAmountOfAsksInOneInstance, int maxAmountOfBidsInOneInstance) {
+	// FOR SENDING
+	SenderBroker senderBroker;
+
+	public ExchangeNetwork(int port, int portForSender) {
 		super();
-		this.portNumber = port;
-		this.maxAmountOfAsksInOneInstance = maxAmountOfAsksInOneInstance;
-		this.maxAmountOfBidsInOneInstance = maxAmountOfBidsInOneInstance;
-		System.out.println("auctionCounterForAsks: " + auctionCounterForAsks);
-		System.out.println("auctionCounterForBids: " + auctionCounterForBids);
-		// FOR SENDING
-//SenderBroker senderBroker = cf.createSenderBroker("MSA", 3500, "localhost", InstanceType.MSExchange);
-//		senderBroker.startRequestor();
-//		MSForeCastProxy proxy = senderBroker.createForeCastProxy();
+		this.port = port;
+		this.portForSender = portForSender;
 
-		// FOR RECIEVING
-//		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(5050, "localhost", InstanceType.MSExchange);
-//		IProcessRequest<Integer, String, Boolean, String> remoteObject = new MSExchangeRemoteObject();
-//		recieverBroker.registerRemoteObject(remoteObject);
-//		recieverBroker.startListening();
+		// Receiver Broker
+		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(port, "localhost", "Exchange1",
+				InstanceType.MSExchange);
+		IProcessRequest<Float, Float, String, String> remoteObject = this;
+		recieverBroker.registerRemoteObject(remoteObject);
+		recieverBroker.startListening();
+
+		// Sender Broker
+		instanceID = String.valueOf(port); // Port ist für jede Instanz eindeutig -> also brauche ich keine extra ID
+											// mehr
+		senderBroker = cf.createSenderBroker(portForSender, "localhost", instanceID, InstanceType.MSExchange);
+		senderBroker.startRequestor();
+	}
+
+	public synchronized void setMaxAmountOfAsksInOneInstance(int maxAmountOfAsksInOneInstance) {
+		this.maxAmountOfAsksInOneInstance = maxAmountOfAsksInOneInstance;
+	}
+
+	public synchronized void setMaxAmountOfBidsInOneInstance(int maxAmountOfBidsInOneInstance) {
+		this.maxAmountOfBidsInOneInstance = maxAmountOfBidsInOneInstance;
 	}
 
 	public synchronized void setAuction(Auction auction) {
@@ -49,11 +70,13 @@ public class ExchangeNetwork {
 		if (CheckProsumerBidsAndAsks.getAsks() >= maxAmountOfAsksInOneInstance
 				|| CheckProsumerBidsAndAsks.getBids() >= maxAmountOfBidsInOneInstance) {
 			System.out.println("Maximum erreicht!!");
+
 			if (!isFirstTime) {
-				NewMsInstance.startNewInstance(portNumber + 1);
+				NewMsInstance.startNewInstance(port + 1, portForSender + 1);
 				isFirstTime = true;
 				System.out.println("StartNewInstance Executed...");
 			}
+
 			return false;
 		}
 
@@ -93,12 +116,57 @@ public class ExchangeNetwork {
 		return isSlotEmpty;
 	}
 
-	public synchronized void sendSuccessfulExecutedTransactionToProsumer(List<Transaction> transactions) {
-		CallbackObjectSendSuccessfulExecutedTransactionToProsumer callback = new CallbackObjectSendSuccessfulExecutedTransactionToProsumer();
-		// proxy.asynch_getCounter(callback, transactions, "MethodNameFromProsumer");
+	public synchronized void forwardingProsumerOfferToNextExchange() {
+		ProsumerOffer p = new ProsumerOffer("a", 32.34, 4300, EOffer.Bid);
+		ProsumerOfferForSending ps = new ProsumerOfferForSending(p);
+		ParameterObject<ProsumerOfferForSending, Float, String> params = new ParameterObject<ProsumerOfferForSending, Float, String>(
+				ps, 3.15f, "");
+		RequestMessage request = new RequestMessage(params, InstanceType.MSExchange);
+		// MSExchangeM<ethods methodName = MSExchangeMethods.BitsAndAsk;
+
+		request.setMethodName(MSExchangeMethods.getProsumerOfferfromExchangeInstance);
+
+		Callback callback = new CallbackObject();
+		System.out.println("Send with port: " + portForSender);
+		System.out.println("MS port: " + port);
+
+		senderBroker.send(request, callback);
 	}
-	/*
-	 * public List<Transaction> storeSuccessfulExecutedTransactionForProsumer() {
-	 * return storedTransactions; }
-	 */
+
+	public synchronized void getProsumerOfferfromExchangeInstance() {
+
+	}
+
+	public synchronized void sendSuccessfulExecutedTransactionToProsumer(List<Transaction> transactions) {
+		ParameterObject<List<Transaction>, Float, String> params = new ParameterObject<List<Transaction>, Float, String>(
+				transactions, 3.15f, "");
+		RequestMessage request = new RequestMessage(params, InstanceType.MSExchange);
+		// MSExchangeM<ethods methodName = MSExchangeMethods.BitsAndAsk;
+
+		request.setMethodName(MSExchangeMethods.getProsumerOfferfromExchangeInstance);
+
+		Callback callback = new CallbackObject();
+		System.out.println("Send with port: " + portForSender);
+		System.out.println("MS port: " + port);
+
+		while (!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSProsumer)) {
+			try {
+				Thread.sleep(100);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
+		}
+
+		senderBroker.send(request, callback);
+	}
+
+	@Override
+	public Object process(RequestMessage request) {
+		if (request.getMethodNameExchanged().toString() == "dd")
+			// request.getMethodNameExchanged();
+			System.out.println("Entwas angekommen");
+		System.out.println(request.getMethodNameExchanged());
+		System.out.println(request.getParameterObject().getParam1());
+		return new String();
+	}
 }

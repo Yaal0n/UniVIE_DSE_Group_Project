@@ -11,11 +11,6 @@ public class SenderBroker {
 	private InstanceType msType;
 	
 	
-	private MSForeCastProxy foreCastProxy = null;
-	private MSExchangeProxy exchangeProxy = null;
-	private MSProsumerProxy prosumerProxy = null;
-	private MSStorageProxy  storageProxy = null;
-	
 	public SenderBroker(HashMap<String,InstanceInfo> register, String instanceID, int port, String ip,InstanceType type  ) {
 		this.register = register;
 		this.instanceID = instanceID;
@@ -34,32 +29,13 @@ public class SenderBroker {
 		this.requestor.stop();
 	}
 	
-	public MSForeCastProxy createForeCastProxy() {
-		if(foreCastProxy == null) {
-			return new MSForeCastProxy(this.requestor);
-		}
-		return this.foreCastProxy;
+	public void send(RequestMessage request, Callback callback) {
+		InvocationData invoc = new InvocationData(request,callback);
+		this.requestor.submitTask(invoc);
 	}
-	
-	public MSExchangeProxy createExchangeProxy() {
-		if(this.exchangeProxy == null)
-			return new MSExchangeProxy(this.requestor);
-		return this.exchangeProxy;
+
+	public boolean checkIfInstanceTypeIsOnline(InstanceType msexchange) {
+		return this.requestor.checkForInstanceType(msexchange);
 	}
-	
-	public MSStorageProxy createMSStorageProy() {
-		if(this.storageProxy == null) {
-			return new MSStorageProxy(this.requestor);
-		}
-		return this.storageProxy;
-	}
-	
-	public MSProsumerProxy createProsumerProxy() {
-		if(this.prosumerProxy == null)
-			return new MSProsumerProxy(this.requestor);
-		return this.prosumerProxy;
-	}
-	
-	
 	
 }

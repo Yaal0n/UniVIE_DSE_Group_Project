@@ -1,5 +1,7 @@
 package ms_exchange;
 
-public enum EOffer {
+import java.io.Serializable;
+
+public enum EOffer implements Serializable {
 	Ask, Bid;
 }

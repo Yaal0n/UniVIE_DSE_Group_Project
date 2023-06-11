@@ -5,10 +5,10 @@ public class MSForeCastRemoteObject implements IProcessRequest<Float,Float,Strin
 	private Object lock = new Object();
 	
 	
+
 	@Override
-	public String process(ParameterObject<Float,Float,String> params) {
-		System.out.println("SuccessfullyCalled");
-		//other logic
-		return "currentForecast";
+	public String process(RequestMessage request) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 }

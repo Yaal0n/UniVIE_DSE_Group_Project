@@ -56,7 +56,7 @@ public class RequestorCoordinator implements Runnable{
 			e.printStackTrace();
 		}
 		
-		//das muss weg
+		
 		this.senderInfos = new InstanceInfo(this.msType,this.portNumber,this.ipAdress,this.instanceID);
 		
 		this.keeper = new ResponseKeeper(responseMap,this.socket,this.serviceRegister); //maybe own socket idk
@@ -65,8 +65,8 @@ public class RequestorCoordinator implements Runnable{
 		
 	}
 	
-	public synchronized void submitTask(InvocationData invocation) {
-		toDo.add(invocation);
+	public synchronized void submitTask(InvocationData invoc) {
+		toDo.add(invoc);
 	}
 	
 	
@@ -77,32 +77,18 @@ public class RequestorCoordinator implements Runnable{
 		
 		while(!isClosed()) {
 			if(!this.toDo.isEmpty()) {
-				InvocationData currentInvoc = toDo.poll();
-				String uuid = UUIDGenerator.generateUUID();
-				currentInvoc.setUUID(uuid);
+				InvocationData newInvoc = toDo.poll();
 				
-				if(currentInvoc.isBroadcasting()) {
-					LinkedList<InstanceInfo> instances = getAllInstancesforBroadCasting(currentInvoc);
-					if(instances.isEmpty()) {
-						Callback<?> callback = currentInvoc.getCallbackObject();
-						callback.setErrorCode(ErrorCode.NO_INSTANCES_FOUND);
-						callback.onError();
-					}
-					else {
-						for(InstanceInfo recieverInfo : instances) {
-							Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos,this.serviceRegister,recieverInfo);
-							req.setResponseMap(responseMap);
-							executor.execute(req);
-						}
-					}
+				LinkedList<InstanceInfo> destinationInstances = getAllInstancesforBroadCasting(newInvoc.getRequest());
+
+				if(destinationInstances.isEmpty()) {
+					newInvoc.getCallback().onError();
 				}
-				
 				else {
-					Requestor req = new Requestor(currentInvoc,this.socket,this.senderInfos,this.serviceRegister);
+					Requestor req = new Requestor(newInvoc,this.socket,this.senderInfos,destinationInstances);
 					req.setResponseMap(responseMap);
 					executor.execute(req);
 				}
-				System.out.println("Reqeustor war hier");
 			}
 		}
 		executor.shutdown();
@@ -125,7 +111,7 @@ public class RequestorCoordinator implements Runnable{
 		return this.isClosed;
 	}
 	
-	private LinkedList<InstanceInfo> getAllInstancesforBroadCasting(InvocationData invocData) {
+	private LinkedList<InstanceInfo> getAllInstancesforBroadCasting(RequestMessage request) {
 		HashMap<String,InstanceInfo> targetInstanzesMap = new HashMap<>();
 		LinkedList<InstanceInfo> targetInstanzesList = new LinkedList<>();
 
@@ -135,7 +121,7 @@ public class RequestorCoordinator implements Runnable{
 		    for (Map.Entry<String, InstanceInfo> entry : this.serviceRegister.entrySet()) {
 		        String key = entry.getKey();
 		        InstanceInfo value = entry.getValue();
-		        if (value.getType() == invocData.getServiceType()) {
+		        if (value.getType() == request.getTargetInstanceType()){
 		        	targetInstanzesMap.put(key,value);
 		        }
 		    }
@@ -144,5 +130,12 @@ public class RequestorCoordinator implements Runnable{
 		targetInstanzesList = new LinkedList<InstanceInfo>(targetInstanzesMap.values());
 		return targetInstanzesList;
 	}
-	
+
+	public boolean checkForInstanceType(InstanceType type) {
+		for(InstanceInfo info : this.serviceRegister.values()) {
+			if(info.getType() == type)
+				return true;
+		}
+		return false;
+	}
 }

@@ -14,45 +14,65 @@ public class MSProsumerMain {
 		String instanceID = "MSProsumer";
 		
 		//FOR SENDING
-		SenderBroker senderBroker = cf.createSenderBroker(instanceID, 3502, "localhost",InstanceType.MSExchange);
+		SenderBroker senderBroker = cf.createSenderBroker(3502, "localhost",instanceID,InstanceType.MSExchange);
 		senderBroker.startRequestor();
-		MSForeCastProxy forecastProxy = senderBroker.createForeCastProxy();
-		MSExchangeProxy exchangeProxy = senderBroker.createExchangeProxy(); 
-		
-		//FOR RECIEVING 
-		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(6000, "localhost", InstanceType.MSExchange,instanceID);
-		IProcessRequest<Float, Float, String, String> remoteObject = new MSExchangeRemoteObject();
-		recieverBroker.registerRemoteObject(remoteObject);
-		recieverBroker.startListening();
 		
 		
-		CallbackImpl callbackForForecast = new CallbackImpl("MSForecast");
-		CallbackImpl callbackForExchange = new CallbackImpl("MSExchange");
-
 		
-		Thread.sleep(2000);
+		//USE CASE OFFER BITS AND ASK TO ANY KNOWN MSEXCHANGE
 		
-		//remoteCall to ForeCast
-		//boolean ob gebroadcastet werden soll oder nicht!
-		//wenn nicht broadcast dann muss die ID der Instanz angegeben werden im callback.
-		//in diesem fall "MSForecast"
+		//MSProsumerMain.offerBitsAndAsks(senderBroker);
+		
+		//USE CASE ASK FORECAST FOR FORECAST
 		
 		
-		forecastProxy.getForecast(callbackForForecast, false);
+		MSProsumerMain.askForForecast(senderBroker);
 		
-		ParameterObject<Float,Float,String> params = new ParameterObject<Float,Float,String>(3.14f,3.15f,"offer/bits");
-
-		//remoteCall to Exchange mit Broadcasting;
-		
-		exchangeProxy.sendOfferToExchange(callbackForExchange, params, true);
-		
-		//mann bekommt keinen Response zurück. Man muss aber checken ob ein errorCode im Callback drinnen ist. weil es sein könnte das nicht alle erreicht wurden.
-		//ihr müsst euch eine ID schicken für die in dem Call da sonst duplikaten auftreten können.
+		System.out.println("ASYNCH TEST");
+		Thread.sleep(10000);
 		
 		
-		Thread.sleep(20000);
-		//SHUTDOWN EVERYTHING
 		senderBroker.stop();
-		recieverBroker.stopListening();
+	}
+	
+	static void askForForecast(SenderBroker senderBroker) throws InterruptedException {
+		ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject<ProsumerOffer,Float,String>
+		(new ProsumerOffer
+				(null, 0, 0),3.15f,"");
+		RequestMessage request = new RequestMessage(params,InstanceType.MSForecast);
+		MSForecastMethods methodName = MSForecastMethods.getForecast;
+		request.setMethodName(methodName);
+		
+		
+		while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSForecast)) {
+			try {
+				Thread.sleep(100);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
+		}
+		
+	
+		Callback callback = new CallbackImpl();
+		senderBroker.send(request,callback);
+	}
+	
+	static void offerBitsAndAsks(SenderBroker senderBroker) {
+		ParameterObject<Float,Float,String> params = new ParameterObject<Float,Float,String>(3.14f,3.15f,"");
+		RequestMessage request = new RequestMessage(params,InstanceType.MSExchange);
+		MSExchangeMethods methodName = MSExchangeMethods.BitsAndAsk;
+		
+		request.setMethodName(methodName);
+		
+		while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSExchange)) {
+			try {
+				Thread.sleep(100);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
+		}
+		
+		Callback callback = new CallbackImpl();
+		senderBroker.send(request,callback);
 	}
 }

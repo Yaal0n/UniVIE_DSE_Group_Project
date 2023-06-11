@@ -59,6 +59,7 @@ public class NetworkScanner implements Runnable{
 
 	}
 	
+	
 	private void scanNetwork() throws IOException {
 		while(!this.isClosed()) {
 			for(InstanceType type : this.types) {
@@ -84,7 +85,7 @@ public class NetworkScanner implements Runnable{
 					byte[] data = null;
 					DatagramPacket packet = null;
 					try {
-						data = Marshaller.marshall(discoveryRequest);
+						data = Marshaller.marshallRequest(discoveryRequest);
 						packet = new DatagramPacket(data,data.length,InetAddress.getByName(ip),currentPort);
 						if(!socket.isClosed())
 							socket.send(packet);
@@ -115,8 +116,9 @@ public class NetworkScanner implements Runnable{
 	
 	private static RequestMessage createDiscoveryReqeust(InstanceInfo senderInfo) {
 		String uuid = UUIDGenerator.generateUUID();
+		
 		RequestMessage discoveryRequest = new RequestMessage(senderInfo,null,null);
-		discoveryRequest.setDiscoveryType(DiscoveryStatus.DISCOVERY);
+		discoveryRequest.setDiscoveryStatus(DiscoveryStatus.DISCOVERY);
 		return discoveryRequest;
 	}
 	
