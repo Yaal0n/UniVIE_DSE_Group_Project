@@ -36,9 +36,9 @@ public class RecieverController <T> implements Runnable {
 				byte[] buffer = new byte[5000];
 				DatagramPacket packet = new DatagramPacket(buffer,buffer.length);
 
-				System.out.println("Server is waiting...");
+				//System.out.println("Server is waiting...");
 				socket.receive(packet);
-				System.out.println("Server has recieved Packet...");
+				//System.out.println("Server has recieved Packet...");
 				executor.execute(new RecieverRequestHandler<T>(packet,remoteObject,socket,this.hostInfos));
 			}
 			executor.shutdown();

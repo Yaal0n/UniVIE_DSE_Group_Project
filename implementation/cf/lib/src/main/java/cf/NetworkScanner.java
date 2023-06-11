@@ -43,7 +43,7 @@ public class NetworkScanner implements Runnable{
 	private boolean isClosed = false;
 
 	
-	private ArrayList<InstanceType> types = new ArrayList<>(Arrays.asList(InstanceType.MSExchange, InstanceType.MSForecast));
+	private ArrayList<InstanceType> types = new ArrayList<>(Arrays.asList(InstanceType.MSExchange, InstanceType.MSForecast,InstanceType.MSProsumer,InstanceType.MSExchange));
 
 	private HashMap<InstanceType,Runnable> scanners = new HashMap<>();
 	
@@ -87,8 +87,10 @@ public class NetworkScanner implements Runnable{
 					try {
 						data = Marshaller.marshallRequest(discoveryRequest);
 						packet = new DatagramPacket(data,data.length,InetAddress.getByName(ip),currentPort);
-						if(!socket.isClosed())
+						if(!socket.isClosed()) {
 							socket.send(packet);
+						}
+						
 					} catch (IOException e) {
 						e.printStackTrace();
 					}

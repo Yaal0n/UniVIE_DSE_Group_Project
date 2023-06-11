@@ -12,16 +12,45 @@ public class MSExchange2 {
 	public static void main(String[] args) throws IOException, ClassNotFoundException, InterruptedException {
 		
 		CommunicationFramework<?> cf = CommunicationFramework.getInstance();
+		String instanceID = "Exchange2";
 		
 		//FOR RECIEVING 
-		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(5049, "localhost","Exchange2",InstanceType.MSExchange);
+		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(5049, "localhost",instanceID,InstanceType.MSExchange);
 		IProcessRequest<Float, Float, String, String> remoteObject = new MSExchangeRemoteObject();
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
 		
-		Thread.sleep(20000);
-		//SHUTDOWN EVERYTHING
-		//recieverBroker.stopListening();
+		//FOR SENDING
+		SenderBroker senderBroker = cf.createSenderBroker(8001, "localhost",instanceID,InstanceType.MSExchange);
+		senderBroker.startRequestor();
+		
+		
+		for(int x = 0 ; x < 3 ; ++x) {
+		MSExchange2.askProsumer(senderBroker);
+		}
+		
+	}
+	
+	static void askProsumer(SenderBroker senderBroker) throws InterruptedException {
+		ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject<ProsumerOffer,Float,String>
+		(new ProsumerOffer
+				("MSEXHANGE2", 0, 0),3.15f,"");
+		RequestMessage request = new RequestMessage(params,InstanceType.MSProsumer);
+		MSProsumerMethods methodName = MSProsumerMethods.test;
+		request.setMethodName(methodName);
+		
+		
+		while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSProsumer)) {
+			try {
+				Thread.sleep(100);
+			} catch (InterruptedException e) {
+				e.printStackTrace();
+			}
+		}
+		
+		Callback callback = new CallbackImpl();
+		senderBroker.send(request,callback);
+
 	}
 	
 }

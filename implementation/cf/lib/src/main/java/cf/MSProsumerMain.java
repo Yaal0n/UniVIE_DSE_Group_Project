@@ -11,22 +11,29 @@ public class MSProsumerMain {
 	
 	public static void main(String[] args) throws IOException, ClassNotFoundException, InterruptedException {
 		CommunicationFramework<?> cf = CommunicationFramework.getInstance();
-		String instanceID = "MSProsumer";
+		String instanceID = "MSProsumer1";
 		
 		//FOR SENDING
-		SenderBroker senderBroker = cf.createSenderBroker(3502, "localhost",instanceID,InstanceType.MSExchange);
+		SenderBroker senderBroker = cf.createSenderBroker(3502, "localhost",instanceID,InstanceType.MSProsumer);
 		senderBroker.startRequestor();
+		
+		//FOR RECIEVING
+		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(6000, "localhost",instanceID,InstanceType.MSProsumer);
+		IProcessRequest<Float, Float, String, String> remoteObject = new MSExchangeRemoteObject();
+		recieverBroker.registerRemoteObject(remoteObject);
+		recieverBroker.startListening();
+		
+		
 		
 		
 		
 		//USE CASE OFFER BITS AND ASK TO ANY KNOWN MSEXCHANGE
 		
-		//MSProsumerMain.offerBitsAndAsks(senderBroker);
+		MSProsumerMain.offerBitsAndAsks(senderBroker);
 		
 		//USE CASE ASK FORECAST FOR FORECAST
 		
-		
-		MSProsumerMain.askForForecast(senderBroker);
+		//MSProsumerMain.askForForecast(senderBroker);
 		
 		System.out.println("ASYNCH TEST");
 		Thread.sleep(10000);
@@ -40,10 +47,10 @@ public class MSProsumerMain {
 		(new ProsumerOffer
 				(null, 0, 0),3.15f,"");
 		RequestMessage request = new RequestMessage(params,InstanceType.MSForecast);
-		MSForecastMethods methodName = MSForecastMethods.getForecast;
+		MSForecastMethods methodName = MSForecastMethods.calculateForeCast;
 		request.setMethodName(methodName);
 		
-		
+		/*
 		while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSForecast)) {
 			try {
 				Thread.sleep(100);
@@ -51,7 +58,7 @@ public class MSProsumerMain {
 				e.printStackTrace();
 			}
 		}
-		
+		*/
 	
 		Callback callback = new CallbackImpl();
 		senderBroker.send(request,callback);
@@ -63,6 +70,7 @@ public class MSProsumerMain {
 		MSExchangeMethods methodName = MSExchangeMethods.BitsAndAsk;
 		
 		request.setMethodName(methodName);
+		
 		
 		while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSExchange)) {
 			try {

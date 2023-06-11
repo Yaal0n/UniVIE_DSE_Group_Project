@@ -53,7 +53,6 @@ public class Requestor implements Runnable {
 	@Override
 	public void run() {
 		int currentTryCounter = 0;
-		//System.out.println("DESTINATIONS: " + this.destinationInstances);
 		
 		HashMap<String,RequestMessage> messagesSended = new HashMap<>();
 		
