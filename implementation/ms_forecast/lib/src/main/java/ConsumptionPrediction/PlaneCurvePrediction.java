@@ -6,6 +6,7 @@ public class PlaneCurvePrediction implements IConsumptionPredictionStrategy {
 
 	@Override
 	public double predictConsumption(ConsumptionData consumer, EForeCastPeriod period) {
+		
 	    double powerInkW = consumer.getPowerinkW();
 	    double avgUsageInHours = consumer.getAvgUsageInHour();
 
@@ -27,7 +28,7 @@ public class PlaneCurvePrediction implements IConsumptionPredictionStrategy {
 	        default:
 	            predictedConsumption = 0.0; // Handle any other forecast period
 	    }
-
+	    
 	    return predictedConsumption;
 	}
 

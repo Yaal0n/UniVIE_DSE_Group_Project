@@ -1,6 +1,11 @@
 package ConsumptionPrediction;
 
 public class ElectricCarData extends ConsumptionData {
-	private double powerInkW = 11;
-	private double avgUsageInHour = 5;
+	double powerInkW = 11;
+	double avgUsageInHours = 5;
+	
+	public ElectricCarData() {
+		super(11, 5);
+	}
+	
 }

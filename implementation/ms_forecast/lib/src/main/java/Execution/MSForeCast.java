@@ -1,5 +1,6 @@
 package Execution;
 
+import java.time.Period;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -28,8 +29,10 @@ public class MSForeCast implements Runnable {
 			throw new InvalidForecastParameterException("Given consumer or consumption-forecast strategy is null!");
 		}
 		
-		solarPredictor = Optional.of(predictor);
-		foreCastPeriod = period;
+		this.solarPredictor = Optional.of(predictor);
+		this.consumptionPredictor = Optional.empty();
+		this.consumer = null;
+		this.foreCastPeriod = period;
 		forecastedValue = 0;
 	}
 	
@@ -40,19 +43,35 @@ public class MSForeCast implements Runnable {
 			throw new InvalidForecastParameterException("Given consumer or consumption-forecast strategy is null!");
 		}
 		
-		consumptionPredictor = Optional.of(predictor);
+		this.solarPredictor = Optional.empty();
+		this.consumptionPredictor = Optional.of(predictor);
 		this.consumer = Optional.of(consumer);
-		foreCastPeriod = period;
-		forecastedValue = 0;
+		this.foreCastPeriod = period;
+		this.forecastedValue = 0;
+		
+		if(consumptionPredictor.isEmpty()) {
+			logger.error("Setting consumption-strategy gone wrong!");
+			//exception werfen
+		}
+		
 	}
 	
 	@Override
 	public void run() {
-		if(solarPredictor.isPresent()) {
+		logger.debug("Started MSForeCast thread");
+		
+		if(this.solarPredictor.isPresent()) {
+			logger.debug("Calculating solar forecast");
 			forecastedValue = solarPredictor.get().predictSolarEnergy(foreCastPeriod);
-		} else if(consumptionPredictor.isPresent()) {
+			logger.debug("Solar prediction: " + forecastedValue);
+		} 
+		
+		if(this.consumptionPredictor.isPresent()) {
+			logger.debug("Calculating consumption forecast");
 			forecastedValue = consumptionPredictor.get().predictConsumption(consumer.get(), foreCastPeriod);
+			logger.debug(foreCastPeriod +" Consumption prediction for "+ consumer.get().getClass() + ": " + forecastedValue);
 		}
+		
 	}
 	
 	public double getForeCast() {

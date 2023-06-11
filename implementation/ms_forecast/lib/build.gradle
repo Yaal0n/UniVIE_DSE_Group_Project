@@ -25,6 +25,11 @@ dependencies {
 
     // This dependency is used internally, and not exposed to consumers on their own compile classpath.
     implementation 'com.google.guava:guava:31.1-jre'
+    
+    // Use LogBack with the slf facade
+    implementation group: 'org.slf4j', name:'slf4j-api', version: '1.7.36'
+    implementation group: 'ch.qos.logback', name:'logback-classic', version: '1.2.11'
+    implementation group: 'ch.qos.logback', name:'logback-core', version: '1.2.11'
 }
 
 tasks.named('test') {

@@ -7,5 +7,4 @@ public interface ISolarPredictionStrategy {
 	
 	public float predictSolarEnergy(EForeCastPeriod timePeriod);
 	
-
 }
