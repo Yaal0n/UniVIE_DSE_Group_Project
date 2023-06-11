@@ -20,21 +20,21 @@ public class MSExchange {
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
 		
-		
+		/*
 		//FOR SENDING
 		SenderBroker senderBroker = cf.createSenderBroker(8000, "localhost",instanceID,InstanceType.MSExchange);
 		senderBroker.startRequestor();
-			
+		*/
 		
 		
 		
 		
-		for(int x  = 0 ; x < 3; ++x) {
-			MSExchange.askProsumer(senderBroker);
-		}
+		//for(int x  = 0 ; x < 3; ++x) {
+		//	MSExchange.askProsumer(senderBroker);
+		//}
 		Thread.sleep(20000);
 		//SHUTDOWN EVERYTHING
-		recieverBroker.stopListening();
+		//recieverBroker.stopListening();
 	}
 	
 	static void askProsumer(SenderBroker senderBroker) throws InterruptedException {

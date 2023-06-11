@@ -17,19 +17,22 @@ public class MSProsumerMain {
 		SenderBroker senderBroker = cf.createSenderBroker(3502, "localhost",instanceID,InstanceType.MSProsumer);
 		senderBroker.startRequestor();
 		
+		/*
 		//FOR RECIEVING
 		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(6000, "localhost",instanceID,InstanceType.MSProsumer);
 		IProcessRequest<Float, Float, String, String> remoteObject = new MSExchangeRemoteObject();
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
-		
-		
-		
-		
+		*/
 		
 		//USE CASE OFFER BITS AND ASK TO ANY KNOWN MSEXCHANGE
 		
+		
+		Thread.sleep(2000);
+		
+		
 		MSProsumerMain.offerBitsAndAsks(senderBroker);
+
 		
 		//USE CASE ASK FORECAST FOR FORECAST
 		
@@ -39,7 +42,7 @@ public class MSProsumerMain {
 		Thread.sleep(10000);
 		
 		
-		senderBroker.stop();
+		//senderBroker.stop();
 	}
 	
 	static void askForForecast(SenderBroker senderBroker) throws InterruptedException {
@@ -49,16 +52,6 @@ public class MSProsumerMain {
 		RequestMessage request = new RequestMessage(params,InstanceType.MSForecast);
 		MSForecastMethods methodName = MSForecastMethods.calculateForeCast;
 		request.setMethodName(methodName);
-		
-		/*
-		while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSForecast)) {
-			try {
-				Thread.sleep(100);
-			} catch (InterruptedException e) {
-				e.printStackTrace();
-			}
-		}
-		*/
 	
 		Callback callback = new CallbackImpl();
 		senderBroker.send(request,callback);

@@ -125,7 +125,7 @@ public class RequestorCoordinator implements Runnable{
 		        	targetInstanzesMap.put(key,value);
 		        }
 		    }
-		} while (System.currentTimeMillis() - startTime < 2000);
+		} while (System.currentTimeMillis() - startTime < 0.500);
 		
 		targetInstanzesList = new LinkedList<InstanceInfo>(targetInstanzesMap.values());
 		return targetInstanzesList;
