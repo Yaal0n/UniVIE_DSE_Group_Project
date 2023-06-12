@@ -15,6 +15,7 @@ import helper.EForeCastPeriod;
 
 public class MSForeCast implements Runnable {
 	private static Logger logger = LoggerFactory.getLogger(MSForeCast.class);
+//	private String requesterID;
 	private Optional<ISolarPredictionStrategy> solarPredictor;
 	private Optional<IConsumptionPredictionStrategy> consumptionPredictor;
 	private Optional<ConsumptionData> consumer;
@@ -22,32 +23,34 @@ public class MSForeCast implements Runnable {
 	private double forecastedValue;
 
 	
-	public MSForeCast(ISolarPredictionStrategy predictor, EForeCastPeriod period) throws InvalidForecastParameterException {
+	public MSForeCast(ISolarPredictionStrategy predictor, EForeCastPeriod period /*String requestSenderID*/) throws InvalidForecastParameterException {
 		
 		if(predictor == null) {
 			logger.error("Given consumer or consumption-forecast strategy is null!");
 			throw new InvalidForecastParameterException("Given consumer or consumption-forecast strategy is null!");
 		}
 		
-		this.solarPredictor = Optional.of(predictor);
-		this.consumptionPredictor = Optional.empty();
-		this.consumer = null;
-		this.foreCastPeriod = period;
+//		requesterID = requestSenderID;
+		solarPredictor = Optional.of(predictor);
+		consumptionPredictor = Optional.empty();
+		consumer = null;
+		foreCastPeriod = period;
 		forecastedValue = 0;
 	}
 	
-	public MSForeCast(IConsumptionPredictionStrategy predictor, EForeCastPeriod period, ConsumptionData consumer) throws InvalidForecastParameterException {
+	public MSForeCast(IConsumptionPredictionStrategy predictor, EForeCastPeriod period, ConsumptionData consumer/*, String requestSenderID*/) throws InvalidForecastParameterException {
 		
 		if(predictor == null || consumer == null) {
 			logger.error("Given consumer or consumption-forecast strategy is null!");
 			throw new InvalidForecastParameterException("Given consumer or consumption-forecast strategy is null!");
 		}
 		
-		this.solarPredictor = Optional.empty();
-		this.consumptionPredictor = Optional.of(predictor);
+//		requesterID = requestSenderID;
+		solarPredictor = Optional.empty();
+		consumptionPredictor = Optional.of(predictor);
 		this.consumer = Optional.of(consumer);
-		this.foreCastPeriod = period;
-		this.forecastedValue = 0;
+		foreCastPeriod = period;
+		forecastedValue = 0;
 		
 		if(consumptionPredictor.isEmpty()) {
 			logger.error("Setting consumption-strategy gone wrong!");
