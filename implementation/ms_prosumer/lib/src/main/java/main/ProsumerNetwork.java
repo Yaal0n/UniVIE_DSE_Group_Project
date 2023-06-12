@@ -33,7 +33,12 @@ public class ProsumerNetwork implements IProcessRequest {
         this.receivePortNumber = receivePortNumber;
         this.transactions = new HashSet<Transaction>();
 
-        CommunicationFramework<?> cf = CommunicationFramework.getInstance();
+        
+    }
+    
+    public void setProsumer(Prosumer prosumer) {
+    	this.prosumer = prosumer;
+    	CommunicationFramework<?> cf = CommunicationFramework.getInstance();
         String instanceID = this.prosumer.getId();
 
         //FOR SENDING (ports 7100 - ...)
@@ -48,10 +53,6 @@ public class ProsumerNetwork implements IProcessRequest {
         IProcessRequest<Float, Float, String, String> remoteObject = this;
         recieverBroker.registerRemoteObject(remoteObject);
         recieverBroker.startListening();
-    }
-    
-    public void setProsumer(Prosumer prosumer) {
-    	this.prosumer = prosumer;
     }
     
     public void getForecast(EPredictionType type, String consumerOrProsumerId) {
@@ -114,19 +115,21 @@ public class ProsumerNetwork implements IProcessRequest {
 					// this.transactions.add(transaction);
 				}
 			}
-		} else if(request.getMethodNameProsumer() == null) {
+		} else if(request.getMethodNameProsumer() == null) { // null -> MSForecastMethods.ReceiveForecast
 			// 1=energy; 2=ProsumerId; 3=Consumer/Producer Id
 			if (request.getParameterObject().getParam2() == this.prosumer.getId()) {
 				for (Consumer consumer : this.prosumer.getConsumers()) {
 					if (request.getParameterObject().getParam3() == consumer.getConsumerId()) {
 						float energy = (float) request.getParameterObject().getParam1();
 						this.prosumer.setEnergyAvailable(-energy);
+						System.out.println("Prosumer -energy");
 					}
 				}
 				for (Producer producer : this.prosumer.getProducers()) {
 					if (request.getParameterObject().getParam3() == producer.getProducerId()) {
 						float energy = (float) request.getParameterObject().getParam1();
 						this.prosumer.setEnergyAvailable(energy);
+						System.out.println("Producer +energy");
 					}
 				}
 			}

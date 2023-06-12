@@ -29,9 +29,12 @@ dependencies {
     // To read the configuration from a YAML file
     implementation 'org.yaml:snakeyaml:1.29'
     
+    // implementation project(':ms_forecast')
+    
 }
 
 tasks.named('test') {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
 }
+
