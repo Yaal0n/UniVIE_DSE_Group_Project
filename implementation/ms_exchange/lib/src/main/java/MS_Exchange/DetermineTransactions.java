@@ -11,6 +11,7 @@ import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
 import main.EOffer;
 import main.ProsumerOffer;
+import main.Transaction;
 
 public class DetermineTransactions {
 
@@ -28,7 +29,7 @@ public class DetermineTransactions {
 			// throw new NoBreakEvenPointFoundCheckedException("NoBreakEvenPointFound!");
 		}
 
-		double buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
+		float buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
 		// logger.info("BuyPrice: " + buyPrice);
 		System.out.println("BuyPrice: " + buyPrice);
 
@@ -39,13 +40,13 @@ public class DetermineTransactions {
 				prosumerIds.put(bids.get(i).getProsumerId(), EOffer.Bid);
 				prosumerIds.put(asks.get(i).getProsumerId(), EOffer.Ask);
 				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
-						bids.get(i).getVolume()));
+						(float) bids.get(i).getVolume()));
 			} else {
 				Map<String, EOffer> prosumerIds = new HashMap<>();
 				prosumerIds.put(bids.get(i).getProsumerId(), EOffer.Bid);
 				prosumerIds.put(asks.get(i).getProsumerId(), EOffer.Ask);
 				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
-						asks.get(i).getVolume()));
+						(float) asks.get(i).getVolume()));
 			}
 		}
 		// logger.info("Transactions: " + transactions);
@@ -78,8 +79,8 @@ public class DetermineTransactions {
 		return breakEvenIndex;
 	}
 
-	private static double determineBuyPriceByAverageMechanism(List<ProsumerOffer> bids, List<ProsumerOffer> asks,
+	private static float determineBuyPriceByAverageMechanism(List<ProsumerOffer> bids, List<ProsumerOffer> asks,
 			int breakEvenIndex) {
-		return (bids.get(breakEvenIndex).getPricePerVolume() + asks.get(breakEvenIndex).getPricePerVolume()) / 2;
+		return (float) (bids.get(breakEvenIndex).getPricePerVolume() + asks.get(breakEvenIndex).getPricePerVolume()) / 2;
 	}
 }

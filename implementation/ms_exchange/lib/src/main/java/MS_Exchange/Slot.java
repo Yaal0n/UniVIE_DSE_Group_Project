@@ -2,6 +2,7 @@ package ms_exchange;
 
 import java.util.Set;
 
+import main.Transaction;
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
 public class Slot implements Runnable {
@@ -24,14 +25,15 @@ public class Slot implements Runnable {
 		System.out.println(startTime);
 		boolean isSlotOpen = true;
 		while (isSlotOpen) {
-			if (System.currentTimeMillis() - startTime >= 20 * 1000) { // + 3 * 60
+			// Wait for ProsumerOffer Until Time Ends
+			if (System.currentTimeMillis() - startTime >= 5 * 1000) { // + 3 * 60
 				isSlotOpen = false;
 				System.out.println("Slot Concluded...");
 				try {
 					networkHandler.forwardingProsumerOfferToNextExchange();
-					// networkHandler.setStoredTransactions(auction.closeTest(asks, bids));
-					// networkHandler.sendSuccessfulExecutedTransactionToProsumer(auction.closeTest(asks,
-					// bids));
+					if (auction.isAuctionEmpty()) {
+						CheckIfInstanceHasToTerminate.setEmptyCounter();
+					}
 					Set<Transaction> transactions = auction.close();
 					if (transactions != null && !transactions.isEmpty()) {
 						networkHandler.sendSuccessfulExecutedTransactionToProsumer(transactions);

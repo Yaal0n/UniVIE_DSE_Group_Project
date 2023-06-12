@@ -8,11 +8,12 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import main.EOffer;
+import main.ProsumerOffer;
+import main.Transaction;
+
 import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
-
-import main.ProsumerOffer;
-import main.EOffer;
 
 public class Auction {
 	List<main.ProsumerOffer> bids = new ArrayList<>();
@@ -67,6 +68,12 @@ public class Auction {
 		return false;
 	}
 
+	public boolean isAuctionEmpty() {
+		if (bids.size() <= 0 && asks.size() <= 0)
+			return true;
+		return false;
+	}
+
 	public Set<Transaction> close() throws NoBreakEvenPointFoundCheckedException {
 		bids.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
 		asks.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
@@ -79,18 +86,17 @@ public class Auction {
 		return DetermineTransactions.createTransactions(bids, asks);
 	}
 
-	public Set<Transaction> closeTest(List<ProsumerOffer> asksTest, List<ProsumerOffer> bidsTest)
-			throws NoBreakEvenPointFoundCheckedException {
-		bidsTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
-		asksTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
-		System.out.println("bids: " + bidsTest);
-		System.out.println("asks: " + asksTest);
-
-		// logger.info("bids: " + bidsTest);
-		// logger.info("asks: " + asksTest);
-		return DetermineTransactions.createTransactions(bidsTest, asksTest);
-	}
-
+	/*
+	 * public Set<Transaction> closeTest(List<ProsumerOffer> asksTest,
+	 * List<ProsumerOffer> bidsTest) throws NoBreakEvenPointFoundCheckedException {
+	 * bidsTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed
+	 * ()); asksTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
+	 * System.out.println("bids: " + bidsTest); System.out.println("asks: " +
+	 * asksTest);
+	 * 
+	 * // logger.info("bids: " + bidsTest); // logger.info("asks: " + asksTest);
+	 * return DetermineTransactions.createTransactions(bidsTest, asksTest); }
+	 */
 	private Transaction createTransaction() {
 		return new Transaction();
 	}

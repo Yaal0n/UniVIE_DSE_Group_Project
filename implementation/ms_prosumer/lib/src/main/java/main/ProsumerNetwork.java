@@ -50,11 +50,10 @@ public class ProsumerNetwork implements IProcessRequest {
         recieverBroker.startListening();
     }
     
-//    public float getForecast() {
+//    public void getForecast() {
 //        MSForeCastProxy proxy = senderBroker.createForeCastProxy();
 //        // Use the proxy to get the forecast...
 //
-//        return 0;
 //    }
     
     // ProsumerOffer -> void
@@ -92,14 +91,19 @@ public class ProsumerNetwork implements IProcessRequest {
 		Set<Transaction> receivedTransactions = null;
 		if(request.getMethodNameProsumer() == MSProsumerMethods.receiveTransaction) {
 			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // list an transactions
-			System.out.println("AAA" + transactions.toString());
-		}
-		if (receivedTransactions != null) {
-			for (Transaction transaction : receivedTransactions) {
-				System.out.println("BBB" + transaction.toString());
-				// this.transactions.add(transaction);
+			if (receivedTransactions != null) {
+				for (Transaction transaction : receivedTransactions) {
+					System.out.println(transaction.toString());
+					// this.transactions.add(transaction);
+				}
 			}
-		}
+		} 
+//		else if(request.getMethodNameProsumer() == MSProsumerMethods.receiveForecast) {
+//			ForecastObject forecast = new ForecastObject(request.getParameterObject().getParam1());
+//			if (forecast.instanceId == this.prosumerId) {
+//				// my Forecast
+//			}
+//		}
 		return 0;
 	}
     
