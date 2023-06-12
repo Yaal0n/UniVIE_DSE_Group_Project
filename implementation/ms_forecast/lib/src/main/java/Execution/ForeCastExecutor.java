@@ -1,5 +1,6 @@
 package Execution;
 
+import cf.RequestMessage;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -73,12 +74,75 @@ public class ForeCastExecutor {
 		
 	}
 	
-	public void calculateForeCast(EForeCastPeriod period, EPredictionType predType, SenderBroker sender, String requesterID) {
+//	public void calculateForeCast(EForeCastPeriod period, EPredictionType predType, SenderBroker sender, String requesterID) {
+//		Optional<IConsumptionPredictionStrategy> consumerStrat = Optional.empty();
+//		Optional<ISolarPredictionStrategy> solarStrat = Optional.empty();
+//		Optional<ConsumptionData> consumer = Optional.empty();
+//		MSForeCast forecaster = null;
+//		
+//		
+//		switch (predType) {
+//			case HEATING:
+//				consumerStrat = Optional.of(new LinearPrediction()); 
+//				consumer = Optional.of(new HeatingData());
+//				break;
+//			case SOLAR:
+//				solarStrat = Optional.of(new HoltLinearPrediction());
+//				break;
+//			case ECAR:
+//				consumerStrat = Optional.of(new SineWavePrediction());
+//				consumer = Optional.of(new ElectricCarData());
+//				break;
+//			case HOUSEAPPLIANCE:
+//				consumerStrat = Optional.of(new PlaneCurvePrediction());
+//				consumer = Optional.of(new HouseApplianceData());
+//				break;
+//			default:
+//				break;
+//		}
+//		
+//		if(solarStrat.isPresent()) {
+//			try {
+//				forecaster = new MSForeCast(solarStrat.get(), period/*, requesterID*/);
+//				executor.submit(forecaster);
+//			} catch (InvalidForecastParameterException e) {
+//				//propagate exception through cf
+//				e.printStackTrace();
+//			}
+//			
+//		} else {
+//			try {
+//				forecaster = new MSForeCast(consumerStrat.get(), period, consumer.get()/*, requesterID*/);
+//				executor.submit(forecaster);
+//			} catch (InvalidForecastParameterException e) {
+//				//propagate exception through cf
+//				e.printStackTrace();
+//			}
+//		}
+//		
+//		ParameterObject<Double,Float,String> params = new ParameterObject<Double,Float,String> (forecaster.getForeCast(), (float)0.0, requesterID);
+//		
+//		RequestMessage request = new RequestMessage(params, InstanceType.MSProsumer);
+//		MSProsumerMethods methodName = MSProsumerMethods.receiveForecast;
+//		request.setMethodName(methodName);
+//		
+//		Callback callback = new ForeCastCallbackObject();
+//		sender.send(request,callback);
+//		
+//
+////		return forecaster.getForeCast();
+//	}
+	
+	public void calculateForeCast(RequestMessage request, SenderBroker sender) {
 		Optional<IConsumptionPredictionStrategy> consumerStrat = Optional.empty();
 		Optional<ISolarPredictionStrategy> solarStrat = Optional.empty();
 		Optional<ConsumptionData> consumer = Optional.empty();
 		MSForeCast forecaster = null;
 		
+		EPredictionType predType = (EPredictionType) request.getParameterObject().getParam1();
+		String id = (String) request.getParameterObject().getParam2();
+		String prosumerID = (String) request.getSenderInfo().getInstanceID();
+		EForeCastPeriod period = EForeCastPeriod.MONTH;
 		
 		switch (predType) {
 			case HEATING:
@@ -119,14 +183,16 @@ public class ForeCastExecutor {
 			}
 		}
 		
-		ParameterObject<Double,Float,String> params = new ParameterObject<Double,Float,String> (forecaster.getForeCast(), (float)0.0, requesterID);
+		float result = (float) forecaster.getForeCast();
 		
-		RequestMessage request = new RequestMessage(params, InstanceType.MSProsumer);
+		ParameterObject<Float,String,String> params = new ParameterObject<Float,String,String> ((Float)result, prosumerID, id);
+		
+		RequestMessage response = new RequestMessage(params, InstanceType.MSProsumer);
 		MSProsumerMethods methodName = MSProsumerMethods.receiveForecast;
 		request.setMethodName(methodName);
 		
 		Callback callback = new ForeCastCallbackObject();
-		sender.send(request,callback);
+		sender.send(response,callback);
 		
 
 //		return forecaster.getForeCast();

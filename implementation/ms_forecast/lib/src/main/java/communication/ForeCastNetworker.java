@@ -42,9 +42,9 @@ public class ForeCastNetworker implements IProcessRequest<String, String, String
 	@Override
 	public String process(RequestMessage request) {
 		if(request.getMethodNameForecast() == MSForecastMethods.calculateForeCast) {
-			EPredictionType predType = (EPredictionType) request.getParameterObject().getParam1();
-			String id = request.getSenderInfo().getInstanceID();
-			msForecast.calculateForeCast(EForeCastPeriod.DAY, predType, senderBroker, id);
+//			EPredictionType predType = (EPredictionType) request.getParameterObject().getParam1();
+//			String id = request.getSenderInfo().getInstanceID();
+			msForecast.calculateForeCast(request, senderBroker);
 		}
 		
 		return "Calculation started";
