@@ -73,7 +73,7 @@ public class ForeCastExecutor {
 		
 	}
 	
-	public void calculateForeCast(EForeCastPeriod period, EPredictionType predType, SenderBroker sender/*, String requesterID*/) {
+	public void calculateForeCast(EForeCastPeriod period, EPredictionType predType, SenderBroker sender, String requesterID) {
 		Optional<IConsumptionPredictionStrategy> consumerStrat = Optional.empty();
 		Optional<ISolarPredictionStrategy> solarStrat = Optional.empty();
 		Optional<ConsumptionData> consumer = Optional.empty();
@@ -119,7 +119,7 @@ public class ForeCastExecutor {
 			}
 		}
 		
-		ParameterObject<Double,Float,String> params = new ParameterObject<Double,Float,String> (forecaster.getForeCast(), (float)0.0, "test");
+		ParameterObject<Double,Float,String> params = new ParameterObject<Double,Float,String> (forecaster.getForeCast(), (float)0.0, requesterID);
 		
 		RequestMessage request = new RequestMessage(params, InstanceType.MSProsumer);
 		MSProsumerMethods methodName = MSProsumerMethods.receiveForecast;
