@@ -1,9 +1,8 @@
-/Execution/
 /ConsumptionPrediction/
-/locationData/
+/Execution/
 /SolarPrediction/
-/helper/
-/exceptions/
 /cf/
 /communication/
+/exceptions/
+/helper/
 /main/
