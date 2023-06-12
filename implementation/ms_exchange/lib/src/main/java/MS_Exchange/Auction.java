@@ -11,9 +11,12 @@ import org.slf4j.LoggerFactory;
 import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
+import main.ProsumerOffer;
+import main.EOffer;
+
 public class Auction {
-	List<ProsumerOffer> bids = new ArrayList<>();
-	List<ProsumerOffer> asks = new ArrayList<>();
+	List<main.ProsumerOffer> bids = new ArrayList<>();
+	List<main.ProsumerOffer> asks = new ArrayList<>();
 	double pricePerkWh;
 	boolean OfferDelivered = false;
 

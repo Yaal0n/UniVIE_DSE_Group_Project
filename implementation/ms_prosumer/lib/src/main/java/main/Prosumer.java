@@ -20,6 +20,10 @@ public class Prosumer {
 		this.prosumerNetwork = prosumerNetwork;
 	}
 	
+	public String getId() {
+		return this.prosumerId;
+	}
+	
 	public void produceEnergy() {
         for (Producer producer : producers) {
             float simulated = producer.simulateProduction();
@@ -35,19 +39,19 @@ public class Prosumer {
 	}
 	
 	public void balanceEnergy(float averageEnergy) {
-	    if (energyAvailable > averageEnergy) {
+	    if (energyAvailable >= averageEnergy) {
 	        // Prosumer has surplus energy, sell the surplus
 	        float surplus = energyAvailable - averageEnergy;
 	        float price = calculatePrice(surplus);
 	        sellEnergy(surplus, price);
-	        System.out.println("Prosumer " + this.prosumerId + " has send a sell request of " + surplus + " amount of surplus energy for " + price + " euro");
+	        //System.out.println("Prosumer " + this.prosumerId + " has send a sell request of " + surplus + " amount of surplus energy for " + price + " euro");
 	        // System.out.println("Prosumer " + this.prosumerId + " has sold " + surplus + " amount of surplus energy for " + price + " euro");
 	    } else if (energyAvailable < averageEnergy) {
 	        // Prosumer lacks energy, buy the needed amount
 	        float needed = averageEnergy - energyAvailable;
 	        float price = calculatePrice(needed);
 	        buyEnergy(needed, price);
-	        System.out.println("Prosumer " + this.prosumerId + " has send a buy request of " + needed + " amount of needed energy for " + price + " euro");
+	        //System.out.println("Prosumer " + this.prosumerId + " has send a buy request of " + needed + " amount of needed energy for " + price + " euro");
 	        // System.out.println("Prosumer " + this.prosumerId + " has bought " + needed + " amount of needed energy for " + price + " euro");
 	    }
 	    // If energyAvailable == averageEnergy, Prosumer already has balanced energy

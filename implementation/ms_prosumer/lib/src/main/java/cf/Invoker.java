@@ -36,6 +36,7 @@ public class Invoker <T>{
 			
 			
 			if(request.getDiscoveryStatus() == DiscoveryStatus.DISCOVERY) {
+//				System.out.println("Discovery " + request.getSenderInfo());
 				response.setDiscoveryStatus(DiscoveryStatus.DISCOVERY);;
 				response.setReciever(myHostInfos);
 				packet = this.createDatagramPacket(response);

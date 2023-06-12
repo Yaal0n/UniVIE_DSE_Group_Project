@@ -1,19 +1,20 @@
-package ms_exchange;
+package main;
 
 import java.io.Serializable;
 import java.util.Objects;
 
 public class ProsumerOffer implements Serializable {
-	String prosumerId;
-	double pricePerVolume;
-	double volume;
-	EOffer offerType;
+	private static final long serialVersionUID = 1L;
+	public String prosumerId;
+	public float pricePerVolume;
+	public float volume;
+	public EOffer offerType;
 
 	public ProsumerOffer() {
 		super();
 	}
 
-	public ProsumerOffer(String prosumerId, double pricePerVolume, double volume, EOffer offerType) {
+	public ProsumerOffer(String prosumerId, float pricePerVolume, float volume, EOffer offerType) {
 		this.prosumerId = prosumerId;
 		this.pricePerVolume = pricePerVolume;
 		this.volume = volume;
@@ -32,7 +33,7 @@ public class ProsumerOffer implements Serializable {
 		return pricePerVolume;
 	}
 
-	public void setPricePerVolume(double pricePerVolume) {
+	public void setPricePerVolume(float pricePerVolume) {
 		this.pricePerVolume = pricePerVolume;
 	}
 
@@ -40,7 +41,7 @@ public class ProsumerOffer implements Serializable {
 		return volume;
 	}
 
-	public void setVolume(double volume) {
+	public void setVolume(float volume) {
 		this.volume = volume;
 	}
 

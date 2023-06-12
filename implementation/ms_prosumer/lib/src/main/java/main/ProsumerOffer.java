@@ -1,6 +1,9 @@
 package main;
 
-public class ProsumerOffer {
+import java.io.Serializable;
+
+public class ProsumerOffer implements Serializable {
+	private static final long serialVersionUID = 1L;
 	private String prosumerId;
 	private float volume;
 	private float price;

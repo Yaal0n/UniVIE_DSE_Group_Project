@@ -3,6 +3,8 @@ package ms_exchange;
 import java.time.Instant;
 import java.util.Map;
 
+import main.*;
+
 public class Transaction {
 	private int transactionId;
 	private Map<String, EOffer> prosumerIds;

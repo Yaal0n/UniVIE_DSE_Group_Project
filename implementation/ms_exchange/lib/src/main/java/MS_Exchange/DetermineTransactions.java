@@ -9,6 +9,9 @@ import java.util.Set;
 
 import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
+import main.EOffer;
+import main.ProsumerOffer;
+
 public class DetermineTransactions {
 
 	// private static Logger logger = LoggerFactory.getLogger(Auction.class);

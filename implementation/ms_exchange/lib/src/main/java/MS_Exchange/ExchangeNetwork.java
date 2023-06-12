@@ -16,6 +16,9 @@ import cf.RequestMessage;
 import cf.SenderBroker;
 import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 
+import java.util.HashSet;
+import main.*;
+
 public class ExchangeNetwork implements IProcessRequest {
 	String ipAdress = "localhost";
 	int port;
@@ -47,7 +50,7 @@ public class ExchangeNetwork implements IProcessRequest {
 		recieverBroker.startListening();
 
 		// Sender Broker
-		instanceID = String.valueOf(port); // Port ist für jede Instanz eindeutig -> also brauche ich keine extra ID
+		instanceID = String.valueOf(port); // Port ist fï¿½r jede Instanz eindeutig -> also brauche ich keine extra ID
 											// mehr
 		senderBroker = cf.createSenderBroker(portForSender, "localhost", instanceID, InstanceType.MSExchange);
 		senderBroker.startRequestor();
@@ -118,7 +121,7 @@ public class ExchangeNetwork implements IProcessRequest {
 	}
 
 	public synchronized void forwardingProsumerOfferToNextExchange() {
-		ProsumerOffer p = new ProsumerOffer("a", 32.34, 4300, EOffer.Bid);
+		ProsumerOffer p = new ProsumerOffer("a", 32.34f, 4300.0f, EOffer.Bid);
 		ProsumerOfferForSending ps = new ProsumerOfferForSending(p);
 		ParameterObject<ProsumerOffer, Float, String> params = new ParameterObject<ProsumerOffer, Float, String>(p,
 				3.15f, "");
@@ -129,6 +132,14 @@ public class ExchangeNetwork implements IProcessRequest {
 		Callback callback = new CallbackObject();
 		System.out.println("Send with port: " + portForSender);
 		System.out.println("MS port: " + port);
+		
+		while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSExchange)) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
 
 		senderBroker.send(request, callback);
 	}
@@ -163,17 +174,23 @@ public class ExchangeNetwork implements IProcessRequest {
 	@Override
 	public Object process(RequestMessage request) {
 		if (request.getMethodNameExchanged() == MSExchangeMethods.forwardingProsumerOfferToNextExchange) {
-			System.out.println("RESULT Exchange: " + request.getParameterObject().getParam1());
+			System.out.println("RESULT exchange: " + request.getParameterObject().getParam1());
 		}
 
 		if (request.getMethodNameExchanged() == MSExchangeMethods.bidsAndAsks) {
-			System.out.println("RESULT Prosumer: " + request.getParameterObject().getParam1());
+			System.out.println("RESULT prosumer: " + request.getParameterObject().getParam1());
+			
+			// TEST
+			sendSuccessfulExecutedTransactionToProsumer(new HashSet<Transaction>());
+			
 			try {
 				getOfferFromProsumer((ProsumerOffer) request.getParameterObject().getParam1());
 			} catch (EOfferTypeIsWrongCheckedException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
+			
+			
 		}
 		// request.getMethodNameExchanged();
 

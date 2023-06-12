@@ -1,4 +1,4 @@
-package ms_exchange;
+package main;
 
 import java.io.Serializable;
 

@@ -2,6 +2,8 @@ package ms_exchange;
 
 import java.io.Serializable;
 
+import main.*;
+
 public class ProsumerOfferForSending implements Serializable {
 	String prosumerId;
 	double pricePerVolume;

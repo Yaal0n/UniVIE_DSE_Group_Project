@@ -6,6 +6,8 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.util.ArrayList;
 
+import main.*;
+
 public class MSExchange {
 	//MSEXCHANGE
 	
@@ -40,7 +42,7 @@ public class MSExchange {
 	static void askProsumer(SenderBroker senderBroker) throws InterruptedException {
 		ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject<ProsumerOffer,Float,String>
 		(new ProsumerOffer
-				("MSEXHANGE1", 0, 0),3.15f,"");
+				("MSEXHANGE1", 12f, 12f, EOffer.Ask),3.15f,"");
 		RequestMessage request = new RequestMessage(params,InstanceType.MSProsumer);
 		MSProsumerMethods methodName = MSProsumerMethods.receiveTransaction;
 		request.setMethodName(methodName);

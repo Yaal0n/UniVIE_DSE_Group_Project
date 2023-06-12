@@ -88,6 +88,7 @@ public class NetworkScanner implements Runnable{
 						data = Marshaller.marshallRequest(discoveryRequest);
 						packet = new DatagramPacket(data,data.length,InetAddress.getByName(ip),currentPort);
 						if(!socket.isClosed()) {
+//							System.out.println(packet.getPort());
 							socket.send(packet);
 						}
 						

@@ -2,19 +2,26 @@ package cf;
 
 import java.io.Serializable;
 
+import main.*;
+
 public class ProsumerOffer implements Serializable {
    
 	private static final long serialVersionUID = 1L;
 	String prosumerId;
-    double pricePerVolume;
-    double volume;
-    EOffer offerType = EOffer.ask;
-    
-    public ProsumerOffer(String prosumerId, double pricePerVolume, double volume) {
-        this.prosumerId = prosumerId;
-        this.pricePerVolume = pricePerVolume;
-        this.volume = volume;
-    }
+	float pricePerVolume;
+	float volume;
+	EOffer offerType;
+
+	public ProsumerOffer() {
+		super();
+	}
+
+	public ProsumerOffer(String prosumerId, float pricePerVolume, float volume, EOffer offerType) {
+		this.prosumerId = prosumerId;
+		this.pricePerVolume = pricePerVolume;
+		this.volume = volume;
+		this.offerType = offerType;
+	}
 
 
 	@Override

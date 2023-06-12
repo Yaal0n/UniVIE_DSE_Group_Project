@@ -127,10 +127,12 @@ public class Requestor implements Runnable {
 		try {
 			data = Marshaller.marshallRequest(request);
 			ip = InetAddress.getByName(ipString);
+			System.out.println(data);
 		}catch(IOException e) {
 			e.getStackTrace();
 		}
 		
+//		System.out.println(data);
 		DatagramPacket packet = new DatagramPacket(data,data.length,ip,portNumber);
 		return packet;
 	}

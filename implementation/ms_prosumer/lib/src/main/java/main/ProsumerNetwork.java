@@ -14,6 +14,9 @@ import cf.SenderBroker;
 import cf.ParameterObject;
 import cf.Callback;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class ProsumerNetwork implements IProcessRequest {
 	private String prosumerId;
     private String ipAddress;
@@ -21,26 +24,27 @@ public class ProsumerNetwork implements IProcessRequest {
     private int receivePortNumber;
     private SenderBroker senderBroker;
     private RecieverBroker<?> recieverBroker;
-    private List<Transaction> transactions;
+    private Set<Transaction> transactions;
     
     public ProsumerNetwork(String prosumerId, String ipAddress, int sendPortNumber, int receivePortNumber) {
     	this.prosumerId = prosumerId;
         this.ipAddress = ipAddress;
         this.sendPortNumber = sendPortNumber;
         this.receivePortNumber = receivePortNumber;
+        this.transactions = new HashSet<Transaction>();
 
         CommunicationFramework<?> cf = CommunicationFramework.getInstance();
-        String instanceID = "prosumer1";
+        String instanceID = prosumerId;
 
         //FOR SENDING (ports 7100 - ...)
         System.out.println(sendPortNumber + " Start send");
-        SenderBroker senderBroker = cf.createSenderBroker(this.sendPortNumber, "localhost",instanceID,InstanceType.MSProsumer);
-        senderBroker.startRequestor();
+        this.senderBroker = cf.createSenderBroker(this.sendPortNumber, "localhost", instanceID, InstanceType.MSProsumer);
+        this.senderBroker.startRequestor();
 
 
         //FOR RECIEVING (ports 6000 - 6100)
         System.out.println(receivePortNumber + " Start receive");
-        RecieverBroker<?> recieverBroker = cf.createRecieverBroker(this.receivePortNumber, "localhost",instanceID,InstanceType.MSProsumer);
+        RecieverBroker<?> recieverBroker = cf.createRecieverBroker(this.receivePortNumber, "localhost", instanceID, InstanceType.MSProsumer);
         IProcessRequest<Float, Float, String, String> remoteObject = this;
         recieverBroker.registerRemoteObject(remoteObject);
         recieverBroker.startListening();
@@ -57,12 +61,15 @@ public class ProsumerNetwork implements IProcessRequest {
     public void sendOfferToExchange(float volume, float price, EOffer type) {
         // Use the SenderBroker to send the offer...
     	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new ProsumerOffer(this.prosumerId, volume, price, type), 0, 0);
+//    	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new User("aaa", 12),2.3,"Test");
     	RequestMessage request = new RequestMessage(params, InstanceType.MSExchange); // Inst -> ZielType
     	MSExchangeMethods methodName = MSExchangeMethods.bidsAndAsks;
         request.setMethodName(methodName);
         Callback callback = new CallbackObject();
         
         // check ms existence
+        
+        System.out.println("MSExchange check");
         while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSExchange)) {
             try {
                 Thread.sleep(100);
@@ -71,7 +78,8 @@ public class ProsumerNetwork implements IProcessRequest {
             }
         }
         
-        senderBroker.send(request, callback);
+        System.out.println("MSExchange is online");
+        this.senderBroker.send(request, callback);
     	
         // return new ProsumerOffer(this.prosumerId, volume, price, type);
     }
@@ -81,11 +89,16 @@ public class ProsumerNetwork implements IProcessRequest {
 	@Override
 	public Object process(RequestMessage request) {
 		request.getMethodNameProsumer(); //Receive transactions von Kili
+		Set<Transaction> receivedTransactions = null;
 		if(request.getMethodNameProsumer() == MSProsumerMethods.receiveTransaction) {
-			List<Transaction> transactions = (List<Transaction>) request.getParameterObject().getParam1(); // list an transactions
+			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // list an transactions
+			System.out.println("AAA" + transactions.toString());
 		}
-		for (Transaction transaction : transactions) {
-			System.out.println(transaction.toString());
+		if (receivedTransactions != null) {
+			for (Transaction transaction : receivedTransactions) {
+				System.out.println("BBB" + transaction.toString());
+				// this.transactions.add(transaction);
+			}
 		}
 		return 0;
 	}
