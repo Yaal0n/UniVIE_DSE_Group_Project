@@ -26,15 +26,16 @@ public class Prosumer {
 	
 	public void produceEnergy() {
         for (Producer producer : producers) {
-            float simulated = producer.simulateProduction();
-            energyAvailable += simulated;
+            this.prosumerNetwork.getForecast(producer.getPredictionType());
+            // energyAvailable += simulated;
         }
     }
 	
 	public void consumeEnergy() {
 		for (Consumer consumer : consumers) {
-			float simulated = consumer.simulateConsumption();
-			energyAvailable -= simulated;
+			this.prosumerNetwork.getForecast(consumer.getPredictionType());
+			// float simulated = consumer.simulateConsumption();
+			// energyAvailable -= simulated;
         }
 	}
 	
@@ -59,6 +60,10 @@ public class Prosumer {
 
 	private float calculatePrice(float volume) {
 	    return ENERGY_PRICE * volume;
+	}
+	
+	public static float getEnergyPrice() {
+		return ENERGY_PRICE;
 	}
 	
 	public void buyEnergy(float volume, float price) {

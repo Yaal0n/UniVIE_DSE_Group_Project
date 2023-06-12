@@ -4,57 +4,52 @@ import java.util.List;
 
 public class Sheduler {
     private List<Consumer> specialConsumers;
-    private boolean buyWhenPriceLow;
-    private boolean sellWhenPriceHigh;
+    private boolean consumeWhenPriceLow;
+    private float thresholdPrice;
 
-    public Sheduler(List<Consumer> specialConsumers, boolean buyWhenPriceLow, boolean sellWhenPriceHigh) {
+    public Sheduler(List<Consumer> specialConsumers, boolean consumeWhenPriceLow, float thresholdPrice) {
         this.specialConsumers = specialConsumers;
-        this.buyWhenPriceLow = buyWhenPriceLow;
-        this.sellWhenPriceHigh = sellWhenPriceHigh;
+        this.consumeWhenPriceLow = consumeWhenPriceLow;
+        this.thresholdPrice = thresholdPrice;
     }
 
     public void checkEnergyPrice() {
-        // Logic to check energy prices and determine actions based on configuration
-        if (buyWhenPriceLow) {
+        float currentPrice = Prosumer.getEnergyPrice(); // get current energy price
+        		
+        if (consumeWhenPriceLow && currentPrice < thresholdPrice) {
             // Buy energy when the price is low
-            // Perform necessary actions
-        }
-
-        if (sellWhenPriceHigh) {
-            // Sell energy when the price is high
-            // Perform necessary actions
+            sheduleSpecialConsumers();
         }
     }
 
-    public void sheduleConsumer() {
+    private void sheduleSpecialConsumers() {
         for (Consumer consumer : specialConsumers) {
-            // Logic to shedule consumption based on the consumer's prediction type
-            // Perform necessary actions
+            consumer.simulateConsumption();
         }
     }
 
     public static class Builder {
         private List<Consumer> specialConsumers;
-        private boolean buyWhenPriceLow;
-        private boolean sellWhenPriceHigh;
+        private boolean consumeWhenPriceLow;
+        private float thresholdPrice;
 
         public Builder setSpecialConsumers(List<Consumer> specialConsumers) {
             this.specialConsumers = specialConsumers;
             return this;
         }
 
-        public Builder enableBuyWhenPriceLow() {
-            this.buyWhenPriceLow = true;
+        public Builder enableConsumeWhenPriceLow() {
+            this.consumeWhenPriceLow = true;
             return this;
         }
-
-        public Builder enableSellWhenPriceHigh() {
-            this.sellWhenPriceHigh = true;
+        
+        public Builder setThresholdPrice(float thresholdPrice) {
+            this.thresholdPrice = thresholdPrice;
             return this;
         }
-
+        
         public Sheduler build() {
-            return new Sheduler(specialConsumers, buyWhenPriceLow, sellWhenPriceHigh);
+            return new Sheduler(specialConsumers, consumeWhenPriceLow, thresholdPrice);
         }
     }
 }
@@ -63,9 +58,7 @@ public class Sheduler {
 //
 //Scheduler scheduler = new Scheduler.Builder()
 //        .setSpecialConsumers(specialConsumers)
-//        .enableBuyWhenPriceLow()
-//        .enableSellWhenPriceHigh()
+//        .enableConsumeWhenPriceLow()
 //        .build();
 //
 //scheduler.checkEnergyPrice();
-//scheduler.scheduleConsumer();

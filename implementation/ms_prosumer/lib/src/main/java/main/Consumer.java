@@ -18,4 +18,8 @@ public class Consumer {
 		// get float for simulated energy
 		return 20;
 	}
+	
+	public EPredictionType getPredictionType() {
+		return this.type;
+	}
 }
