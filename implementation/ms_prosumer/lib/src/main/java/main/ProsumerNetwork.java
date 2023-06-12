@@ -50,11 +50,10 @@ public class ProsumerNetwork implements IProcessRequest {
         recieverBroker.startListening();
     }
     
-//    public void getForecast() {
-//        MSForeCastProxy proxy = senderBroker.createForeCastProxy();
-//        // Use the proxy to get the forecast...
-//
-//    }
+    public void getForecast(EPredictionType type) {
+        
+
+    }
     
     // ProsumerOffer -> void
     public void sendOfferToExchange(float volume, float price, EOffer type) {
