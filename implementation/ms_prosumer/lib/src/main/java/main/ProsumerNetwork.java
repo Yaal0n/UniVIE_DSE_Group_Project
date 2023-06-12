@@ -7,6 +7,7 @@ import cf.IProcessRequest;
 import cf.InstanceType;
 import cf.MSExchangeMethods;
 import cf.MSExchangeRemoteObject;
+import cf.MSForecastMethods;
 import cf.MSProsumerMethods;
 import cf.RecieverBroker;
 import cf.RequestMessage;
@@ -18,7 +19,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class ProsumerNetwork implements IProcessRequest {
-	private String prosumerId;
+	private Prosumer prosumer;
     private String ipAddress;
     private int sendPortNumber;
     private int receivePortNumber;
@@ -26,15 +27,14 @@ public class ProsumerNetwork implements IProcessRequest {
     private RecieverBroker<?> recieverBroker;
     private Set<Transaction> transactions;
     
-    public ProsumerNetwork(String prosumerId, String ipAddress, int sendPortNumber, int receivePortNumber) {
-    	this.prosumerId = prosumerId;
+    public ProsumerNetwork(String ipAddress, int sendPortNumber, int receivePortNumber) {
         this.ipAddress = ipAddress;
         this.sendPortNumber = sendPortNumber;
         this.receivePortNumber = receivePortNumber;
         this.transactions = new HashSet<Transaction>();
 
         CommunicationFramework<?> cf = CommunicationFramework.getInstance();
-        String instanceID = prosumerId;
+        String instanceID = this.prosumer.getId();
 
         //FOR SENDING (ports 7100 - ...)
         System.out.println(sendPortNumber + " Start send");
@@ -50,15 +50,33 @@ public class ProsumerNetwork implements IProcessRequest {
         recieverBroker.startListening();
     }
     
-    public void getForecast(EPredictionType type) {
-        
-
+    public void setProsumer(Prosumer prosumer) {
+    	this.prosumer = prosumer;
+    }
+    
+    public void getForecast(EPredictionType type, String consumerOrProsumerId) {
+    	ParameterObject<EPredictionType, String,String> params = new ParameterObject(type, consumerOrProsumerId, 0);
+    	RequestMessage request = new RequestMessage(params, InstanceType.MSForecast);
+    	MSForecastMethods methodName = MSForecastMethods.calculateForeCast;
+    	request.setMethodName(methodName);
+    	Callback callback = new CallbackObject();
+    	
+    	while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSForecast)) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    	
+    	this.senderBroker.send(request, callback);
+    	System.out.println("Sended to Forecast");
     }
     
     // ProsumerOffer -> void
     public void sendOfferToExchange(float volume, float price, EOffer type) {
         // Use the SenderBroker to send the offer...
-    	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new ProsumerOffer(this.prosumerId, volume, price, type), 0, 0);
+    	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new ProsumerOffer(this.prosumer.getId(), volume, price, type), 0, 0);
 //    	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new User("aaa", 12),2.3,"Test");
     	RequestMessage request = new RequestMessage(params, InstanceType.MSExchange); // Inst -> ZielType
     	MSExchangeMethods methodName = MSExchangeMethods.bidsAndAsks;
@@ -67,7 +85,7 @@ public class ProsumerNetwork implements IProcessRequest {
         
         // check ms existence
         
-        System.out.println("MSExchange check");
+        // System.out.println("MSExchange check");
         while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSExchange)) {
             try {
                 Thread.sleep(100);
@@ -76,7 +94,7 @@ public class ProsumerNetwork implements IProcessRequest {
             }
         }
         
-        System.out.println("MSExchange is online");
+        // System.out.println("MSExchange is online");
         this.senderBroker.send(request, callback);
     	
         // return new ProsumerOffer(this.prosumerId, volume, price, type);
@@ -96,13 +114,23 @@ public class ProsumerNetwork implements IProcessRequest {
 					// this.transactions.add(transaction);
 				}
 			}
-		} 
-//		else if(request.getMethodNameProsumer() == MSProsumerMethods.receiveForecast) {
-//			ForecastObject forecast = new ForecastObject(request.getParameterObject().getParam1());
-//			if (forecast.instanceId == this.prosumerId) {
-//				// my Forecast
-//			}
-//		}
+		} else if(request.getMethodNameProsumer() == null) {
+			// 1=energy; 2=ProsumerId; 3=Consumer/Producer Id
+			if (request.getParameterObject().getParam2() == this.prosumer.getId()) {
+				for (Consumer consumer : this.prosumer.getConsumers()) {
+					if (request.getParameterObject().getParam3() == consumer.getConsumerId()) {
+						float energy = (float) request.getParameterObject().getParam1();
+						this.prosumer.setEnergyAvailable(-energy);
+					}
+				}
+				for (Producer producer : this.prosumer.getProducers()) {
+					if (request.getParameterObject().getParam3() == producer.getProducerId()) {
+						float energy = (float) request.getParameterObject().getParam1();
+						this.prosumer.setEnergyAvailable(energy);
+					}
+				}
+			}
+		}
 		return 0;
 	}
     

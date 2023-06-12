@@ -22,4 +22,8 @@ public class Producer {
 	public EPredictionType getPredictionType() {
 		return this.type;
 	}
+	
+	public String getProducerId() {
+		return this.producerId;
+	}
 }

@@ -20,20 +20,28 @@ public class Prosumer {
 		this.prosumerNetwork = prosumerNetwork;
 	}
 	
+	public List<Producer> getProducers() {
+		return this.producers;
+	}
+	
+	public List<Consumer> getConsumers() {
+		return this.consumers;
+	}
+	
 	public String getId() {
 		return this.prosumerId;
 	}
 	
 	public void produceEnergy() {
         for (Producer producer : producers) {
-            this.prosumerNetwork.getForecast(producer.getPredictionType());
+            this.prosumerNetwork.getForecast(producer.getPredictionType(), producer.getProducerId());
             // energyAvailable += simulated;
         }
     }
 	
 	public void consumeEnergy() {
 		for (Consumer consumer : consumers) {
-			this.prosumerNetwork.getForecast(consumer.getPredictionType());
+			this.prosumerNetwork.getForecast(consumer.getPredictionType(), consumer.getConsumerId());
 			// float simulated = consumer.simulateConsumption();
 			// energyAvailable -= simulated;
         }
@@ -88,5 +96,9 @@ public class Prosumer {
 	
 	public float getEnergyAvailable() {
 		return this.energyAvailable;
+	}
+	
+	public void setEnergyAvailable(float energy) {
+		this.energyAvailable += energy;
 	}
 }

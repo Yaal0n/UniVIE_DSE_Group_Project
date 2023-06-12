@@ -22,4 +22,8 @@ public class Consumer {
 	public EPredictionType getPredictionType() {
 		return this.type;
 	}
+	
+	public String getConsumerId() {
+		return this.consumerId;
+	}
 }

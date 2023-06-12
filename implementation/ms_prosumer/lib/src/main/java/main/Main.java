@@ -43,9 +43,10 @@ public class Main {
                 String ipAddress = props.getProperty("prosumer" + i + ".ipAddress");
                 int sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
                 int recievePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
-                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(prosumerId, ipAddress, sendPortNumber, recievePortNumber);
+                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
 
                 Prosumer prosumer = new Prosumer(prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
+                prosumerNetwork.setProsumer(prosumer);
                 
 //                Thread prosumerThread = new Thread(() -> {
 //                    // each Prosumer should execute
