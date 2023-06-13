@@ -109,7 +109,7 @@ public class ExchangeNetwork implements IProcessRequest {
 		this.isNewInstanceCreated = isNewInstanceCreated;
 	}
 
-	private Auction getNextAvailableAuction(EOffer offerType) { // um die Bids und Asks gleichm‰ﬂig in den Slots zu
+	private Auction getNextAvailableAuction(EOffer offerType) { // um die Bids und Asks gleichmig in den Slots zu
 																// verteilen
 		int auctionCounter;
 		if (offerType == EOffer.Bid) {

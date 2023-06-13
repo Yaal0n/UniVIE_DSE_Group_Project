@@ -10,7 +10,7 @@ public class Main {
 	private static Logger logger = LoggerFactory.getLogger(Main.class);
 
 	public static void main(String[] args) {
-		// Setzen des Status auf "Instanz l√§uft"
+		// Setzen des Status auf "Instanz l‰uft"
 		logger.info("-----------------------");
 		int port = 0;
 		int portForSender = 0;

@@ -19,14 +19,14 @@ public class NewMsInstance {
 			// Pfad zur Jar-Datei des Microservices
 			String microserviceJarPath = "C:\\Users\\kilia\\git\\DSE_Team_101\\implementation\\ms_exchange\\lib\\build\\libs\\lib.jar";
 
-			// Verzeichnis, in dem der neue Prozess ausgeführt werden soll
+			// Verzeichnis, in dem der neue Prozess ausgefhrt werden soll
 			// String workingDirectory = "C:\\Users\\kilia\\Desktop";
 
 			// Starten einer neuen Instanz des Microservices
 			System.out.println("Start new Instance");
 
 			try {
-				// Erstellen des ProcessBuilder für den Java-Befehl
+				// Erstellen des ProcessBuilder fr den Java-Befehl
 				ProcessBuilder processBuilder = new ProcessBuilder(javaPath, "-jar", microserviceJarPath,
 						String.valueOf(port), String.valueOf(portForReceiver));
 				// ProcessBuilder processBuilder = new ProcessBuilder("notepad.exe",
@@ -46,7 +46,7 @@ public class NewMsInstance {
 
 				// processBuilder.redirectErrorStream();
 
-				// Lesen und überprüfen Sie die Ausgabe des Prozesses
+				// Lesen und berprfen Sie die Ausgabe des Prozesses
 				BufferedReader reader = new BufferedReader(
 						new InputStreamReader(microserviceInstance.getInputStream()));
 				String line;

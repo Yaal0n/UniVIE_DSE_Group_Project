@@ -32,5 +32,4 @@ public class CheckProsumerBidsAndAsks {
 		asks = 0;
 		bids = 0;
 	}
-
 }

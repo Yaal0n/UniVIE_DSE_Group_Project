@@ -29,7 +29,7 @@ public class ProsumerOffer implements Serializable {
 		this.offerType = offerType;
 	}
 
-	public double getPricePerVolume() {
+	public float getPricePerVolume() {
 		return pricePerVolume;
 	}
 
@@ -37,7 +37,7 @@ public class ProsumerOffer implements Serializable {
 		this.pricePerVolume = pricePerVolume;
 	}
 
-	public double getVolume() {
+	public float getVolume() {
 		return volume;
 	}
 
@@ -68,9 +68,9 @@ public class ProsumerOffer implements Serializable {
 			return false;
 		ProsumerOffer other = (ProsumerOffer) obj;
 		return offerType == other.offerType
-				&& Double.doubleToLongBits(pricePerVolume) == Double.doubleToLongBits(other.pricePerVolume)
+				&& Float.floatToIntBits(pricePerVolume) == Float.floatToIntBits(other.pricePerVolume)
 				&& Objects.equals(prosumerId, other.prosumerId)
-				&& Double.doubleToLongBits(volume) == Double.doubleToLongBits(other.volume);
+				&& Float.floatToIntBits(volume) == Float.floatToIntBits(other.volume);
 	}
 
 	@Override

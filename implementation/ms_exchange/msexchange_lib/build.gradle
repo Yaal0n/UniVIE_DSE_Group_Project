@@ -26,7 +26,7 @@ test {
 
 jar {
     manifest {
-        attributes 'Main-Class': 'ms_exchange.Main' 
+        attributes 'Main-Class': 'ms_exchange.main.Main' 
     }
     from {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
