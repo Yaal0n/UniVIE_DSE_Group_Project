@@ -1,4 +1,4 @@
-package ms_exchange;
+package ms_exchange.logic;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import main.EOffer;
 import main.ProsumerOffer;
@@ -15,23 +16,20 @@ import main.Transaction;
 
 public class DetermineTransactions {
 
-	// private static Logger logger = LoggerFactory.getLogger(Auction.class);
+	private static Logger logger = LoggerFactory.getLogger(DetermineTransactions.class);
 
-	public static Set<Transaction> createTransactions(List<ProsumerOffer> bids, List<ProsumerOffer> asks)
-			throws NoBreakEvenPointFoundCheckedException {
+	public static Set<Transaction> createTransactions(List<ProsumerOffer> bids, List<ProsumerOffer> asks) {
 
 		Set<Transaction> transactions = new HashSet<>();
 		int breakEvenPoint = determineBreakEvenPoint(bids, asks);
-		// logger.info("BreakEvenPoint: " + breakEvenPoint);
-		System.out.println("BreakEvenPoint: " + breakEvenPoint);
+		logger.info("BreakEvenPoint: " + breakEvenPoint);
 		if (breakEvenPoint < 0) {
+			logger.warn("BreakEvenPoint is less then 0 - so no Transactions will be created");
 			return null;
-			// throw new NoBreakEvenPointFoundCheckedException("NoBreakEvenPointFound!");
 		}
 
 		float buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
-		// logger.info("BuyPrice: " + buyPrice);
-		System.out.println("BuyPrice: " + buyPrice);
+		logger.info("BuyPrice: " + buyPrice);
 
 		int transactionId = 0;
 		for (int i = 0; i < breakEvenPoint + 1; ++i) {
@@ -40,17 +38,16 @@ public class DetermineTransactions {
 				prosumerIds.put(bids.get(i).getProsumerId(), EOffer.Bid);
 				prosumerIds.put(asks.get(i).getProsumerId(), EOffer.Ask);
 				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
-						(float) bids.get(i).getVolume()));
+						bids.get(i).getVolume()));
 			} else {
 				Map<String, EOffer> prosumerIds = new HashMap<>();
 				prosumerIds.put(bids.get(i).getProsumerId(), EOffer.Bid);
 				prosumerIds.put(asks.get(i).getProsumerId(), EOffer.Ask);
 				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
-						(float) asks.get(i).getVolume()));
+						asks.get(i).getVolume()));
 			}
 		}
-		// logger.info("Transactions: " + transactions);
-		System.out.println("Transactions: " + transactions);
+		logger.info("Transactions created: " + transactions);
 		return transactions;
 	}
 
@@ -64,8 +61,11 @@ public class DetermineTransactions {
 		}
 
 		if (listSize <= 0) {
-			System.out.println("ListSize ist kleiner gleich 0!!");
 			return -1;
+		}
+
+		if (bids.get(listSize - 1).getPricePerVolume() >= asks.get(listSize - 1).getPricePerVolume()) {
+			return listSize - 1;
 		}
 
 		for (int i = 0; i < listSize; ++i) {
@@ -73,14 +73,12 @@ public class DetermineTransactions {
 				return i - 1;
 			}
 		}
-		if (bids.get(listSize - 1).getPricePerVolume() >= asks.get(listSize - 1).getPricePerVolume()) {
-			return listSize - 1;
-		}
+
 		return breakEvenIndex;
 	}
 
 	private static float determineBuyPriceByAverageMechanism(List<ProsumerOffer> bids, List<ProsumerOffer> asks,
 			int breakEvenIndex) {
-		return (float) (bids.get(breakEvenIndex).getPricePerVolume() + asks.get(breakEvenIndex).getPricePerVolume()) / 2;
+		return (bids.get(breakEvenIndex).getPricePerVolume() + asks.get(breakEvenIndex).getPricePerVolume()) / 2;
 	}
 }

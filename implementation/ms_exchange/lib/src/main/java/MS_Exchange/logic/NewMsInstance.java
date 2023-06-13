@@ -1,10 +1,15 @@
-package ms_exchange;
+package ms_exchange.logic;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class NewMsInstance {
+
+	private static Logger logger = LoggerFactory.getLogger(NewMsInstance.class);
 
 	public static void startNewInstance(int port, int portForReceiver) {
 		Runnable newProcess = () -> {
@@ -32,29 +37,27 @@ public class NewMsInstance {
 
 				// Setzen des Arbeitsverzeichnisses
 				// processBuilder.directory(new File("C:\\Users\\kilia\\OneDrive\\Desktop"));
-				System.out.println("command: " + processBuilder.command());
+				logger.info("Command Executed: " + processBuilder.command());
 
 				// Starten des neuen Prozesses
 				Process microserviceInstance = processBuilder.start();
-				System.out.println("Instance builded");
+				logger.info("Instance builded");
 				processBuilder.redirectErrorStream(true);
 
-				System.out.println(processBuilder.redirectErrorStream());
+				// processBuilder.redirectErrorStream();
 
 				// Lesen und überprüfen Sie die Ausgabe des Prozesses
 				BufferedReader reader = new BufferedReader(
 						new InputStreamReader(microserviceInstance.getInputStream()));
 				String line;
 				while ((line = reader.readLine()) != null) {
-					System.out.println(line);
+					logger.info("Everything from Instance " + port + ": " + line);
 				}
-				// Thread.sleep(1111110);
-				// Überprüfen Sie die Exit-Code des Prozesses
 				int exitCode = microserviceInstance.waitFor();
 				if (exitCode == 0) {
-					// Die Instanz wurde erfolgreich beendet
+					logger.info("Instance terminated successfully!");
 				} else {
-					// Es ist ein Fehler aufgetreten
+					logger.warn("Filed to terminate Instance!");
 				}
 			} catch (IOException | InterruptedException e) {
 				e.printStackTrace();
@@ -65,7 +68,7 @@ public class NewMsInstance {
 	}
 
 	public static void terminateInstance() {
-		System.out.println("Instance Terminated...");
+		logger.info("Instance Terminated...");
 		System.exit(0); // successful termination
 	}
 }

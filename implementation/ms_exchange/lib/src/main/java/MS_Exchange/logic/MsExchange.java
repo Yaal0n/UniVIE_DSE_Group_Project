@@ -1,4 +1,4 @@
-package ms_exchange;
+package ms_exchange.logic;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,19 +9,25 @@ import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class MsExchange {
-	List<Slot> availableSlots = new ArrayList<>();
-	Properties properties = new Properties();
-	int port;
-	int portForSender;
-	ExchangeNetwork networkHandler;
-	int slotLenght;
-	int slotAmount;
-	int maxAmountOfAsksPerSlot;
-	int maxAmountOfBidsPerSlot;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-	ExecutorService executorServiceForRunningSlots;
-	// ScheduledExecutorService executorServiceForCheckingAmountOfBidsAndAsks;
+import ms_exchange.network.ExchangeNetwork;
+
+public class MsExchange {
+	private List<Slot> availableSlots = new ArrayList<>();
+	private Properties properties = new Properties();
+	private int port;
+	private int portForSender;
+	private ExchangeNetwork networkHandler;
+	private int slotLenght;
+	private int slotAmount;
+	private int maxAmountOfAsksPerSlot;
+	private int maxAmountOfBidsPerSlot;
+
+	private ExecutorService executorServiceForRunningSlots;
+
+	private static Logger logger = LoggerFactory.getLogger(MsExchange.class);
 
 	public MsExchange(int port, int portForSender) {
 		super();
@@ -43,28 +49,19 @@ public class MsExchange {
 			port = Integer.parseInt(properties.getProperty("port"));
 		}
 
-		System.out.println("Port: " + port);
+		logger.info("Port: " + port);
 
 		if (portForSender == 0) {
 			portForSender = Integer.parseInt(properties.getProperty("portForSender"));
 		}
 
+		logger.info("PortForSender: " + portForSender);
+
 		networkHandler = new ExchangeNetwork(port, portForSender);
 
 		while (true) {
-			LocalTime currentTime = LocalTime.now();
-			System.out.println("Current Time: " + currentTime);
-			if (currentTime.isAfter(LocalTime.of(8, 0)) && currentTime.isBefore(LocalTime.of(23, 59))) {
-				slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtDay"));
-			} else {
-				slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtNight"));
-			}
 
-			if (currentTime.isAfter(LocalTime.of(8, 0)) && currentTime.isBefore(LocalTime.of(23, 59))) {
-				slotAmount = Integer.parseInt(properties.getProperty("slotsAtDay"));
-			} else {
-				slotAmount = Integer.parseInt(properties.getProperty("slotsAtNight"));
-			}
+			setTime();
 
 			maxAmountOfAsksPerSlot = Integer.parseInt(properties.getProperty("maxAmountOfAsksPerSlot"));
 			maxAmountOfBidsPerSlot = Integer.parseInt(properties.getProperty("maxAmountOfBidsPerSlot"));
@@ -74,25 +71,22 @@ public class MsExchange {
 
 			executorServiceForRunningSlots = Executors.newFixedThreadPool(slotAmount);
 
-			System.out.println("slotLenght: " + slotLenght);
-			System.out.println("slotAmount" + slotAmount);
-			System.out.println("maxAmountOfAsksInOneInstance" + maxAmountOfAsksPerSlot);
-			System.out.println("maxAmountOfBidsInOneInstance" + maxAmountOfBidsPerSlot);
+			logger.info("slotLenght: " + slotLenght);
+			logger.info("slotAmount" + slotAmount);
+			logger.info("maxAmountOfAsksInOneInstance" + maxAmountOfAsksPerSlot);
+			logger.info("maxAmountOfBidsInOneInstance" + maxAmountOfBidsPerSlot);
 
 			initializeNewSlots();
 
-			System.out.println("SlotSize: " + availableSlots.size());
+			logger.info("SlotSize: " + availableSlots.size());
 
 			for (int i = 0; i < availableSlots.size(); ++i)
 				executorServiceForRunningSlots.execute(availableSlots.get(i));
-			System.out.println("MSExchnage fertig");
 
 			executorServiceForRunningSlots.shutdown();
 
-			// Warten Sie, bis alle Slots beendet sind
 			while (!executorServiceForRunningSlots.isTerminated()) {
-				// Warten Sie auf die Beendigung aller Slots
-				// System.out.println("Warten...");
+				// Wait until Slots are finished
 			}
 
 			if (port != 5000)
@@ -109,6 +103,18 @@ public class MsExchange {
 		for (int i = 0; i < slotAmount; ++i) {
 			Slot newSlot = new Slot(i, slotLenght, networkHandler);
 			availableSlots.add(newSlot);
+		}
+	}
+
+	private void setTime() {
+		LocalTime currentTime = LocalTime.now();
+		logger.info("Current Time: " + currentTime);
+		if (currentTime.isAfter(LocalTime.of(8, 0)) && currentTime.isBefore(LocalTime.of(23, 59))) {
+			slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtDay"));
+			slotAmount = Integer.parseInt(properties.getProperty("slotsAtDay"));
+		} else {
+			slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtNight"));
+			slotAmount = Integer.parseInt(properties.getProperty("slotsAtNight"));
 		}
 	}
 }

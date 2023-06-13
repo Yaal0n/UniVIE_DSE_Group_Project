@@ -1,4 +1,4 @@
-package ms_exchange;
+package ms_exchange.logic;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,15 +11,12 @@ import org.slf4j.LoggerFactory;
 import main.EOffer;
 import main.ProsumerOffer;
 import main.Transaction;
-
 import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
-import ms_exchange.errorHandling.NoBreakEvenPointFoundCheckedException;
 
 public class Auction {
-	List<main.ProsumerOffer> bids = new ArrayList<>();
-	List<main.ProsumerOffer> asks = new ArrayList<>();
-	double pricePerkWh;
-	boolean OfferDelivered = false;
+	private List<ProsumerOffer> bids = new ArrayList<>();
+	private List<ProsumerOffer> asks = new ArrayList<>();
+	private boolean OfferDelivered = false;
 
 	private static Logger logger = LoggerFactory.getLogger(Auction.class);
 
@@ -74,30 +71,13 @@ public class Auction {
 		return false;
 	}
 
-	public Set<Transaction> close() throws NoBreakEvenPointFoundCheckedException {
+	public Set<Transaction> close() {
 		bids.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed());
 		asks.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
 		CheckProsumerBidsAndAsks.clearBidsAndAsks();
-		System.out.println(bids);
-		System.out.println(asks);
 
-		logger.info("bids: " + bids);
-		logger.info("asks: " + asks);
+		logger.info("bids when close() is triggerred: " + bids);
+		logger.info("asks when close() is triggerred: " + asks);
 		return DetermineTransactions.createTransactions(bids, asks);
-	}
-
-	/*
-	 * public Set<Transaction> closeTest(List<ProsumerOffer> asksTest,
-	 * List<ProsumerOffer> bidsTest) throws NoBreakEvenPointFoundCheckedException {
-	 * bidsTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume).reversed
-	 * ()); asksTest.sort(Comparator.comparing(ProsumerOffer::getPricePerVolume));
-	 * System.out.println("bids: " + bidsTest); System.out.println("asks: " +
-	 * asksTest);
-	 * 
-	 * // logger.info("bids: " + bidsTest); // logger.info("asks: " + asksTest);
-	 * return DetermineTransactions.createTransactions(bidsTest, asksTest); }
-	 */
-	private Transaction createTransaction() {
-		return new Transaction();
 	}
 }

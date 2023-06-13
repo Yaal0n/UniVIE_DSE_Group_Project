@@ -1,6 +1,9 @@
-package ms_exchange;
+package ms_exchange.network;
 
 import java.util.HashMap;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import cf.Callback;
 import cf.ResponseMessage;
@@ -8,23 +11,25 @@ import cf.ResponseMessage;
 public class CallbackObject implements Callback {
 	private HashMap<String, ResponseMessage> response;
 
+	private static Logger logger = LoggerFactory.getLogger(CallbackObject.class);
+
 	public CallbackObject() {
 		super();
 	}
 
 	@Override
-	public void setResponses(HashMap<String, ResponseMessage> responses) {
+	public void setResponses(HashMap<String, ResponseMessage> response) {
 		this.response = response;
 	}
 
 	@Override
 	public void onSuccess() {
-		System.out.println("Success!!");
+		logger.info("Callback: OnSuccess");
 	}
 
 	@Override
 	public void onError() {
-		System.err.println("Error!!");
+		logger.error("Callback: Error!!");
 	}
 
 }
