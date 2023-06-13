@@ -34,6 +34,9 @@ public class ProsumerNetwork implements IProcessRequest {
     
     public void setProsumer(Prosumer prosumer) {
     	this.prosumer = prosumer;
+    }
+    
+    public void setCommunicationFramework() {
     	CommunicationFramework<?> cf = CommunicationFramework.getInstance();
         String instanceID = this.prosumer.getId();
 

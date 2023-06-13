@@ -15,4 +15,12 @@ public class EnergyCommunity {
         
         throw new IllegalArgumentException("No Prosumer found with ID: " + id);
     }
+	
+	public static float calculateAverageEnergy() {
+        float totalEnergy = 0;
+        for (Prosumer prosumer : prosumers) {
+            totalEnergy += prosumer.getEnergyAvailable();
+        }
+        return totalEnergy / prosumers.size();
+    }
 }

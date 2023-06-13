@@ -4,9 +4,9 @@ public class Consumer {
 	private String prosumerId;
 	private String consumerId;
 	private EPredictionType type;
-	private float consumingHours;
+	private int consumingHours;
 	
-	public Consumer(String prosumerId, String consumerId, EPredictionType type, float consumingHours) {
+	public Consumer(String prosumerId, String consumerId, EPredictionType type, int consumingHours) {
 		this.prosumerId = prosumerId;
 		this.consumerId = consumerId;
 		this.type = type;
@@ -25,5 +25,9 @@ public class Consumer {
 	
 	public String getConsumerId() {
 		return this.consumerId;
+	}
+	
+	public int getConsumingHours() {
+		return this.consumingHours;
 	}
 }
