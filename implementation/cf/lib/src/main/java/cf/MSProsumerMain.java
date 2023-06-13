@@ -27,7 +27,7 @@ public class MSProsumerMain {
 		
 		//USE CASE OFFER BITS AND ASK TO ANY KNOWN MSEXCHANGE
 		
-		
+		//TESTING
 		Thread.sleep(2000);
 		
 		
