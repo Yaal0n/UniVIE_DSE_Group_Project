@@ -8,4 +8,4 @@
  */
 
 rootProject.name = 'ms_exchange'
-include('lib')
+include('msexchange_lib')
