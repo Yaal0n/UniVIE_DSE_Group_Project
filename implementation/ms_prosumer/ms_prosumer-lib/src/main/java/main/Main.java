@@ -28,7 +28,7 @@ public class Main {
                 for (int j = 1; j <= producerCount; j++) {
                     String producerId = props.getProperty("prosumer" + i + ".producer" + j + ".id");
                     EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".producer" + j + ".type"));
-                    float producingHours = Float.parseFloat(props.getProperty("prosumer" + i + ".producer" + j + ".producingHours"));
+                    int producingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".producer" + j + ".producingHours"));
                     producers.add(new Producer(prosumerId, producerId, type, producingHours));
                 }
 
@@ -37,7 +37,7 @@ public class Main {
                 for (int j = 1; j <= consumerCount; j++) {
                     String consumerId = props.getProperty("prosumer" + i + ".consumer" + j + ".id");
                     EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".consumer" + j + ".type"));
-                    float consumingHours = Float.parseFloat(props.getProperty("prosumer" + i + ".consumer" + j + ".consumingHours"));
+                    int consumingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer" + j + ".consumingHours"));
                     consumers.add(new Consumer(prosumerId, consumerId, type, consumingHours));
                 }
                 String ipAddress = props.getProperty("prosumer" + i + ".ipAddress");
@@ -47,6 +47,7 @@ public class Main {
 
                 Prosumer prosumer = new Prosumer(prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
                 prosumerNetwork.setProsumer(prosumer);
+                prosumerNetwork.setCommunicationFramework();
                 
 //                Thread prosumerThread = new Thread(() -> {
 //                    // each Prosumer should execute
@@ -61,25 +62,27 @@ public class Main {
             ex.printStackTrace();
         }
     	System.out.println("Setting are read!");
+    	EnergyCommunity.prosumers = prosumers;
     	ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(prosumers.size());
 
-        for (Prosumer prosumer : prosumers) {
+        
             Runnable task = () -> {
-                prosumer.produceEnergy();
-                prosumer.consumeEnergy();
-                // Calculate the average energy of the whole system here
-                float averageEnergy = calculateAverageEnergy(prosumers);
-                prosumer.balanceEnergy(averageEnergy);
+            	if (Day.hours == 25) {
+            		Day.hours = 1;
+            	}
+            	System.out.println(Day.hours);
+	            for (Prosumer prosumer : prosumers) {
+	                prosumer.produceEnergy(); // (timer) -> if timer <= hours -> produce energy
+	                prosumer.consumeEnergy();
+	                // Calculate the average energy of the whole system here
+	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+	                prosumer.balanceEnergy(averageEnergy);
+                }
+	            Day.hours++;
             };
-            scheduler.scheduleAtFixedRate(task, 0, 2, TimeUnit.SECONDS);
-        }
-    }
-    
-    private static float calculateAverageEnergy(List<Prosumer> prosumers) {
-        float totalEnergy = 0;
-        for (Prosumer prosumer : prosumers) {
-            totalEnergy += prosumer.getEnergyAvailable();
-        }
-        return totalEnergy / prosumers.size();
+            scheduler.scheduleAtFixedRate(task, 0, 30, TimeUnit.SECONDS);
+        //}
+        
+        
     }
 }

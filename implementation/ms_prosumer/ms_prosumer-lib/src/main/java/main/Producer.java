@@ -3,10 +3,10 @@ package main;
 public class Producer {
 	private String prosumerId;
 	private String producerId;
-	private float producingHours;
+	private int producingHours;
 	private EPredictionType type;
 	
-	public Producer(String prosumerId, String producerId, EPredictionType type, float producingHours) {
+	public Producer(String prosumerId, String producerId, EPredictionType type, int producingHours) {
 		this.prosumerId = prosumerId;
 		this.producerId = producerId;
 		this.type = type;
@@ -25,5 +25,9 @@ public class Producer {
 	
 	public String getProducerId() {
 		return this.producerId;
+	}
+	
+	public int getProducingHours() {
+		return this.producingHours;
 	}
 }
