@@ -5,8 +5,8 @@ import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import cf.Callback;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+//import org.slf4j.Logger;
+//import org.slf4j.LoggerFactory;
 import cf.ParameterObject;
 import cf.RequestMessage;
 import ConsumptionPrediction.ElectricCarData;
@@ -32,7 +32,7 @@ import exceptions.InvalidForecastParameterException;
 public class ForeCastExecutor {
 //	private CommunicationFramework network;
 	private static ExecutorService executor = Executors.newCachedThreadPool();
-	private static Logger logger = LoggerFactory.getLogger(ForeCastExecutor.class);
+	//private static Logger logger = LoggerFactory.getLogger(ForeCastExecutor.class);
 	
 	
 	public static void main(String[] args) {
@@ -189,10 +189,12 @@ public class ForeCastExecutor {
 		
 		RequestMessage response = new RequestMessage(params, InstanceType.MSProsumer);
 		MSProsumerMethods methodName = MSProsumerMethods.receiveForecast;
-		request.setMethodName(methodName);
-		
+		response.setMethodName(methodName);
+				
+		System.out.println("Forecast incoming request Param1: " + request.getParameterObject().getParam1() + "Param2: " + request.getParameterObject().getParam2() + " Ergebnis: " + result + ", Param3: " + request.getParameterObject().getParam3());
 		Callback callback = new ForeCastCallbackObject();
 		sender.send(response,callback);
+		System.out.println("Successfully sent!");
 		
 
 //		return forecaster.getForeCast();

@@ -44,6 +44,14 @@ public class ForeCastNetworker implements IProcessRequest<String, String, String
 		if(request.getMethodNameForecast() == MSForecastMethods.calculateForeCast) {
 //			EPredictionType predType = (EPredictionType) request.getParameterObject().getParam1();
 //			String id = request.getSenderInfo().getInstanceID();
+			
+			//Testing
+			//System.out.println(request.getSenderInfo() + "für Producer/Consumer: " + (String)request.getParameterObject().getParam2());
+			
+			var param1 = (EPredictionType)request.getParameterObject().getParam1();
+			var param2 = (String)request.getParameterObject().getParam2();
+
+			System.out.println("MSForecast bekommt folgende werte Param1: " + param1 + " und Param2: " + param2);
 			msForecast.calculateForeCast(request, senderBroker);
 		}
 		

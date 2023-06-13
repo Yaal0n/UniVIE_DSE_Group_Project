@@ -6,6 +6,9 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+//import org.slf4j.Logger;
+//import org.slf4j.LoggerFactory;
+
 import ConsumptionPrediction.ConsumptionData;
 import ConsumptionPrediction.IConsumptionPredictionStrategy;
 
@@ -22,11 +25,13 @@ public class MSForeCast implements Runnable {
 	private EForeCastPeriod foreCastPeriod;
 	private double forecastedValue;
 
+
+
 	
 	public MSForeCast(ISolarPredictionStrategy predictor, EForeCastPeriod period /*String requestSenderID*/) throws InvalidForecastParameterException {
 		
 		if(predictor == null) {
-			logger.error("Given consumer or consumption-forecast strategy is null!");
+			//logger.error("Given consumer or consumption-forecast strategy is null!");
 			throw new InvalidForecastParameterException("Given consumer or consumption-forecast strategy is null!");
 		}
 		
@@ -41,7 +46,7 @@ public class MSForeCast implements Runnable {
 	public MSForeCast(IConsumptionPredictionStrategy predictor, EForeCastPeriod period, ConsumptionData consumer/*, String requestSenderID*/) throws InvalidForecastParameterException {
 		
 		if(predictor == null || consumer == null) {
-			logger.error("Given consumer or consumption-forecast strategy is null!");
+			//logger.error("Given consumer or consumption-forecast strategy is null!");
 			throw new InvalidForecastParameterException("Given consumer or consumption-forecast strategy is null!");
 		}
 		
@@ -61,24 +66,25 @@ public class MSForeCast implements Runnable {
 	
 	@Override
 	public void run() {
-		logger.debug("Started MSForeCast thread");
+		//logger.debug("Started MSForeCast thread");
 		
 		if(this.solarPredictor.isPresent()) {
-			logger.debug("Calculating solar forecast");
+			//logger.debug("Calculating solar forecast");
 			forecastedValue = solarPredictor.get().predictSolarEnergy(foreCastPeriod);
 			logger.debug("Solar prediction: " + forecastedValue);
 		} 
 		
 		if(this.consumptionPredictor.isPresent()) {
-			logger.debug("Calculating consumption forecast");
+			//logger.debug("Calculating consumption forecast");
 			forecastedValue = consumptionPredictor.get().predictConsumption(consumer.get(), foreCastPeriod);
 			logger.debug(foreCastPeriod +" Consumption prediction for "+ consumer.get().getClass() + ": " + forecastedValue);
 		}
-		
+
+
 	}
 	
 	public double getForeCast() {
-		return forecastedValue;
+        return forecastedValue;
 	}
 
 }
