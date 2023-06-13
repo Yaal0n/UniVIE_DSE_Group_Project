@@ -21,7 +21,7 @@ public class SenderRequestHandler implements Runnable{
 	public void run(){
 		try {
 			
-			System.out.println("MSEXCHANGED SENDET AN : " + packet.getPort());
+			// System.out.println("MSEXCHANGED SENDET AN : " + packet.getPort()); // MOMO HAT DIES UNCOMMENTED
 			socket.send(packet);
 			//System.out.println(Thread.currentThread().getName() + " sendet a packet!");
 		} catch (IOException e) {

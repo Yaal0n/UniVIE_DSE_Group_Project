@@ -30,4 +30,12 @@ public class Consumer {
 	public int getConsumingHours() {
 		return this.consumingHours;
 	}
+	
+	public void setConsumerId(String consumerId) {
+		this.consumerId = consumerId;
+	}
+	
+	public String getProsumerId() {
+		return this.prosumerId;
+	}
 }

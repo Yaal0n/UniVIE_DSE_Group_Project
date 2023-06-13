@@ -76,7 +76,7 @@ public class ProsumerNetwork implements IProcessRequest {
     // ProsumerOffer -> void
     public void sendOfferToExchange(float volume, float price, EOffer type) {
         // Use the SenderBroker to send the offer...
-    	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new ProsumerOffer(this.prosumer.getId(), volume, price, type), 0, 0);
+    	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new ProsumerOffer(this.prosumer.getId(), price, volume, type), 0, 0);
 //    	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new User("aaa", 12),2.3,"Test");
     	RequestMessage request = new RequestMessage(params, InstanceType.MSExchange); // Inst -> ZielType
     	MSExchangeMethods methodName = MSExchangeMethods.bidsAndAsks;

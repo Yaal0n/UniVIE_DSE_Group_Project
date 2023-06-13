@@ -27,6 +27,7 @@ public class Main {
 		return args -> {
 	    	List<Prosumer> prosumers = new ArrayList<>();
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
+	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	try {
 	            FileReader reader = new FileReader("./config.properties"); 
 	            Properties props = new Properties(); 
@@ -58,6 +59,9 @@ public class Main {
 	                    int consumingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer" + j + ".consumingHours"));
 	                    consumers.add(new Consumer(prosumerId, consumerId, type, consumingHours));
 	                }
+	                
+	                consumerService.addAllConsumers(consumers);
+	                
 	                String ipAddress = props.getProperty("prosumer" + i + ".ipAddress");
 	                int sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
 	                int recievePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
