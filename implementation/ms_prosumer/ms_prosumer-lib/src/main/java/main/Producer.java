@@ -34,4 +34,8 @@ public class Producer {
 	public int getProducingHours() {
 		return this.producingHours;
 	}
+	
+	public String getProsumerId() {
+		return this.prosumerId;
+	}
 }
