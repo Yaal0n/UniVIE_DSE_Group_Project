@@ -17,7 +17,7 @@ public class NewMsInstance {
 			String javaPath = "C:\\Program Files\\Java\\jdk-17.0.1\\bin\\javaw.exe";
 
 			// Pfad zur Jar-Datei des Microservices
-			String microserviceJarPath = "C:\\Users\\kilia\\git\\DSE_Team_101\\implementation\\ms_exchange\\lib\\build\\libs\\lib.jar";
+			String microserviceJarPath = "C:\\Users\\kilia\\git\\DSE_Team_101\\implementation\\ms_exchange\\ms_exchange-lib\\build\\libs\\ms_exchange-lib.jar";
 
 			// Verzeichnis, in dem der neue Prozess ausgefhrt werden soll
 			// String workingDirectory = "C:\\Users\\kilia\\Desktop";

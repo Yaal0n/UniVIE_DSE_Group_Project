@@ -60,7 +60,7 @@ public class MsExchange {
 		networkHandler = new ExchangeNetwork(port, portForSender);
 
 		while (true) {
-
+			System.out.println("---------------New Slot start------------");
 			setTime();
 
 			maxAmountOfAsksPerSlot = Integer.parseInt(properties.getProperty("maxAmountOfAsksPerSlot"));
