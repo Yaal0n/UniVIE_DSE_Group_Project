@@ -93,7 +93,7 @@ public class Main {
 	                prosumer.consumeEnergy();
 	                // Calculate the average energy of the whole system here
 	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-	                prosumer.balanceEnergy(averageEnergy);
+	                //prosumer.balanceEnergy(averageEnergy);
 	            }
 	            Day.hours++;
 	        };

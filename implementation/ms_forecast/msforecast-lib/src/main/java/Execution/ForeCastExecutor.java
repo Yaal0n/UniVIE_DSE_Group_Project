@@ -185,7 +185,7 @@ public class ForeCastExecutor {
 		
 		float result = (float) forecaster.getForeCast();
 		
-		ParameterObject<Float,String,String> params = new ParameterObject<Float,String,String> ((Float)result, id, prosumerID);
+		ParameterObject<Float,String,String> params = new ParameterObject<Float,String,String> ((Float)result, prosumerID, id);
 		
 		RequestMessage response = new RequestMessage(params, InstanceType.MSProsumer);
         MSProsumerMethods methodName = MSProsumerMethods.receiveForecast;
