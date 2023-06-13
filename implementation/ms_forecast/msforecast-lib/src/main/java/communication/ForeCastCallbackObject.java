@@ -24,12 +24,12 @@ public class ForeCastCallbackObject implements Callback {
 
 	@Override
 	public void onSuccess() {
-		logger.info("CallbackObject success!");
+		logger.debug("CallbackObject success!");
 	}
 
 	@Override
 	public void onError() {
-		logger.info("CallbackObject error!");
+		logger.error("CallbackObject error!");
 	}
 
 }
