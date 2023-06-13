@@ -1,12 +1,9 @@
 package main;
 
-import java.util.List;
-
 import cf.CommunicationFramework;
 import cf.IProcessRequest;
 import cf.InstanceType;
 import cf.MSExchangeMethods;
-import cf.MSExchangeRemoteObject;
 import cf.MSForecastMethods;
 import cf.MSProsumerMethods;
 import cf.RecieverBroker;
@@ -16,6 +13,7 @@ import cf.ParameterObject;
 import cf.Callback;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 public class ProsumerNetwork implements IProcessRequest {
@@ -41,7 +39,7 @@ public class ProsumerNetwork implements IProcessRequest {
 
         //FOR SENDING (ports 7100 - ...)
         System.out.println(sendPortNumber + " Start send");
-        this.senderBroker = cf.createSenderBroker(this.sendPortNumber, "localhost", instanceID, InstanceType.MSProsumer);
+        this.senderBroker = cf.createSenderBroker(this.sendPortNumber, this.ipAddress, instanceID, InstanceType.MSProsumer);
         this.senderBroker.startRequestor();
 
 
@@ -98,7 +96,42 @@ public class ProsumerNetwork implements IProcessRequest {
     	
         // return new ProsumerOffer(this.prosumerId, volume, price, type);
     }
+    
+    private void fulfilTransactions() {
+        for (Transaction transaction : this.transactions) {
 
+        	Map<String, EOffer> prosumerOffers = transaction.getProsumerOffers();
+            float price = transaction.getPrice();
+            float energy = transaction.getEnergy();
+            
+            String bidProsumerId = null;
+            String askProsumerId = null;
+            
+            for (Map.Entry<String, EOffer> entry : prosumerOffers.entrySet()) {
+                if (entry.getValue() == EOffer.Bid) {
+                    bidProsumerId = entry.getKey();
+                } else if (entry.getValue() == EOffer.Ask) {
+                    askProsumerId = entry.getKey();
+                }
+            }
+            
+            if (bidProsumerId == null || askProsumerId == null) {
+                throw new IllegalStateException("A transaction should have both a bid and an ask");
+            }
+            
+            Prosumer bidProsumer = EnergyCommunity.findProsumerById(bidProsumerId);
+            Prosumer askProsumer = EnergyCommunity.findProsumerById(askProsumerId);
+            
+            bidProsumer.changeBalance(-price); // pay
+            bidProsumer.setEnergyAvailable(energy); // Receive the energy
+            
+            askProsumer.changeBalance(price); // get money
+            askProsumer.setEnergyAvailable(-energy); // Give the energy
+        }
+        
+        // Clear the transactions
+        transactions.clear();
+    }
     
     // Request von Kili mit Trans
 	@Override
@@ -110,9 +143,10 @@ public class ProsumerNetwork implements IProcessRequest {
 			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // list an transactions
 			if (receivedTransactions != null) {
 				for (Transaction transaction : receivedTransactions) {
-					// System.out.println(transaction.toString());
-					// this.transactions.add(transaction);
+					System.out.println(transaction.toString());
+					this.transactions.add(transaction);
 				}
+				fulfilTransactions();
 			}
 		} else if(request.getMethodNameProsumer() == MSProsumerMethods.receiveForecast) { 
 			

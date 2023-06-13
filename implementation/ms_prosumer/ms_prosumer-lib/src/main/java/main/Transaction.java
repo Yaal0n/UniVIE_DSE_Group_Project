@@ -8,7 +8,7 @@ import java.util.Objects;
 public class Transaction implements Serializable {
 	private static final long serialVersionUID = 1L;
 	private int transactionId;
-	private Map<String, EOffer> prosumerIds;
+	private Map<String, EOffer> prosumerOffers;
 	private Instant timestamp;
 	private float price;
 	private float energy;
@@ -17,26 +17,38 @@ public class Transaction implements Serializable {
 		super();
 	}
 
-	public Transaction(int transactionId, Map<String, EOffer> prosumerIds, Instant timestamp, float price,
+	public Transaction(int transactionId, Map<String, EOffer> prosumerOffers, Instant timestamp, float price,
 			float energy) {
 		super();
 		this.transactionId = transactionId;
-		this.prosumerIds = prosumerIds;
+		this.prosumerOffers = prosumerOffers;
 		this.timestamp = timestamp;
 		this.price = price;
 		this.energy = energy;
 	}
 	
+	public Map<String, EOffer> getProsumerOffers() {
+		return this.prosumerOffers;
+	}
+	
+	public float getPrice() {
+		return this.price;
+	}
+	
+	public float getEnergy() {
+		return this.energy;
+	}
+	
 	
 	@Override
 	public String toString() {
-		return "Transaction [transactionId=" + transactionId + ", prosumerIds=" + prosumerIds + ", timestamp="
+		return "Transaction [transactionId=" + transactionId + ", prosumerOffers=" + prosumerOffers + ", timestamp="
 				+ timestamp + ", price=" + price + ", energy=" + energy + "]";
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(energy, price, prosumerIds, timestamp, transactionId);
+		return Objects.hash(energy, price, prosumerOffers, timestamp, transactionId);
 	}
 
 	@Override
@@ -50,7 +62,7 @@ public class Transaction implements Serializable {
 		Transaction other = (Transaction) obj;
 		return Float.floatToIntBits(energy) == Float.floatToIntBits(other.energy)
 				&& Float.floatToIntBits(price) == Float.floatToIntBits(other.price)
-				&& Objects.equals(prosumerIds, other.prosumerIds) && Objects.equals(timestamp, other.timestamp)
+				&& Objects.equals(prosumerOffers, other.prosumerOffers) && Objects.equals(timestamp, other.timestamp)
 				&& transactionId == other.transactionId;
 	}
 }

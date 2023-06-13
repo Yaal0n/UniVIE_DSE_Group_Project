@@ -101,4 +101,9 @@ public class Prosumer {
 	public void setEnergyAvailable(float energy) {
 		this.energyAvailable += energy;
 	}
+	
+	public void changeBalance(float volume) {
+		wallet.changeBalance(volume * ENERGY_PRICE);
+		energyAvailable += volume;
+	}
 }

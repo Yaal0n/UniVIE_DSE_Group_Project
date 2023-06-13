@@ -61,6 +61,7 @@ public class Main {
             ex.printStackTrace();
         }
     	System.out.println("Setting are read!");
+    	EnergyCommunity.prosumers = prosumers;
     	ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(prosumers.size());
 
         for (Prosumer prosumer : prosumers) {
