@@ -1,0 +1,51 @@
+package main;
+
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ProducerService {
+
+    private List<Producer> producers = new ArrayList<>();
+
+    // Get all producers
+    public List<Producer> getAllProducers() {
+        return this.producers;
+    }
+
+    // Get producer by ID
+    public Producer getProducerById(String id) {
+        Optional<Producer> producer = this.producers.stream().filter(p -> p.getProducerId().equals(id)).findFirst();
+        return producer.orElse(null);
+    }
+
+    // Create new producer
+    public Producer createProducer(Producer producer) {
+        this.producers.add(producer);
+        return producer;
+    }
+
+    // Update producer
+    public Producer updateProducer(String id, Producer newProducer) {
+        for (int i = 0; i < this.producers.size(); i++) {
+            if (this.producers.get(i).getProducerId().equals(id)) {
+                newProducer.setProducerId(id);
+                this.producers.set(i, newProducer);
+                return newProducer;
+            }
+        }
+        return null;
+    }
+
+    // Delete producer
+    public void deleteProducer(String id) {
+        this.producers.removeIf(p -> p.getProducerId().equals(id));
+    }
+    
+    public void addAllProducers(List<Producer> newProducers) {
+        this.producers.addAll(newProducers);
+    }
+}

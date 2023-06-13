@@ -9,80 +9,95 @@ import java.io.IOException;
 import java.util.List;
 import java.util.ArrayList;
 
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+
+@SpringBootApplication
 public class Main {
-    public static void main(String[] args) {
-    	List<Prosumer> prosumers = new ArrayList<>();
-    	try {
-            FileReader reader = new FileReader("./config.properties"); 
-            Properties props = new Properties(); 
-            props.load(reader);
-            
-            int i = 1;
-            while(props.getProperty("prosumer" + i + ".id") != null) {
-                String prosumerId = props.getProperty("prosumer" + i + ".id");
-                float energyAvailable = Float.parseFloat(props.getProperty("prosumer" + i + ".energyAvailable"));
-                float initialBalance = Float.parseFloat(props.getProperty("prosumer" + i + ".initialBalance"));
-
-                List<Producer> producers = new ArrayList<>();
-                int producerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".producer.count"));
-                for (int j = 1; j <= producerCount; j++) {
-                    String producerId = props.getProperty("prosumer" + i + ".producer" + j + ".id");
-                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".producer" + j + ".type"));
-                    int producingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".producer" + j + ".producingHours"));
-                    producers.add(new Producer(prosumerId, producerId, type, producingHours));
-                }
-
-                List<Consumer> consumers = new ArrayList<>();
-                int consumerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer.count"));
-                for (int j = 1; j <= consumerCount; j++) {
-                    String consumerId = props.getProperty("prosumer" + i + ".consumer" + j + ".id");
-                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".consumer" + j + ".type"));
-                    int consumingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer" + j + ".consumingHours"));
-                    consumers.add(new Consumer(prosumerId, consumerId, type, consumingHours));
-                }
-                String ipAddress = props.getProperty("prosumer" + i + ".ipAddress");
-                int sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
-                int recievePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
-                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
-
-                Prosumer prosumer = new Prosumer(prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
-                prosumerNetwork.setProsumer(prosumer);
-                prosumerNetwork.setCommunicationFramework();
-                
-//                Thread prosumerThread = new Thread(() -> {
-//                    // each Prosumer should execute
-//                    prosumer.balanceEnergy(100);
-//                });
-//                prosumerThread.start();
-
-                prosumers.add(prosumer);
-                i++;
-            }
-        } catch (IOException ex) {
-            ex.printStackTrace();
-        }
-    	System.out.println("Setting are read!");
-    	EnergyCommunity.prosumers = prosumers;
-    	ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(prosumers.size());
-
-        
-            Runnable task = () -> {
-            	if (Day.hours == 25) {
-            		Day.hours = 1;
-            	}
-            	System.out.println(Day.hours);
+	
+	public static void main(String[] args) {
+        SpringApplication.run(Main.class, args);
+    }
+	
+	@Bean
+    public CommandLineRunner commandLineRunner(ApplicationContext ctx) {
+		return args -> {
+	    	List<Prosumer> prosumers = new ArrayList<>();
+	    	ProducerService producerService = ctx.getBean(ProducerService.class);
+	    	try {
+	            FileReader reader = new FileReader("./config.properties"); 
+	            Properties props = new Properties(); 
+	            props.load(reader);
+	            
+	            int i = 1;
+	            while(props.getProperty("prosumer" + i + ".id") != null) {
+	                String prosumerId = props.getProperty("prosumer" + i + ".id");
+	                float energyAvailable = Float.parseFloat(props.getProperty("prosumer" + i + ".energyAvailable"));
+	                float initialBalance = Float.parseFloat(props.getProperty("prosumer" + i + ".initialBalance"));
+	
+	                List<Producer> producers = new ArrayList<>();
+	                int producerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".producer.count"));
+	                for (int j = 1; j <= producerCount; j++) {
+	                    String producerId = props.getProperty("prosumer" + i + ".producer" + j + ".id");
+	                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".producer" + j + ".type"));
+	                    int producingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".producer" + j + ".producingHours"));
+	                    Producer newProducer = new Producer(prosumerId, producerId, type, producingHours);
+	                    producers.add(newProducer);
+	                }
+	                
+	                producerService.addAllProducers(producers);
+	
+	                List<Consumer> consumers = new ArrayList<>();
+	                int consumerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer.count"));
+	                for (int j = 1; j <= consumerCount; j++) {
+	                    String consumerId = props.getProperty("prosumer" + i + ".consumer" + j + ".id");
+	                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".consumer" + j + ".type"));
+	                    int consumingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer" + j + ".consumingHours"));
+	                    consumers.add(new Consumer(prosumerId, consumerId, type, consumingHours));
+	                }
+	                String ipAddress = props.getProperty("prosumer" + i + ".ipAddress");
+	                int sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
+	                int recievePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
+	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
+	
+	                Prosumer prosumer = new Prosumer(prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
+	                prosumerNetwork.setProsumer(prosumer);
+	                prosumerNetwork.setCommunicationFramework();
+	                
+	//                Thread prosumerThread = new Thread(() -> {
+	//                    // each Prosumer should execute
+	//                    prosumer.balanceEnergy(100);
+	//                });
+	//                prosumerThread.start();
+	
+	                prosumers.add(prosumer);
+	                i++;
+	            }
+	        } catch (IOException ex) {
+	            ex.printStackTrace();
+	        }
+	    	System.out.println("Setting are read!");
+	    	EnergyCommunity.prosumers = prosumers;
+	    	ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(prosumers.size());
+	
+	        Runnable task = () -> {
+	        	if (Day.hours == 25) {
+	        		Day.hours = 1;
+	        	}
+	        	System.out.println(Day.hours);
 	            for (Prosumer prosumer : prosumers) {
 	                prosumer.produceEnergy(); // (timer) -> if timer <= hours -> produce energy
 	                prosumer.consumeEnergy();
 	                // Calculate the average energy of the whole system here
 	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
 	                prosumer.balanceEnergy(averageEnergy);
-                }
+	            }
 	            Day.hours++;
-            };
-            scheduler.scheduleAtFixedRate(task, 0, 30, TimeUnit.SECONDS);
-        //}
-        
-        
-    }
+	        };
+	        scheduler.scheduleAtFixedRate(task, 0, 30, TimeUnit.SECONDS);
+		};
+	}
 }
