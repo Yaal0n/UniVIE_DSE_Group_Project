@@ -49,7 +49,7 @@ public class Prosumer {
 	}
 	
 	public void balanceEnergy(float averageEnergy) {
-	    if (energyAvailable >= averageEnergy) {
+	    if (energyAvailable > averageEnergy) {
 	        // Prosumer has surplus energy, sell the surplus
 	        float surplus = energyAvailable - averageEnergy;
 	        float price = calculatePrice(surplus);
