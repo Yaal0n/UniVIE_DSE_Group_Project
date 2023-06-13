@@ -8,8 +8,8 @@
  */
 
 rootProject.name = 'ms_prosumer'
-include('lib')
+include('ms_prosumer-lib')
 
-// include('ms_forecast')
-// project(':ms_forecast').projectDir = new File(settingsDir, '../ms_forecast')
+//include('ms_forecast')
+//project(':ms_forecast').projectDir = new File(settingsDir, '../ms_forecast')
 
