@@ -16,7 +16,7 @@ public class CallbackObject implements Callback{
 
 	@Override
 	public void onSuccess() {
-		System.out.println("Success");
+		// System.out.println("Success"); // MOMO COMMENT
 	}
 
 	@Override
