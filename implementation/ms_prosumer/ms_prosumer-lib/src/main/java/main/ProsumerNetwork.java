@@ -70,7 +70,7 @@ public class ProsumerNetwork implements IProcessRequest {
         }
     	
     	this.senderBroker.send(request, callback);
-    	System.out.println("Sended to Forecast from Prosumer: " + this.prosumer.getId());
+    	System.out.println("Sent to Forecast from Prosumer: " + this.prosumer.getId());
     }
     
     // ProsumerOffer -> void
@@ -163,7 +163,7 @@ public class ProsumerNetwork implements IProcessRequest {
 					}
 				}
 				for (Producer producer : this.prosumer.getProducers()) {
-					if (request.getParameterObject().getParam3() == producer.getProducerId()) {
+					if (request.getParameterObject().getParam3().equals(producer.getProducerId())) {
 						float energy = (float) request.getParameterObject().getParam1();
 						this.prosumer.setEnergyAvailable(energy);
 						System.out.println("Producer " + producer.getProducerId() + " received " + energy + " energy");
@@ -173,6 +173,4 @@ public class ProsumerNetwork implements IProcessRequest {
 		}
 		return 0;
 	}
-    
-    // Add other methods for interacting with the microservices here...
 }

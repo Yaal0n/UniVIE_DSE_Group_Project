@@ -27,6 +27,10 @@ public class Producer {
 		return this.producerId;
 	}
 	
+	public void setProducerId(String producerId) {
+		this.producerId = producerId;
+	}
+	
 	public int getProducingHours() {
 		return this.producingHours;
 	}
