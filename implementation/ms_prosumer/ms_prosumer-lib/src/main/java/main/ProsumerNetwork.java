@@ -32,8 +32,6 @@ public class ProsumerNetwork implements IProcessRequest {
         this.sendPortNumber = sendPortNumber;
         this.receivePortNumber = receivePortNumber;
         this.transactions = new HashSet<Transaction>();
-
-        
     }
     
     public void setProsumer(Prosumer prosumer) {
@@ -71,7 +69,7 @@ public class ProsumerNetwork implements IProcessRequest {
         }
     	
     	this.senderBroker.send(request, callback);
-    	System.out.println("Sended to Forecast");
+    	System.out.println("Sended to Forecast from Prosumer: " + this.prosumer.getId());
     }
     
     // ProsumerOffer -> void
@@ -105,31 +103,33 @@ public class ProsumerNetwork implements IProcessRequest {
     // Request von Kili mit Trans
 	@Override
 	public Object process(RequestMessage request) {
-		request.getMethodNameProsumer(); //Receive transactions von Kili
+	
+		 
 		Set<Transaction> receivedTransactions = null;
 		if(request.getMethodNameProsumer() == MSProsumerMethods.receiveTransaction) {
 			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // list an transactions
 			if (receivedTransactions != null) {
 				for (Transaction transaction : receivedTransactions) {
-					System.out.println(transaction.toString());
+					// System.out.println(transaction.toString());
 					// this.transactions.add(transaction);
 				}
 			}
-		} else if(request.getMethodNameProsumer() == null) { // null -> MSForecastMethods.ReceiveForecast
+		} else if(request.getMethodNameProsumer() == MSProsumerMethods.receiveForecast) { 
+			
 			// 1=energy; 2=ProsumerId; 3=Consumer/Producer Id
-			if (request.getParameterObject().getParam2() == this.prosumer.getId()) {
+			if (request.getParameterObject().getParam2().equals(this.prosumer.getId())) {
 				for (Consumer consumer : this.prosumer.getConsumers()) {
-					if (request.getParameterObject().getParam3() == consumer.getConsumerId()) {
+					if (request.getParameterObject().getParam3().equals(consumer.getConsumerId())) {
 						float energy = (float) request.getParameterObject().getParam1();
 						this.prosumer.setEnergyAvailable(-energy);
-						System.out.println("Prosumer -energy");
+						System.out.println("Consumer " + consumer.getConsumerId() + " received " + energy + " energy");
 					}
 				}
 				for (Producer producer : this.prosumer.getProducers()) {
 					if (request.getParameterObject().getParam3() == producer.getProducerId()) {
 						float energy = (float) request.getParameterObject().getParam1();
 						this.prosumer.setEnergyAvailable(energy);
-						System.out.println("Producer +energy");
+						System.out.println("Producer " + producer.getProducerId() + " received " + energy + " energy");
 					}
 				}
 			}
