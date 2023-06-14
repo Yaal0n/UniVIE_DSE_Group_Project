@@ -1,5 +1,8 @@
 package communication;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import Execution.ForeCastExecutor;
 import cf.CommunicationFramework;
 import cf.IProcessRequest;
@@ -19,6 +22,7 @@ public class ForeCastNetworker implements IProcessRequest<String, String, String
     private SenderBroker senderBroker;
     private RecieverBroker<?> recieverBroker;
     private ForeCastExecutor msForecast;
+    private static Logger logger = LoggerFactory.getLogger(ForeCastExecutor.class);
     
     public ForeCastNetworker(/*int receivePort, int sendPort*/) {
     	super();
@@ -42,21 +46,12 @@ public class ForeCastNetworker implements IProcessRequest<String, String, String
 	@Override
 	public String process(RequestMessage request) {
 		if(request.getMethodNameForecast() == MSForecastMethods.calculateForeCast) {
-//			EPredictionType predType = (EPredictionType) request.getParameterObject().getParam1();
-//			String id = request.getSenderInfo().getInstanceID();
+			logger.debug("Received request");
 			
-			//Testing
-			//System.out.println(request.getSenderInfo() + "für Producer/Consumer: " + (String)request.getParameterObject().getParam2());
-			
-			var param1 = (EPredictionType)request.getParameterObject().getParam1();
-			var param2 = (String)request.getParameterObject().getParam2();
-
-			System.out.println("MSForecast bekommt folgende werte Param1: " + param1 + " und Param2: " + param2);
 			msForecast.calculateForeCast(request, senderBroker);
 		}
 		
 		return "Calculation started";
-		
 	}
 
 }
