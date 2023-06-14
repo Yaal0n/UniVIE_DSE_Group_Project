@@ -32,20 +32,12 @@ public class Prosumer {
 		return this.prosumerId;
 	}
 	
-	public void produceEnergy() {
-        for (Producer producer : producers) {
-        	if (Day.hours <= producer.getProducingHours()) {
-        		this.prosumerNetwork.getForecast(producer.getPredictionType(), producer.getProducerId()); // produce here
-        	}
-        }
-    }
+	public void sendRequestToForecast(Consumer consumer) {
+		this.prosumerNetwork.getForecast(consumer.getPredictionType(), consumer.getConsumerId()); // consumer here
+	}
 	
-	public void consumeEnergy() {
-		for (Consumer consumer : consumers) {
-			if (Day.hours <= consumer.getConsumingHours()) {
-				this.prosumerNetwork.getForecast(consumer.getPredictionType(), consumer.getConsumerId()); // consumer here
-			}
-        }
+	public void sendRequestToForecast(Producer producer) {
+		this.prosumerNetwork.getForecast(producer.getPredictionType(), producer.getProducerId()); // produce here
 	}
 	
 	public void balanceEnergy(float averageEnergy) {

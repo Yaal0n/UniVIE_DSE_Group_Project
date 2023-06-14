@@ -26,6 +26,7 @@ public class Main {
     public CommandLineRunner commandLineRunner(ApplicationContext ctx) {
 		return args -> {
 	    	List<Prosumer> prosumers = new ArrayList<>();
+	    	List<Consumer> specialConsumers = new ArrayList<>();
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	try {
@@ -57,7 +58,11 @@ public class Main {
 	                    String consumerId = props.getProperty("prosumer" + i + ".consumer" + j + ".id");
 	                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".consumer" + j + ".type"));
 	                    int consumingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer" + j + ".consumingHours"));
-	                    consumers.add(new Consumer(prosumerId, consumerId, type, consumingHours));
+	                    Consumer newConsumer = new Consumer(prosumerId, consumerId, type, consumingHours);
+	                    consumers.add(newConsumer);
+	                    if (type == EPredictionType.ECAR) {
+	                    	specialConsumers.add(newConsumer);
+	                    }
 	                }
 	                
 	                consumerService.addAllConsumers(consumers);
@@ -85,7 +90,11 @@ public class Main {
 	        }
 	    	System.out.println("Setting are read!");
 	    	EnergyCommunity.prosumers = prosumers;
-	    	ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(prosumers.size());
+	    	Scheduler scheduler = new Scheduler.Builder()
+	    	        .setSpecialConsumers(specialConsumers)
+	    	        .enableConsumeWhenPriceLow()
+	    	        .build();
+	    	ScheduledExecutorService taskScheduler = Executors.newScheduledThreadPool(prosumers.size());
 	
 	        Runnable task = () -> {
 	        	if (Day.hours == 25) {
@@ -93,15 +102,24 @@ public class Main {
 	        	}
 	        	System.out.println(Day.hours);
 	            for (Prosumer prosumer : prosumers) {
-	                prosumer.produceEnergy(); // (timer) -> if timer <= hours -> produce energy
-	                prosumer.consumeEnergy();
+	            	for (Consumer consumer : prosumer.getConsumers()) {
+	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
+	            			consumer.consumeEnergy();
+	            		}
+	            	}
+	            	
+	            	for (Producer producer : prosumer.getProducers()) {
+	            		producer.produceEnergy();
+	            	}	                
+	                
 	                // Calculate the average energy of the whole system here
 	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-	                //prosumer.balanceEnergy(averageEnergy);
+	                prosumer.balanceEnergy(averageEnergy);
 	            }
+	            scheduler.scheduleSpecialConsumers();
 	            Day.hours++;
 	        };
-	        scheduler.scheduleAtFixedRate(task, 0, 30, TimeUnit.SECONDS);
+	        taskScheduler.scheduleAtFixedRate(task, 0, 30, TimeUnit.SECONDS);
 		};
 	}
 }

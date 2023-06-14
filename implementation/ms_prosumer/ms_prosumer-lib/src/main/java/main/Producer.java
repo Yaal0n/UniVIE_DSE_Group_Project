@@ -32,4 +32,11 @@ public class Producer {
 	public String getProsumerId() {
 		return this.prosumerId;
 	}
+	
+	public void produceEnergy() {
+    	if (Day.hours <= getProducingHours()) {
+    		Prosumer prosumer = EnergyCommunity.findProsumerById(this.prosumerId);
+    		prosumer.sendRequestToForecast(this);
+    	}
+    }
 }
