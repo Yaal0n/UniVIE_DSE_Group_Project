@@ -1,0 +1,58 @@
+package main;
+
+import java.util.List;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+
+public class StorageManager {
+    private List<Storage> storages;
+    private static List<Transaction> transactions;
+    private float capacity;
+    private long inactivityPeriod;
+
+    public StorageManager(float capacity, long inactivityPeriod) {
+        this.capacity = capacity;
+        this.inactivityPeriod = inactivityPeriod;
+        storages = new ArrayList<>();
+    }
+
+    public void createNewStorage(String storageId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork) {
+        // Use your actual Storage constructor here
+        Storage storage = new Storage(storageId, energyAvailable, initialBalance, prosumerNetwork);
+        storages.add(storage);
+    }
+
+    public Storage getAvailableStorage() {
+        for (Storage storage : storages) {
+            if (storage.getEnergyAvailable() < capacity && storage.isActive()) {
+                return storage;
+            }
+        }
+        // If no available storage is found, create a new one and return it
+        
+        //createNewStorage(storages.size() + 1 + "", 0f, 1000f); // Add new ProsumerNetwork with next available port and "localhost"
+        return storages.get(storages.size() - 1);
+    }
+
+    public void checkAndDeactivateStorages() {
+        Instant now = Instant.now();
+        for (Storage storage : storages) {
+            if (Duration.between(storage.getLastActiveTime(), now).toMillis() > inactivityPeriod) {
+                storage.setActive(false);
+            }
+        }
+    }
+    
+    public static void storeTransaction(Transaction transaction) {
+		transactions.add(transaction);
+	}
+
+    // TO TEST
+	@Override
+	public String toString() {
+		return "StorageManager [storages=" + storages + "]";
+	}
+    
+    
+}

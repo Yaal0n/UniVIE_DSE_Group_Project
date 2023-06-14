@@ -29,6 +29,9 @@ public class Main {
 	    	List<Consumer> specialConsumers = new ArrayList<>();
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
+	    	
+	    	// FOR STORAGES
+	    	StorageManager storageManager = new StorageManager(1000.0f, 3600000L); // 1000 kWh and 1 hour
 	    	try {
 	            FileReader reader = new FileReader("./config.properties"); 
 	            Properties props = new Properties(); 
@@ -85,6 +88,21 @@ public class Main {
 	                prosumers.add(prosumer);
 	                i++;
 	            }
+	            
+	            i = 1;
+	            while(props.getProperty("storage" + i + ".id") != null) {
+	            	String storageId = props.getProperty("storage" + i + ".id");
+	                float energyAvailable = Float.parseFloat(props.getProperty("storage" + i + ".energyAvailable"));
+	                float initialBalance = Float.parseFloat(props.getProperty("storage" + i + ".initialBalance"));
+	                String ipAddress = props.getProperty("storage" + i + ".ipAddress");
+	                int sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
+	                int recievePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
+	                
+	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
+	                
+	            	storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
+	            	i++;
+	            }
 	        } catch (IOException ex) {
 	            ex.printStackTrace();
 	        }
@@ -102,8 +120,13 @@ public class Main {
 	        	}
 	        	System.out.println(Day.hours);
 	            for (Prosumer prosumer : prosumers) {
+	            	
+	            	
 	            	// REST TEST
-	            	System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
+	            	//System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
+	            	
+	            	
+	            	
 //	            	for (Consumer consumer : prosumer.getConsumers()) {
 //	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
 //	            			consumer.consumeEnergy();
@@ -119,6 +142,10 @@ public class Main {
 //	                prosumer.balanceEnergy(averageEnergy);
 	            }
 	            // scheduler.scheduleSpecialConsumers();
+	            
+	            
+	            // TEST STORAGE
+	            //System.out.println(storageManager.toString());
 	            Day.hours++;
 	        };
 	        taskScheduler.scheduleAtFixedRate(task, 0, 10, TimeUnit.SECONDS);
