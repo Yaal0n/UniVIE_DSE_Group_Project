@@ -1,6 +1,6 @@
 package main;
 
-public enum EOffer {
+public enum EOffer{
 	Ask,
 	Bid
 }

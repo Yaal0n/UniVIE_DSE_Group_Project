@@ -25,7 +25,7 @@ public class Transaction implements Serializable {
                     @JsonProperty("prosumerOffers") Map<String, EOffer> prosumerOffers,
                     @JsonProperty("timestamp") Instant timestamp,
                     @JsonProperty("price") float price,
-    				@JsonProperty("price") float energy){
+    				@JsonProperty("energy") float energy){
 		this.transactionId = transactionId;
 		this.prosumerOffers = prosumerOffers;
 		this.timestamp = timestamp;

@@ -1,13 +1,15 @@
 package main;
 
 import java.util.List;
+import java.util.Set;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class StorageManager implements Observer {
     private List<Storage> storages;
-    private static List<Transaction> transactions;
+    private static Set<Transaction> transactions;
     private float capacity;
     private long inactivityPeriod;
     private TransactionService transactionService;
@@ -18,6 +20,7 @@ public class StorageManager implements Observer {
         this.transactionService = transactionService;
         transactionService.addObserver(this);
         storages = new ArrayList<>();
+        transactions = new HashSet<>();
     }
 
     public void createNewStorage(String storageId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork) {
@@ -59,7 +62,7 @@ public class StorageManager implements Observer {
 	
 	@Override
     public void update() {
-        transactions = transactionService.getAllTransactions();
+        transactions.addAll(transactionService.getAllTransactions());
     }
 
     
