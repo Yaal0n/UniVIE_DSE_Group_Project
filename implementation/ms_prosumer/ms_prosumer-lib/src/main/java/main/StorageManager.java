@@ -5,15 +5,18 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 
-public class StorageManager {
+public class StorageManager implements Observer {
     private List<Storage> storages;
     private static List<Transaction> transactions;
     private float capacity;
     private long inactivityPeriod;
+    private TransactionService transactionService;
 
-    public StorageManager(float capacity, long inactivityPeriod) {
+    public StorageManager(TransactionService transactionService, float capacity, long inactivityPeriod) {
         this.capacity = capacity;
         this.inactivityPeriod = inactivityPeriod;
+        this.transactionService = transactionService;
+        transactionService.addObserver(this);
         storages = new ArrayList<>();
     }
 
@@ -53,6 +56,12 @@ public class StorageManager {
 	public String toString() {
 		return "StorageManager [storages=" + storages + "]";
 	}
+	
+	@Override
+    public void update() {
+        transactions = transactionService.getAllTransactions();
+    }
+
     
     
 }

@@ -4,6 +4,9 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 
 public class Transaction implements Serializable {
 	private static final long serialVersionUID = 1L;
@@ -16,16 +19,20 @@ public class Transaction implements Serializable {
 	public Transaction() {
 		super();
 	}
-
-	public Transaction(int transactionId, Map<String, EOffer> prosumerOffers, Instant timestamp, float price,
-			float energy) {
-		super();
+	
+	@JsonCreator
+    public Transaction(@JsonProperty("transactionId") int transactionId,
+                    @JsonProperty("prosumerOffers") Map<String, EOffer> prosumerOffers,
+                    @JsonProperty("timestamp") Instant timestamp,
+                    @JsonProperty("price") float price,
+    				@JsonProperty("price") float energy){
 		this.transactionId = transactionId;
 		this.prosumerOffers = prosumerOffers;
 		this.timestamp = timestamp;
 		this.price = price;
 		this.energy = energy;
-	}
+    }
+
 	
 	public int getTransactionId() {
 		return this.transactionId;

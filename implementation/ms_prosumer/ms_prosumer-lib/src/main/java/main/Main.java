@@ -29,9 +29,10 @@ public class Main {
 	    	List<Consumer> specialConsumers = new ArrayList<>();
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
+	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
 	    	
 	    	// FOR STORAGES
-	    	StorageManager storageManager = new StorageManager(1000.0f, 3600000L); // 1000 kWh and 1 hour
+	    	StorageManager storageManager = new StorageManager(transactionService, 1000.0f, 3600000L); // 1000 kWh and 1 hour
 	    	try {
 	            FileReader reader = new FileReader("./config.properties"); 
 	            Properties props = new Properties(); 

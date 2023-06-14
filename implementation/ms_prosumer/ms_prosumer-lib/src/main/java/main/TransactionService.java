@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class TransactionService {
+public class TransactionService extends Observable {
 
     private List<Transaction> transactions = new ArrayList<>();
 
@@ -25,6 +25,7 @@ public class TransactionService {
     // Create new transaction
     public Transaction createTransaction(Transaction transaction) {
         this.transactions.add(transaction);
+        notifyObservers();
         return transaction;
     }
 
@@ -34,6 +35,7 @@ public class TransactionService {
             if (this.transactions.get(i).getTransactionId() == id) {
                 newTransaction.setTransactionId(id);
                 this.transactions.set(i, newTransaction);
+                notifyObservers();
                 return newTransaction;
             }
         }
@@ -43,5 +45,6 @@ public class TransactionService {
     // Delete transaction
     public void deleteTransaction(int id) {
         this.transactions.removeIf(t -> t.getTransactionId() == id);
+        notifyObservers();
     }
 }
