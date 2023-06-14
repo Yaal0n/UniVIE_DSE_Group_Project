@@ -30,8 +30,14 @@ public class ConsumerController {
     // Get Consumer by ID
     @GetMapping("/{id}")
     public ResponseEntity<Consumer> getConsumerById(@PathVariable String id) {
-        return ResponseEntity.ok(consumerService.getConsumerById(id));
+        Consumer consumer = consumerService.getConsumerById(id);
+        if (consumer != null) {
+            return ResponseEntity.ok(consumer);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
+
 
     // Create new Consumer
     @PostMapping
@@ -48,8 +54,13 @@ public class ConsumerController {
     // Delete Consumer
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteConsumer(@PathVariable String id) {
-    	consumerService.deleteConsumer(id);
-        return ResponseEntity.ok().build();
+        boolean deleted = consumerService.deleteConsumer(id);
+        if (deleted) {
+            return ResponseEntity.ok().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
+
 }
 

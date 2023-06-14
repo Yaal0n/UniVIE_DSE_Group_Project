@@ -9,26 +9,19 @@ public class Consumer {
 	private EPredictionType type;
 	private int consumingHours;
 	
-	public Consumer(String prosumerId, String consumerId, EPredictionType type, int consumingHours) {
+	@JsonCreator
+    public Consumer(@JsonProperty("prosumerId") String prosumerId,
+                    @JsonProperty("consumerId") String consumerId,
+                    @JsonProperty("type") EPredictionType type,
+                    @JsonProperty("consumingHours") int consumingHours) {
 		this.prosumerId = prosumerId;
 		this.consumerId = consumerId;
 		this.type = type;
 		this.consumingHours = consumingHours;
-	}
-	
-	@JsonCreator
-    public Consumer(@JsonProperty("prosumerId") String prosumerId,
-                    @JsonProperty("consumerId") String consumerId,
-                    @JsonProperty("type") String type,
-                    @JsonProperty("consumingHours") int consumingHours) {
-		this.prosumerId = prosumerId;
-		this.consumerId = consumerId;
-		this.type = EPredictionType.valueOf(type);
-		this.consumingHours = consumingHours;
     }
 
 	
-	public EPredictionType getPredictionType() {
+	public EPredictionType getType() {
 		return this.type;
 	}
 	

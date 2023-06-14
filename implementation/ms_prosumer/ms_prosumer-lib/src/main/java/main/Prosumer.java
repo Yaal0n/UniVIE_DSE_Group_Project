@@ -45,7 +45,7 @@ public class Prosumer implements Observer {
 	}
 	
 	public void sendRequestToForecast(Consumer consumer) {
-		this.prosumerNetwork.getForecast(consumer.getPredictionType(), consumer.getConsumerId()); // consumer here
+		this.prosumerNetwork.getForecast(consumer.getType(), consumer.getConsumerId()); // consumer here
 	}
 	
 	public void sendRequestToForecast(Producer producer) {

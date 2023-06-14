@@ -54,10 +54,14 @@ public class ConsumerService extends Observable {
     }
 
     // Delete consumer
-    public void deleteConsumer(String id) {
-        this.consumers.removeIf(p -> p.getConsumerId().equals(id));
-        notifyObservers();
+    public boolean deleteConsumer(String id) {
+        boolean deleted = this.consumers.removeIf(p -> p.getConsumerId().equals(id));
+        if (deleted) {
+            notifyObservers();
+        }
+        return deleted;
     }
+
     
     public void addAllConsumers(List<Consumer> newConsumers) {
         this.consumers.addAll(newConsumers);
