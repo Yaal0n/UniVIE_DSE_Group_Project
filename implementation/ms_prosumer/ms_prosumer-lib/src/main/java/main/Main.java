@@ -127,15 +127,15 @@ public class Main {
 	            	
 	            	
 	            	
-//	            	for (Consumer consumer : prosumer.getConsumers()) {
-//	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
-//	            			consumer.consumeEnergy();
-//	            		}
-//	            	}
-////	            	
-//	            	for (Producer producer : prosumer.getProducers()) {
-//	            		producer.produceEnergy();
-//	            	}	                
+	            	for (Consumer consumer : prosumer.getConsumers()) {
+	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
+	            			consumer.consumeEnergy();
+	            		}
+	            	}
+//	            	
+	            	for (Producer producer : prosumer.getProducers()) {
+	            		producer.produceEnergy();
+	            	}	                
 //	                
 //	                // Calculate the average energy of the whole system here
 //	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();

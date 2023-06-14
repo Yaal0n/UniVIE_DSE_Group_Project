@@ -90,12 +90,12 @@ public class NetworkScanner implements Runnable{
 						if(!socket.isClosed()) {
 //							System.out.println(packet.getPort());
                             socket.send(packet);
-                            System.out.println("Sending packet to IP: " + ip + ", Port: " + currentPort);
-                            System.out.println("Packet sent successfully!");
+                            //System.out.println("Sending packet to IP: " + ip + ", Port: " + currentPort);
+                            //System.out.println("Packet sent successfully!");
 						} 
-						else {
-                            System.out.println("Socket is closed! Can't send packet to IP: " + ip + ", Port: " + currentPort);
-                        }
+//						else {
+//                            System.out.println("Socket is closed! Can't send packet to IP: " + ip + ", Port: " + currentPort);
+//                        }
 						
 					} catch (IOException e) {
 //						System.out.println("Exception caught when trying to send packet to IP: " + ip + ", Port: " + currentPort);
