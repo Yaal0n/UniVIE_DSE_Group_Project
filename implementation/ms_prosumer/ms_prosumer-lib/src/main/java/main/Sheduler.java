@@ -3,7 +3,7 @@ package main;
 import java.util.List;
 
 public class Sheduler {
-    private List<Consumer> specialConsumers;
+    private List<Consumer> specialConsumers; // consumer1 ECar, consumer6 ECar...
     private boolean consumeWhenPriceLow;
     private float thresholdPrice;
 
@@ -13,19 +13,16 @@ public class Sheduler {
         this.thresholdPrice = thresholdPrice;
     }
 
-    public void checkEnergyPrice() {
-        float currentPrice = Prosumer.getEnergyPrice(); // get current energy price
-        		
-        if (consumeWhenPriceLow && currentPrice < thresholdPrice) {
-            // Buy energy when the price is low
-            sheduleSpecialConsumers();
-        }
-    }
-
-    private void sheduleSpecialConsumers() {
-        for (Consumer consumer : specialConsumers) {
-            consumer.simulateConsumption();
-        }
+    public void sheduleSpecialConsumers() {
+    	for (Consumer consumer : this.specialConsumers) {
+    		String prosumerId = consumer.getProsumerId();
+    		Prosumer prosumer = EnergyCommunity.findProsumerById(prosumerId);
+    		float currentPrice = prosumer.calculatePriceForEnergyUnit();
+    		if (consumeWhenPriceLow && currentPrice < this.thresholdPrice) {
+                // Buy energy when the price is low
+    			consumer.simulateConsumption(); // send to Forecast -> receive -> simulate
+            }
+    	}
     }
 
     public static class Builder {

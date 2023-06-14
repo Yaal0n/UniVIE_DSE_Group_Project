@@ -9,7 +9,7 @@ public class Prosumer {
 	private List<Producer> producers;
     private List<Consumer> consumers;
     private ProsumerNetwork prosumerNetwork;
-    private static final float ENERGY_PRICE = 1.0f; // Price per unit of energy
+    private static final float ENERGY_PRICE = 0.5f; // Price per unit of energy
 	
 	public Prosumer(String prosumerId, float energyAvailable, float initialBalance, List<Producer> producers, List<Consumer> consumers, ProsumerNetwork prosumerNetwork) {
 		this.prosumerId = prosumerId;
@@ -52,27 +52,28 @@ public class Prosumer {
 	    if (energyAvailable > averageEnergy) {
 	        // Prosumer has surplus energy, sell the surplus
 	        float surplus = energyAvailable - averageEnergy;
-	        float price = calculatePrice(surplus);
-	        sellEnergy(surplus, price);
+	        float price = calculatePriceForEnergyUnit();
+	        sellEnergy(surplus, price * surplus);
 	        //System.out.println("Prosumer " + this.prosumerId + " has send a sell request of " + surplus + " amount of surplus energy for " + price + " euro");
 	        // System.out.println("Prosumer " + this.prosumerId + " has sold " + surplus + " amount of surplus energy for " + price + " euro");
 	    } else if (energyAvailable < averageEnergy) {
 	        // Prosumer lacks energy, buy the needed amount
 	        float needed = averageEnergy - energyAvailable;
-	        float price = calculatePrice(needed);
-	        buyEnergy(needed, price);
+	        float price = calculatePriceForEnergyUnit();
+	        buyEnergy(needed, price * needed);
 	        //System.out.println("Prosumer " + this.prosumerId + " has send a buy request of " + needed + " amount of needed energy for " + price + " euro");
 	        // System.out.println("Prosumer " + this.prosumerId + " has bought " + needed + " amount of needed energy for " + price + " euro");
 	    }
 	    // If energyAvailable == averageEnergy, Prosumer already has balanced energy
 	}
 
-	private float calculatePrice(float volume) {
-	    return ENERGY_PRICE * volume;
-	}
-	
-	public static float getEnergyPrice() {
-		return ENERGY_PRICE;
+	public float calculatePriceForEnergyUnit() {
+		float ratio = EnergyCommunity.calculateAverageEnergy() / this.energyAvailable;
+
+	    // Modify the base energy price based on the ratio
+	    float price = ENERGY_PRICE * ratio;
+
+	    return price;
 	}
 	
 	public void buyEnergy(float volume, float price) {

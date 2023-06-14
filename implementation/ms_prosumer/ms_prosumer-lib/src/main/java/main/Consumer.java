@@ -13,12 +13,6 @@ public class Consumer {
 		this.consumingHours = consumingHours;
 	}
 	
-	public float simulateConsumption() {
-		// send simulation request to forecast
-		// get float for simulated energy
-		return 20;
-	}
-	
 	public EPredictionType getPredictionType() {
 		return this.type;
 	}

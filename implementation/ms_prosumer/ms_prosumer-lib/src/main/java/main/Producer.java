@@ -13,12 +13,6 @@ public class Producer {
 		this.producingHours = producingHours;
 	}
 	
-	public float simulateProduction() {
-		// send simulation request to forecast
-		// get float for simulated energy
-		return 20;
-	}
-	
 	public EPredictionType getPredictionType() {
 		return this.type;
 	}
