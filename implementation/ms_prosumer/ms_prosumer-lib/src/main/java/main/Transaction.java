@@ -27,6 +27,18 @@ public class Transaction implements Serializable {
 		this.energy = energy;
 	}
 	
+	public int getTransactionId() {
+		return this.transactionId;
+	}
+	
+	public Instant getTimestamp() {
+		return this.timestamp;
+	}
+	
+	public void setTransactionId(int id) {
+		this.transactionId = id;
+	}
+	
 	public Map<String, EOffer> getProsumerOffers() {
 		return this.prosumerOffers;
 	}
