@@ -29,8 +29,9 @@ public class LinearPrediction implements IConsumptionPredictionStrategy {
 	            predictedConsumption = 0.0; // Handle any other forecast period
 		}
 		
-
-    return predictedConsumption;
+		predictedConsumption = predictedConsumption/period.getAmountDays()/24; //MS Prosumer only needs value of 1 minute, it's 60 in this case now. Instead of hardcoding it I insisted on using EForeCastPeriod for extendability
+		
+		return predictedConsumption;
     
 	}
 

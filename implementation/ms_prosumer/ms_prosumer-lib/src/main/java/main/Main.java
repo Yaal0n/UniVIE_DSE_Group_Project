@@ -109,7 +109,7 @@ public class Main {
 //	            			consumer.consumeEnergy();
 //	            		}
 //	            	}
-//	            	
+////	            	
 //	            	for (Producer producer : prosumer.getProducers()) {
 //	            		producer.produceEnergy();
 //	            	}	                

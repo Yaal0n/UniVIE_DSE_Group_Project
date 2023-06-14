@@ -29,6 +29,8 @@ public class PlaneCurvePrediction implements IConsumptionPredictionStrategy {
 	            predictedConsumption = 0.0; // Handle any other forecast period
 	    }
 	    
+	    predictedConsumption = predictedConsumption/period.getAmountDays()/24;
+	    
 	    return predictedConsumption;
 	}
 
