@@ -5,12 +5,12 @@ import java.util.List;
 public class Prosumer implements Observer {
 	private ConsumerService consumerService;
 	private ProducerService producerService;
-	private String prosumerId;
-	private float energyAvailable;
+	protected String prosumerId;
+	protected float energyAvailable;
 	private Wallet wallet;
 	private List<Producer> producers;
     private List<Consumer> consumers;
-    private ProsumerNetwork prosumerNetwork;
+    protected ProsumerNetwork prosumerNetwork;
     private static final float ENERGY_PRICE = 0.5f; // Price per unit of energy
 	
 	public Prosumer(ConsumerService consumerService, ProducerService producerService, String prosumerId, float energyAvailable, float initialBalance, List<Producer> producers, List<Consumer> consumers, ProsumerNetwork prosumerNetwork) {
@@ -24,6 +24,13 @@ public class Prosumer implements Observer {
 		producerService.addObserver(this);
 		this.consumerService = consumerService;
 		consumerService.addObserver(this);
+	}
+	
+	public Prosumer(String prosumerId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork) { // For Storage
+		this.prosumerId = prosumerId;
+		this.energyAvailable = energyAvailable;
+		this.wallet = new Wallet(prosumerId, initialBalance);
+		this.prosumerNetwork = prosumerNetwork;
 	}
 	
 	@Override

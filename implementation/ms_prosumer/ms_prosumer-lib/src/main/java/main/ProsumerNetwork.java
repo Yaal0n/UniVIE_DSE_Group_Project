@@ -102,6 +102,7 @@ public class ProsumerNetwork implements IProcessRequest {
     
     private void fulfilTransactions() {
         for (Transaction transaction : this.transactions) {
+        	StorageManager.storeTransaction(transaction); // NEEDS TO BE CHECKED
 
         	Map<String, EOffer> prosumerOffers = transaction.getProsumerOffers();
             float price = transaction.getPrice();
