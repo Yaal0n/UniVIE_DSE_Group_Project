@@ -6,8 +6,12 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.io.FileReader;
 import java.io.IOException;
+import java.time.Instant;
 import java.util.List;
 import java.util.ArrayList;
+
+import java.util.Map;
+import java.util.HashMap;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -38,7 +42,25 @@ public class Main {
 	            Properties props = new Properties(); 
 	            props.load(reader);
 	            
+	            
 	            int i = 1;
+	            while(props.getProperty("storage" + i + ".id") != null) {
+	            	String storageId = props.getProperty("storage" + i + ".id");
+	                float energyAvailable = Float.parseFloat(props.getProperty("storage" + i + ".energyAvailable"));
+	                float initialBalance = Float.parseFloat(props.getProperty("storage" + i + ".initialBalance"));
+	                String ipAddress = props.getProperty("storage" + i + ".ipAddress");
+	                int sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
+	                int recievePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
+	                
+	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
+	                
+	            	storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
+	            	
+	            	prosumerNetwork.setStorageManager(storageManager);
+	            	i++;
+	            }
+	            
+	            i = 1;
 	            while(props.getProperty("prosumer" + i + ".id") != null) {
 	                String prosumerId = props.getProperty("prosumer" + i + ".id");
 	                float energyAvailable = Float.parseFloat(props.getProperty("prosumer" + i + ".energyAvailable"));
@@ -90,20 +112,6 @@ public class Main {
 	                i++;
 	            }
 	            
-	            i = 1;
-	            while(props.getProperty("storage" + i + ".id") != null) {
-	            	String storageId = props.getProperty("storage" + i + ".id");
-	                float energyAvailable = Float.parseFloat(props.getProperty("storage" + i + ".energyAvailable"));
-	                float initialBalance = Float.parseFloat(props.getProperty("storage" + i + ".initialBalance"));
-	                String ipAddress = props.getProperty("storage" + i + ".ipAddress");
-	                int sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
-	                int recievePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
-	                
-	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
-	                
-	            	storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
-	            	i++;
-	            }
 	        } catch (IOException ex) {
 	            ex.printStackTrace();
 	        }
@@ -124,7 +132,7 @@ public class Main {
 	            	
 	            	
 	            	// REST TEST
-	            	//System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
+	            	System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
 	            	
 	            	
 	            	
@@ -146,7 +154,20 @@ public class Main {
 	            
 	            
 	            // TEST STORAGE
-	            //System.out.println(storageManager.toString());
+	            System.out.println(storageManager.toString());
+	         // Define some example data
+	            int transactionId = 1;
+	            Map<String, EOffer> prosumerOffers = new HashMap<>();
+	            prosumerOffers.put("prosumer1", EOffer.Bid);
+	            Instant timestamp = Instant.now();
+	            float price = 100.0f;
+	            float energy = 50.0f;
+
+	            // Create the Transaction
+	            Transaction transaction = new Transaction(transactionId, prosumerOffers, timestamp, price, energy);
+
+	            // Now you can store it
+	            storageManager.storeTransaction(transaction);
 	            Day.hours++;
 	        };
 	        taskScheduler.scheduleAtFixedRate(task, 0, 10, TimeUnit.SECONDS);

@@ -9,7 +9,7 @@ import java.util.HashSet;
 
 public class StorageManager implements Observer {
     private List<Storage> storages;
-    private static Set<Transaction> transactions;
+    private Set<Transaction> transactions;
     private float capacity;
     private long inactivityPeriod;
     private TransactionService transactionService;
@@ -20,7 +20,7 @@ public class StorageManager implements Observer {
         this.transactionService = transactionService;
         transactionService.addObserver(this);
         storages = new ArrayList<>();
-        transactions = new HashSet<>();
+        this.transactions = new HashSet<>();
     }
 
     public void createNewStorage(String storageId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork) {
@@ -50,8 +50,9 @@ public class StorageManager implements Observer {
         }
     }
     
-    public static void storeTransaction(Transaction transaction) {
-		transactions.add(transaction);
+    public void storeTransaction(Transaction transaction) {
+		this.transactions.add(transaction);
+		this.transactionService.createTransaction(transaction);
 	}
 
     // TO TEST
@@ -62,7 +63,8 @@ public class StorageManager implements Observer {
 	
 	@Override
     public void update() {
-        transactions.addAll(transactionService.getAllTransactions());
+        this.transactions.clear();
+        this.transactions.addAll(transactionService.getAllTransactions());
     }
 
     

@@ -24,6 +24,7 @@ public class ProsumerNetwork implements IProcessRequest {
     private SenderBroker senderBroker;
     private RecieverBroker<?> recieverBroker;
     private Set<Transaction> transactions;
+    private StorageManager storageManager;
     
     public ProsumerNetwork(String ipAddress, int sendPortNumber, int receivePortNumber) {
         this.ipAddress = ipAddress;
@@ -34,6 +35,10 @@ public class ProsumerNetwork implements IProcessRequest {
     
     public void setProsumer(Prosumer prosumer) {
     	this.prosumer = prosumer;
+    }
+    
+    public void setStorageManager(StorageManager storageManager) {
+    	this.storageManager = storageManager;
     }
     
     public void setCommunicationFramework() {
@@ -102,7 +107,7 @@ public class ProsumerNetwork implements IProcessRequest {
     
     private void fulfilTransactions() {
         for (Transaction transaction : this.transactions) {
-        	StorageManager.storeTransaction(transaction); // NEEDS TO BE CHECKED
+        	this.storageManager.storeTransaction(transaction); // NEEDS TO BE CHECKED
 
         	Map<String, EOffer> prosumerOffers = transaction.getProsumerOffers();
             float price = transaction.getPrice();

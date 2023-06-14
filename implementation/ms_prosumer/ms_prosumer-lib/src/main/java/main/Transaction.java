@@ -67,7 +67,7 @@ public class Transaction implements Serializable {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(energy, price, prosumerOffers, timestamp, transactionId);
+		return Objects.hash(transactionId);
 	}
 
 	@Override
@@ -79,9 +79,8 @@ public class Transaction implements Serializable {
 		if (getClass() != obj.getClass())
 			return false;
 		Transaction other = (Transaction) obj;
-		return Float.floatToIntBits(energy) == Float.floatToIntBits(other.energy)
-				&& Float.floatToIntBits(price) == Float.floatToIntBits(other.price)
-				&& Objects.equals(prosumerOffers, other.prosumerOffers) && Objects.equals(timestamp, other.timestamp)
-				&& transactionId == other.transactionId;
+		return transactionId == other.transactionId;
 	}
+
+	
 }

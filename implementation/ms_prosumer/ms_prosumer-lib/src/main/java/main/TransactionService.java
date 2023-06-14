@@ -2,17 +2,19 @@ package main;
 
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class TransactionService extends Observable {
 
-    private List<Transaction> transactions = new ArrayList<>();
+    private Set<Transaction> transactions = new HashSet<>();
 
     // Get all transactions
-    public List<Transaction> getAllTransactions() {
+    public Set<Transaction> getAllTransactions() {
         return this.transactions;
     }
 
@@ -31,10 +33,12 @@ public class TransactionService extends Observable {
 
     // Update transaction
     public Transaction updateTransaction(int id, Transaction newTransaction) {
-        for (int i = 0; i < this.transactions.size(); i++) {
-            if (this.transactions.get(i).getTransactionId() == id) {
+        List<Transaction> transactionList = this.transactions.stream().collect(Collectors.toList());
+        for (int i = 0; i < transactionList.size(); i++) {
+            if (transactionList.get(i).getTransactionId() == id) {
                 newTransaction.setTransactionId(id);
-                this.transactions.set(i, newTransaction);
+                this.transactions.remove(transactionList.get(i));
+                this.transactions.add(newTransaction);
                 notifyObservers();
                 return newTransaction;
             }
