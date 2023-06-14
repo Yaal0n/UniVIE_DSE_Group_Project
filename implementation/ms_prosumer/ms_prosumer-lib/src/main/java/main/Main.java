@@ -72,7 +72,7 @@ public class Main {
 	                int recievePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
 	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
 	
-	                Prosumer prosumer = new Prosumer(producerService, prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
+	                Prosumer prosumer = new Prosumer(consumerService, producerService, prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
 	                prosumerNetwork.setProsumer(prosumer);
 	                prosumerNetwork.setCommunicationFramework();
 	                
@@ -103,7 +103,7 @@ public class Main {
 	        	System.out.println(Day.hours);
 	            for (Prosumer prosumer : prosumers) {
 	            	// REST TEST
-	            	System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString());
+	            	System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
 //	            	for (Consumer consumer : prosumer.getConsumers()) {
 //	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
 //	            			consumer.consumeEnergy();

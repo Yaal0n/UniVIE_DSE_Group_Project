@@ -7,9 +7,9 @@ public class Storage extends Prosumer{
 
 	
 	// REST TEST (ProducerService)
-	public Storage(ProducerService producerService, String prosumerId, float energyAvailable, float initialBalance, List<Producer> producers,
+	public Storage(ConsumerService consumerService, ProducerService producerService, String prosumerId, float energyAvailable, float initialBalance, List<Producer> producers,
 			List<Consumer> consumers, ProsumerNetwork prosumerNetwork) {
-		super(producerService, prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
+		super(consumerService, producerService, prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
 	}
 	
 	public void storeTransaction(Transaction transaction) {

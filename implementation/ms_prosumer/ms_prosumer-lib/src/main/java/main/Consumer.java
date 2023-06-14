@@ -1,5 +1,8 @@
 package main;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class Consumer {
 	private String prosumerId;
 	private String consumerId;
@@ -12,6 +15,18 @@ public class Consumer {
 		this.type = type;
 		this.consumingHours = consumingHours;
 	}
+	
+	@JsonCreator
+    public Consumer(@JsonProperty("prosumerId") String prosumerId,
+                    @JsonProperty("consumerId") String consumerId,
+                    @JsonProperty("type") String type,
+                    @JsonProperty("consumingHours") int consumingHours) {
+		this.prosumerId = prosumerId;
+		this.consumerId = consumerId;
+		this.type = EPredictionType.valueOf(type);
+		this.consumingHours = consumingHours;
+    }
+
 	
 	public EPredictionType getPredictionType() {
 		return this.type;
@@ -39,4 +54,11 @@ public class Consumer {
 			prosumer.sendRequestToForecast(this);
 		}
 	}
+	
+	// REST TEST
+	@Override
+	public String toString() {
+		return "Consumer [comsumerId=" + consumerId + "]";
+	}
+
 }

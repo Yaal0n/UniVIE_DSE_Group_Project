@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class ConsumerService {
+public class ConsumerService extends Observable {
 
     private List<Consumer> consumers = new ArrayList<>();
 
@@ -15,6 +15,17 @@ public class ConsumerService {
     public List<Consumer> getAllConsumers() {
         return this.consumers;
     }
+    
+    public List<Consumer> getAllConsumersByProsumerId(String prosumerId) {
+    	List<Consumer> consumersByProsumerId = new ArrayList<>();
+    	for (Consumer consumer : this.consumers) {
+    		if (consumer.getProsumerId().equals(prosumerId)) {
+    			consumersByProsumerId.add(consumer);
+    		}
+    	}
+        return consumersByProsumerId;
+    }
+
 
     // Get consumer by ID
     public Consumer getConsumerById(String id) {
@@ -25,6 +36,7 @@ public class ConsumerService {
     // Create new consumer
     public Consumer createConsumer(Consumer consumer) {
         this.consumers.add(consumer);
+        notifyObservers();
         return consumer;
     }
 
@@ -34,6 +46,7 @@ public class ConsumerService {
             if (this.consumers.get(i).getConsumerId().equals(id)) {
                 newConsumer.setConsumerId(id);
                 this.consumers.set(i, newConsumer);
+                notifyObservers();
                 return newConsumer;
             }
         }
@@ -43,6 +56,7 @@ public class ConsumerService {
     // Delete consumer
     public void deleteConsumer(String id) {
         this.consumers.removeIf(p -> p.getConsumerId().equals(id));
+        notifyObservers();
     }
     
     public void addAllConsumers(List<Consumer> newConsumers) {

@@ -3,6 +3,7 @@ package main;
 import java.util.List;
 
 public class Prosumer implements Observer {
+	private ConsumerService consumerService;
 	private ProducerService producerService;
 	private String prosumerId;
 	private float energyAvailable;
@@ -12,7 +13,7 @@ public class Prosumer implements Observer {
     private ProsumerNetwork prosumerNetwork;
     private static final float ENERGY_PRICE = 0.5f; // Price per unit of energy
 	
-	public Prosumer(ProducerService producerService, String prosumerId, float energyAvailable, float initialBalance, List<Producer> producers, List<Consumer> consumers, ProsumerNetwork prosumerNetwork) {
+	public Prosumer(ConsumerService consumerService, ProducerService producerService, String prosumerId, float energyAvailable, float initialBalance, List<Producer> producers, List<Consumer> consumers, ProsumerNetwork prosumerNetwork) {
 		this.prosumerId = prosumerId;
 		this.energyAvailable = energyAvailable;
 		this.wallet = new Wallet(prosumerId, initialBalance);
@@ -21,11 +22,14 @@ public class Prosumer implements Observer {
 		this.prosumerNetwork = prosumerNetwork;
 		this.producerService = producerService;
 		producerService.addObserver(this);
+		this.consumerService = consumerService;
+		consumerService.addObserver(this);
 	}
 	
 	@Override
     public void update() {
-        this.producers = producerService.getAllProducersByProsumerId(this.prosumerId); // SHOULD BE MODIFIED TO GET PRODUCERS BY PROSUMERID
+        this.producers = producerService.getAllProducersByProsumerId(this.prosumerId);
+        this.consumers = consumerService.getAllConsumersByProsumerId(this.prosumerId);
     }
 	
 	public List<Producer> getProducers() {
