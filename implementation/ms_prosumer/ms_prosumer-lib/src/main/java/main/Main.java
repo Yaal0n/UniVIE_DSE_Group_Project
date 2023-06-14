@@ -72,7 +72,7 @@ public class Main {
 	                int recievePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
 	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
 	
-	                Prosumer prosumer = new Prosumer(prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
+	                Prosumer prosumer = new Prosumer(producerService, prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
 	                prosumerNetwork.setProsumer(prosumer);
 	                prosumerNetwork.setCommunicationFramework();
 	                
@@ -102,24 +102,26 @@ public class Main {
 	        	}
 	        	System.out.println(Day.hours);
 	            for (Prosumer prosumer : prosumers) {
-	            	for (Consumer consumer : prosumer.getConsumers()) {
-	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
-	            			consumer.consumeEnergy();
-	            		}
-	            	}
-	            	
-	            	for (Producer producer : prosumer.getProducers()) {
-	            		producer.produceEnergy();
-	            	}	                
-	                
-	                // Calculate the average energy of the whole system here
-	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-	                prosumer.balanceEnergy(averageEnergy);
+	            	// REST TEST
+	            	System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString());
+//	            	for (Consumer consumer : prosumer.getConsumers()) {
+//	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
+//	            			consumer.consumeEnergy();
+//	            		}
+//	            	}
+//	            	
+//	            	for (Producer producer : prosumer.getProducers()) {
+//	            		producer.produceEnergy();
+//	            	}	                
+//	                
+//	                // Calculate the average energy of the whole system here
+//	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+//	                prosumer.balanceEnergy(averageEnergy);
 	            }
-	            scheduler.scheduleSpecialConsumers();
+	            // scheduler.scheduleSpecialConsumers();
 	            Day.hours++;
 	        };
-	        taskScheduler.scheduleAtFixedRate(task, 0, 30, TimeUnit.SECONDS);
+	        taskScheduler.scheduleAtFixedRate(task, 0, 10, TimeUnit.SECONDS);
 		};
 	}
 }
