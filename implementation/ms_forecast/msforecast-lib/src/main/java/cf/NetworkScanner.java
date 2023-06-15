@@ -23,8 +23,8 @@ public class NetworkScanner implements Runnable{
 	private ExecutorService executor = Executors.newFixedThreadPool(4); 
 
 	private final String IPADRESSMSEXCHANGE = "localhost";
-	private final String IPADRESSMSFORECAST = "localhost";
-	private final String IPADRESSMSPROSUMER = "localhost";
+	private final String IPADRESSMSFORECAST = "localhost"; //"10.101.101.5";
+	private final String IPADRESSMSPROSUMER = "localhost"; //"10.101.101.13";
 	private final String IPADDRESSMSSTORAGE = "localhost";
 	
 	

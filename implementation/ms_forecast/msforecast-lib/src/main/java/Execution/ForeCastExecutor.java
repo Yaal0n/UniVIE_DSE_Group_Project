@@ -53,30 +53,35 @@ public class ForeCastExecutor {
 		MSForeCast forecaster = null;
 		
 		EPredictionType predType = (EPredictionType) request.getParameterObject().getParam1();
-		String id = (String) request.getParameterObject().getParam2();
-		String prosumerID = (String) request.getSenderInfo().getInstanceID();
-		EForeCastPeriod period = EForeCastPeriod.UNDEFINED.getRandomPeriod();
+		String prosumerID = (String) request.getParameterObject().getParam2();
+		String instanceID = (String) request.getSenderInfo().getInstanceID();
+		EForeCastPeriod period;
 		
 		switch (predType) {
 			case HEATING:
 				consumerStrat = Optional.of(new PlaneCurvePrediction()); 
 				consumer = Optional.of(new HeatingData());
+				period = EForeCastPeriod.YEAR;
 				break;
 			case SOLAR:
 				solarStrat = Optional.of(new HoltLinearPrediction());
+				period = EForeCastPeriod.DAY.getRandomPeriod();
 				break;
 			case ECAR:
 				consumerStrat = Optional.of(new SineWavePrediction());
 				consumer = Optional.of(new ElectricCarData());
+				period = EForeCastPeriod.MONTH;
 				break;
 			case HOUSEAPPLIANCE:
 				consumerStrat = Optional.of(new LinearPrediction());
 				consumer = Optional.of(new HouseApplianceData());
+				period = EForeCastPeriod.DAY;
 				break;
 			default:
+				period = EForeCastPeriod.YEAR;
 				break;
 		}
-		
+		float result = (float) 0.6969;
 		if(solarStrat.isPresent()) {
 			try {
 				forecaster = new MSForeCast(solarStrat.get(), period);
@@ -89,31 +94,28 @@ public class ForeCastExecutor {
 		} else {
 			try {
 				forecaster = new MSForeCast(consumerStrat.get(), period, consumer.get());
-				Future<?> fut = executor.submit(forecaster);
-				fut.get();
+				executor.submit(forecaster);
+				result = (float) forecaster.getForeCast();
+//				fut.get();
 			} catch (InvalidForecastParameterException e) {
 				//propagate exception through cf
 				e.printStackTrace();
 			} catch (InterruptedException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
-			} catch (ExecutionException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
 			}
 		}
 		
-		float result = (float) forecaster.getForeCast();
-		
-		sendForeCastToProsumer(result, sender, id, prosumerID);
+				
+		sendForeCastToProsumer(result, sender, instanceID, prosumerID);
 		
 		logger.debug("Incoming request from Prosumer, Parameter1: " + request.getParameterObject().getParam1() + ", Parameter2: " + request.getParameterObject().getParam2() + ", Parameter 3: " + request.getParameterObject().getParam3());
 		
 
 	}
 	
-	private void sendForeCastToProsumer(float forecast, SenderBroker sender, String id, String prosumerID) {
-		ParameterObject<Float,String,String> params = new ParameterObject<Float,String,String> ((Float)forecast, prosumerID, id);
+	private void sendForeCastToProsumer(float forecast, SenderBroker sender, String instanceID, String prosumerID) {
+		ParameterObject<Float,String,String> params = new ParameterObject<Float,String,String> ((Float)forecast, instanceID, prosumerID);
 		
 		RequestMessage response = new RequestMessage(params, InstanceType.MSProsumer);
         MSProsumerMethods methodName = MSProsumerMethods.receiveForecast;
@@ -122,7 +124,7 @@ public class ForeCastExecutor {
         
         Callback callback = new ForeCastCallbackObject();
         sender.send(response,callback);
-        logger.debug("Forecast reply sent! Calculated forecast value: " + forecast + " for prosumerID: " + prosumerID + ", id: " + id);
+        logger.debug("Forecast reply sent! Calculated forecast value: " + forecast + " for prosumerID: " + prosumerID + ", instanceID: " + instanceID);
 		
 	}
 
