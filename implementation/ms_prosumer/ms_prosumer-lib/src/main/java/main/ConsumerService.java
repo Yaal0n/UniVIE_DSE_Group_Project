@@ -6,13 +6,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Service
 public class ConsumerService extends Observable {
+	
+	private static final Logger LOG = LoggerFactory.getLogger(ConsumerService.class);
 
     private List<Consumer> consumers = new ArrayList<>();
 
     // Get all consumers
     public List<Consumer> getAllConsumers() {
+    	LOG.info("GET: All Consumers were returned");
         return this.consumers;
     }
     
@@ -36,9 +42,10 @@ public class ConsumerService extends Observable {
     public Consumer getConsumerById(String id) {
         Optional<Consumer> consumer = this.consumers.stream().filter(p -> p.getConsumerId().equals(id)).findFirst();
         if (!consumer.isPresent()) {
-            System.err.println("No Consumer found with ID: " + id); // Make LOG!!!
-            throw new IllegalArgumentException("No Consumer found with ID: " + id); 
+        	LOG.error("GET: No Consumer found with ID {}", id);
+            throw new IllegalArgumentException("No Consumer found with ID " + id); 
         }
+        LOG.info("GET: Consumer with ID {} was returned", id);
         return consumer.get();
     }
 
@@ -46,10 +53,11 @@ public class ConsumerService extends Observable {
     public Consumer createConsumer(Consumer consumer) {
     	Prosumer prosumer = EnergyCommunity.findProsumerById(consumer.getProsumerId());
         if (prosumer == null) {
-        	System.err.println("No Prosumer found with ID: " + consumer.getProsumerId()); // Make LOG!!!
-            throw new IllegalArgumentException("No Prosumer found with ID: " + consumer.getProsumerId());
+        	LOG.error("POST: No Prosumer found with ID {}", consumer.getProsumerId());
+            throw new IllegalArgumentException("No Prosumer found with ID " + consumer.getProsumerId());
         }
         this.consumers.add(consumer);
+        LOG.info("POST: Consumer with ID {} was created for Prosumer with ID {}", consumer.getConsumerId(), consumer.getProsumerId());
         notifyObservers();
         return consumer;
     }
@@ -58,19 +66,21 @@ public class ConsumerService extends Observable {
     public Consumer updateConsumer(String id, Consumer newConsumer) {
     	Prosumer prosumer = EnergyCommunity.findProsumerById(newConsumer.getProsumerId());
         if (prosumer == null) {
-        	System.err.println("No Prosumer found with ID: " + newConsumer.getProsumerId()); // Make LOG!!!
-            throw new IllegalArgumentException("No Prosumer found with ID: " + newConsumer.getProsumerId());
+        	LOG.error("PUT: No Prosumer found with ID {}", newConsumer.getProsumerId());
+            throw new IllegalArgumentException("No Prosumer found with ID " + newConsumer.getProsumerId());
         }
         for (int i = 0; i < this.consumers.size(); i++) {
             if (this.consumers.get(i).getConsumerId().equals(id)) {
                 newConsumer.setConsumerId(id);
                 this.consumers.set(i, newConsumer);
+                LOG.info("PUT: Consumer with ID {} was updated", newConsumer.getConsumerId());
                 notifyObservers();
                 return newConsumer;
             }
         }
         newConsumer.setConsumerId(id);
         this.consumers.add(newConsumer);
+        LOG.info("PUT: Consumer with ID {} was created for Prosumer with ID {}", newConsumer.getConsumerId(), newConsumer.getProsumerId());
         notifyObservers();
         return newConsumer;
     }
@@ -79,9 +89,10 @@ public class ConsumerService extends Observable {
     public void deleteConsumer(String id) {
         boolean deleted = this.consumers.removeIf(p -> p.getConsumerId().equals(id));
         if (deleted) {
+        	LOG.info("DELETE: Consumer with ID {} was deleted", id);
             notifyObservers();
         } else {
-        	System.err.println("No Consumer found with ID: " + id); // Make LOG!!!
+        	LOG.error("DELETE: No Consumer found with ID {}", id);
             throw new IllegalArgumentException("No Consumer found with ID: " + id);
         }
     }
