@@ -33,6 +33,11 @@ public class Storage extends Prosumer {
     }
 	
 	@Override
+	public void balanceEnergy(float averageEnergy) {
+		//
+	}
+	
+	@Override
     public void buyEnergy(float volume, float price) { // REFACTOR
         if (this.getEnergyAvailable() + volume <= this.capacity) {
             super.buyEnergy(volume, price);
