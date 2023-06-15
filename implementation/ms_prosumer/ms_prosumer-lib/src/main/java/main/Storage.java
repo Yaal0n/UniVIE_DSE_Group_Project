@@ -32,19 +32,30 @@ public class Storage extends Prosumer {
         return isActive;
     }
 	
-	@Override
-	public void balanceEnergy(float averageEnergy) {
-		//
-	}
+//	@Override
+//	public void balanceEnergy(float averageEnergy) {
+//		float energyDifference = getEnergyAvailable() - averageEnergy;
+//		
+//		if (energyDifference > 0) {
+//	        // The storage will sell energy for a low price
+//	        float sellingPrice = determineSellingPrice();
+//	        
+//	        // Sell only the excess energy
+//	        tradeEnergy(-energyDifference, sellingPrice);
+//	        
+//	    } else if (energyDifference < 0) {
+//	        // The storage will buy energy for a high price
+//	        float buyingPrice = determineBuyingPrice();
+//	        
+//	        // Buy only the deficient energy
+//	        tradeEnergy(-energyDifference, buyingPrice);
+//	    }
+//	}
 	
 	@Override
     public void buyEnergy(float volume, float price) { // REFACTOR
         if (this.getEnergyAvailable() + volume <= this.capacity) {
             super.buyEnergy(volume, price);
-            Map<String, EOffer> offers = new HashMap<>();
-            offers.put(this.getId(), EOffer.Bid);
-            // transactions.add(new Transaction(transactions.size() + 1, offers, Instant.now(), price, volume)); // transactions.size() + 1 -> TransactionId
-            this.prosumerNetwork.sendOfferToExchange(volume, price, EOffer.Bid);
             this.lastActiveTime = Instant.now();
         }
     }
@@ -53,9 +64,6 @@ public class Storage extends Prosumer {
     public void sellEnergy(float volume, float price) { // REFACTOR
         if (this.getEnergyAvailable() - volume >= 0) {
             super.sellEnergy(volume, price);
-            Map<String, EOffer> offers = new HashMap<>();
-            offers.put(this.getId(), EOffer.Ask);
-            // transactions.add(new Transaction(transactions.size() + 1, offers, Instant.now(), price, volume));
             this.lastActiveTime = Instant.now();
         }
     }

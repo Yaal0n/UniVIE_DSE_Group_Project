@@ -80,7 +80,7 @@ public class Requestor implements Runnable {
 		else this.invocData.getCallback().onError();
 		
 		executor.shutdown();
-		System.out.println("Small Requestor stopped");
+		// System.out.println("Small Requestor stopped"); // MOMO HAT DIES UNCOMMENTED
 	}
 	
 	
@@ -127,10 +127,12 @@ public class Requestor implements Runnable {
 		try {
 			data = Marshaller.marshallRequest(request);
 			ip = InetAddress.getByName(ipString);
+			// System.out.println(data); // MOMO HAT DIES UNCOMMENTED
 		}catch(IOException e) {
 			e.getStackTrace();
 		}
 		
+//		System.out.println(data);
 		DatagramPacket packet = new DatagramPacket(data,data.length,ip,portNumber);
 		return packet;
 	}

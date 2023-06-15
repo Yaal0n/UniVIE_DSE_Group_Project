@@ -27,13 +27,12 @@ public class MSProsumerMain {
 		
 		//USE CASE OFFER BITS AND ASK TO ANY KNOWN MSEXCHANGE
 		
-		//TESTING
+		
 		Thread.sleep(2000);
 		
 		
-		for(int x = 0; x < 3 ; ++x) {
-			MSProsumerMain.offerBitsAndAsks(senderBroker);
-		}
+		MSProsumerMain.offerBitsAndAsks(senderBroker);
+
 		
 		//USE CASE ASK FORECAST FOR FORECAST
 		

@@ -9,8 +9,7 @@ public class SenderBroker {
 	private String ipAdress = null;
 	private RequestorCoordinator requestor = null;
 	private InstanceType msType;
-	private Object lockForSubmitInvoc = new Object();
-	private Object lockForCheckingInstances = new Object();
+	
 	
 	public SenderBroker(HashMap<String,InstanceInfo> register, String instanceID, int port, String ip,InstanceType type  ) {
 		this.register = register;
@@ -31,22 +30,13 @@ public class SenderBroker {
 	}
 	
 	public void send(RequestMessage request, Callback callback) {
-		synchronized(lockForSubmitInvoc) {
-			InvocationData invoc = new InvocationData(request,callback);
-			this.requestor.submitTask(invoc);
-		}
+//		System.out.println("send !!!"); //
+		InvocationData invoc = new InvocationData(request,callback);
+		this.requestor.submitTask(invoc);
 	}
 
 	public boolean checkIfInstanceTypeIsOnline(InstanceType msexchange) {
-		synchronized(lockForCheckingInstances) {
-			return this.requestor.checkForInstanceType(msexchange);
-		}
-	}
-	
-	public boolean checkIfSpecificInstanceIsOnline(String instanceID) {
-		synchronized(lockForCheckingInstances) {
-			return this.requestor.checkIfSpecificInstanceIsOnline(instanceID);
-		}
+		return this.requestor.checkForInstanceType(msexchange);
 	}
 	
 }

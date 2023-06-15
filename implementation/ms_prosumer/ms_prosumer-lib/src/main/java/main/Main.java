@@ -34,7 +34,8 @@ public class Main {
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
-	    	String ipAddress = "localhost";
+//	    	String ipAddress = "localhost";
+	    	String ipAddress = "10.101.101.13";
 	    	
 	    	// FOR STORAGES
 	    	StorageManager storageManager = new StorageManager(transactionService, 1000.0f, 3600000L); // 1000 kWh and 1 hour
@@ -134,7 +135,7 @@ public class Main {
 	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
 	            			consumer.consumeEnergy();
 	            		}
-	            		consumer.consumeEnergy();
+	            		// consumer.consumeEnergy();
 	            	}
 	            	
 	            	for (Producer producer : prosumer.getProducers()) {
@@ -142,13 +143,13 @@ public class Main {
 	            	}	                
 	            	
 	                // Calculate the average energy of the whole system here
-	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-	                prosumer.balanceEnergy(averageEnergy);
-	                
-	                // Storages Logic
-	                storageManager.checkAndDeactivateStorages();
-	            	Storage storage = storageManager.getAvailableStorage();
-	            	storage.balanceEnergy(averageEnergy);
+//	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+//	                prosumer.balanceEnergy(averageEnergy);
+//	                
+//	                // Storages Logic
+//	                storageManager.checkAndDeactivateStorages();
+//	            	Storage storage = storageManager.getAvailableStorage();
+//	            	storage.balanceEnergy(averageEnergy);
 	            }
 	            scheduler.scheduleSpecialConsumers();
 	            
@@ -169,7 +170,7 @@ public class Main {
 //	            storageManager.storeTransaction(transaction);
 	            Day.hours++;
 	        };
-	        taskScheduler.scheduleAtFixedRate(task, 0, 10, TimeUnit.SECONDS);
+	        taskScheduler.scheduleAtFixedRate(task, 10, 20, TimeUnit.SECONDS);
 		};
 	}
 }
