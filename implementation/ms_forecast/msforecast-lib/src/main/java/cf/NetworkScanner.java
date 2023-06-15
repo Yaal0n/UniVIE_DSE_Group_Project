@@ -22,20 +22,20 @@ public class NetworkScanner implements Runnable{
 	
 	private ExecutorService executor = Executors.newFixedThreadPool(4); 
 
-	private final String IPADRESSMSEXCHANGE = "localhost";
-	private final String IPADRESSMSFORECAST = "localhost"; //"10.101.101.5";
-	private final String IPADRESSMSPROSUMER = "localhost"; //"10.101.101.13";
-	private final String IPADDRESSMSSTORAGE = "localhost";
+	private final String IPADRESSMSEXCHANGE = "10.101.101.17";
+	private final String IPADRESSMSFORECAST = "10.101.101.5";
+	private final String IPADRESSMSPROSUMER = "10.101.101.13";
+	private final String IPADDRESSMSSTORAGE = "10.101.101.13";
 	
 	
 	private final int MSExchangeStartRange = 5000;
-	private final int MSExchangeEndRange = 5100;
+	private final int MSExchangeEndRange = 5020;
 	
 	private final int MSForecastStartRange = 4000;
-	private final int MSForecastEndRange = 4100;
+	private final int MSForecastEndRange = 4005;
 
 	private final int MSProsumerStartRange = 6000;
-	private final int MSProsumerEndRange = 6100;
+	private final int MSProsumerEndRange = 6025;
 	
 	private final int MSStorageStartRange = 7000;
 	private final int MSStorageEndRange = 7020;
@@ -89,10 +89,16 @@ public class NetworkScanner implements Runnable{
 						packet = new DatagramPacket(data,data.length,InetAddress.getByName(ip),currentPort);
 						if(!socket.isClosed()) {
 //							System.out.println(packet.getPort());
-							socket.send(packet);
-						}
+                            socket.send(packet);
+                            //System.out.println("Sending packet to IP: " + ip + ", Port: " + currentPort);
+                            //System.out.println("Packet sent successfully!");
+						} 
+//						else {
+//                            System.out.println("Socket is closed! Can't send packet to IP: " + ip + ", Port: " + currentPort);
+//                        }
 						
 					} catch (IOException e) {
+//						System.out.println("Exception caught when trying to send packet to IP: " + ip + ", Port: " + currentPort);
 						e.printStackTrace();
 					}
 					++currentPort;
@@ -126,7 +132,12 @@ public class NetworkScanner implements Runnable{
 	}
 	
 	public synchronized void close() {
-		this.isClosed = true;
+		System.out.println("Closing the socket...");
+        this.isClosed = true;
+        if (socket != null) {
+            socket.close();
+        }
+        System.out.println("Socket is closed!");
 	}
 	
 	private synchronized boolean isClosed() {

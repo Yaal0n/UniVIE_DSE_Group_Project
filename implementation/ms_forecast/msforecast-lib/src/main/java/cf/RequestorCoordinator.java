@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class RequestorCoordinator implements Runnable{
 	private String senderId = null;
@@ -43,27 +44,27 @@ public class RequestorCoordinator implements Runnable{
 	
 	
 	public RequestorCoordinator(HashMap<String, InstanceInfo> register,int port, String ip,InstanceType type,String id) {
-		this.portNumber = port;
-		this.msType = type;
-		this.ipAdress = ip;
-		this.isClosed = false;
-		this.toDo = new LinkedList<InvocationData>();
-		this.instanceID = id;
-		
-		try {
-			this.socket = new DatagramSocket(port,InetAddress.getByName(ip));
-		} catch (SocketException | UnknownHostException e) {
-			e.printStackTrace();
-		}
-		
-		
-		this.senderInfos = new InstanceInfo(this.msType,this.portNumber,this.ipAdress,this.instanceID);
-		
-		this.keeper = new ResponseKeeper(responseMap,this.socket,this.serviceRegister); //maybe own socket idk
-		
-		this.netScanner = new NetworkScanner(this.socket,this.serviceRegister,this.senderInfos);
-		
-	}
+        this.portNumber = port;
+        this.msType = type;
+        this.ipAdress = ip;
+        this.isClosed = false;
+        this.toDo = new ConcurrentLinkedQueue<>();
+        this.instanceID = id;
+
+        try {
+            this.socket = new DatagramSocket(port,InetAddress.getByName(ip));
+        } catch (SocketException | UnknownHostException e) {
+            e.printStackTrace();
+        }
+
+
+        this.senderInfos = new InstanceInfo(this.msType,this.portNumber,this.ipAdress,this.instanceID);
+
+        this.keeper = new ResponseKeeper(responseMap,this.socket,this.serviceRegister); //maybe own socket idk
+
+        this.netScanner = new NetworkScanner(this.socket,this.serviceRegister,this.senderInfos);
+
+    }
 	
 	public synchronized void submitTask(InvocationData invoc) {
 		toDo.add(invoc);
