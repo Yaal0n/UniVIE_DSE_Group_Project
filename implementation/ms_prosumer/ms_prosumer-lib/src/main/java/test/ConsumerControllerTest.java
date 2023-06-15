@@ -55,14 +55,14 @@ class ConsumerControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
         // Check that the consumer is indeed deleted
-        Throwable exception = assertThrows(HttpClientErrorException.NotFound.class, () -> {
+        Throwable exception = assertThrows(HttpClientErrorException.BadRequest.class, () -> {
             restTemplate.exchange(
                 baseUrl + "/" + consumerIdToDelete, 
                 HttpMethod.GET, 
                 null, 
                 Consumer.class);
         });
-        assertEquals("404 : [no body]", exception.getMessage());
+        assertEquals("400 : \"No Consumer found with ID: " + consumerIdToDelete + "\"", exception.getMessage());
     }
     
     // Florian

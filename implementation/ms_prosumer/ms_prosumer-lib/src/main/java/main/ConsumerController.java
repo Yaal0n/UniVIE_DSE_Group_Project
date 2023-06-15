@@ -8,10 +8,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 @RestController
@@ -45,6 +47,11 @@ public class ConsumerController {
         return ResponseEntity.ok(consumerService.createConsumer(consumer));
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+    }
+
     // Update Consumer
     @PutMapping("/{id}")
     public ResponseEntity<Consumer> updateConsumer(@PathVariable String id, @RequestBody Consumer consumer) {
@@ -53,14 +60,9 @@ public class ConsumerController {
 
     // Delete Consumer
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteConsumer(@PathVariable String id) {
-        boolean deleted = consumerService.deleteConsumer(id);
-        if (deleted) {
-            return ResponseEntity.ok().build();
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<String> deleteConsumer(@PathVariable String id) {
+        consumerService.deleteConsumer(id);
+        return ResponseEntity.ok("Consumer with ID " + id + " was successfully deleted.");
     }
-
 }
 

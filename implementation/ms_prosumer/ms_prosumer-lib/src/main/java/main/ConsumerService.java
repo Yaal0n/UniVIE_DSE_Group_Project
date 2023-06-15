@@ -27,14 +27,28 @@ public class ConsumerService extends Observable {
     }
 
 
-    // Get consumer by ID
+ // Get consumer by ID
+//    public Consumer getConsumerById(String id) {
+//        Optional<Consumer> consumer = this.consumers.stream().filter(p -> p.getConsumerId().equals(id)).findFirst();
+//        return consumer.orElseThrow(() -> new IllegalArgumentException("No Consumer found with ID: " + id));
+//    }
+    
     public Consumer getConsumerById(String id) {
         Optional<Consumer> consumer = this.consumers.stream().filter(p -> p.getConsumerId().equals(id)).findFirst();
-        return consumer.orElse(null);
+        if (!consumer.isPresent()) {
+            System.err.println("No Consumer found with ID: " + id); // Make LOG!!!
+            throw new IllegalArgumentException("No Consumer found with ID: " + id); 
+        }
+        return consumer.get();
     }
 
     // Create new consumer
     public Consumer createConsumer(Consumer consumer) {
+    	Prosumer prosumer = EnergyCommunity.findProsumerById(consumer.getProsumerId());
+        if (prosumer == null) {
+        	System.err.println("No Prosumer found with ID: " + consumer.getProsumerId()); // Make LOG!!!
+            throw new IllegalArgumentException("No Prosumer found with ID: " + consumer.getProsumerId());
+        }
         this.consumers.add(consumer);
         notifyObservers();
         return consumer;
@@ -42,6 +56,11 @@ public class ConsumerService extends Observable {
 
     // Update consumer
     public Consumer updateConsumer(String id, Consumer newConsumer) {
+    	Prosumer prosumer = EnergyCommunity.findProsumerById(newConsumer.getProsumerId());
+        if (prosumer == null) {
+        	System.err.println("No Prosumer found with ID: " + newConsumer.getProsumerId()); // Make LOG!!!
+            throw new IllegalArgumentException("No Prosumer found with ID: " + newConsumer.getProsumerId());
+        }
         for (int i = 0; i < this.consumers.size(); i++) {
             if (this.consumers.get(i).getConsumerId().equals(id)) {
                 newConsumer.setConsumerId(id);
@@ -50,18 +69,21 @@ public class ConsumerService extends Observable {
                 return newConsumer;
             }
         }
+        newConsumer.setConsumerId(id);
         this.consumers.add(newConsumer);
         notifyObservers();
         return newConsumer;
     }
 
     // Delete consumer
-    public boolean deleteConsumer(String id) {
+    public void deleteConsumer(String id) {
         boolean deleted = this.consumers.removeIf(p -> p.getConsumerId().equals(id));
         if (deleted) {
             notifyObservers();
+        } else {
+        	System.err.println("No Consumer found with ID: " + id); // Make LOG!!!
+            throw new IllegalArgumentException("No Consumer found with ID: " + id);
         }
-        return deleted;
     }
 
     

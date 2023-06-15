@@ -13,7 +13,7 @@ public class EnergyCommunity {
             }
         }
         
-        throw new IllegalArgumentException("No Prosumer found with ID: " + id);
+        return null;
     }
 	
 	public static float calculateAverageEnergy() {
