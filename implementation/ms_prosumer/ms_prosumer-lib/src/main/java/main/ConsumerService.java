@@ -86,7 +86,7 @@ public class ConsumerService extends Observable {
             notifyObservers();
         } else {
         	LOG.error("DELETE: No Consumer found with ID {}", id);
-            throw new IllegalArgumentException("No Consumer found with ID: " + id);
+            throw new IllegalArgumentException("No Consumer found with ID " + id);
         }
     }
 

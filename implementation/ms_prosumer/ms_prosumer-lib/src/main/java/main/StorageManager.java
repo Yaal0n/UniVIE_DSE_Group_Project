@@ -64,9 +64,11 @@ public class StorageManager implements Observer {
 	@Override
     public void update() {
         this.transactions.clear();
-        this.transactions.addAll(transactionService.getAllTransactions());
+        this.transactions.addAll(transactionService.getTransactions());
     }
 
-    
+    public Set<Transaction> getTransactions() {
+    	return this.transactions;
+    }
     
 }

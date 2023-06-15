@@ -86,7 +86,7 @@ public class ProducerService extends Observable {
             notifyObservers();
         } else {
         	LOG.error("DELETE: No Producer found with ID {}", id);
-            throw new IllegalArgumentException("No Producer found with ID: " + id);
+            throw new IllegalArgumentException("No Producer found with ID " + id);
         }
     }
     
