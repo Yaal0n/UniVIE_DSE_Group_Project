@@ -138,4 +138,8 @@ public class RequestorCoordinator implements Runnable{
 		}
 		return false;
 	}
+
+	public boolean checkIfSpecificInstanceIsOnline(String instanceID) {
+		return this.serviceRegister.containsKey(instanceID);
+	}
 }

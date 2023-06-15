@@ -31,8 +31,9 @@ public class MSProsumerMain {
 		Thread.sleep(2000);
 		
 		
-		MSProsumerMain.offerBitsAndAsks(senderBroker);
-
+		for(int x = 0; x < 3 ; ++x) {
+			MSProsumerMain.offerBitsAndAsks(senderBroker);
+		}
 		
 		//USE CASE ASK FORECAST FOR FORECAST
 		
