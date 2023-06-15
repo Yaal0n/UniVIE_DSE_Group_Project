@@ -44,6 +44,12 @@ public class ProducerService extends Observable {
 
     // Create new producer
     public Producer createProducer(Producer producer) {
+    	for (Producer producerCheck : this.producers) {
+    		if (producerCheck.getProducerId().equals(producer.getProducerId())) {
+    			LOG.error("POST: Producer with ID {} already exists", producer.getProducerId());
+    			throw new IllegalArgumentException("Producer with ID " + producer.getProducerId() + " already exists");
+    		}
+    	}
     	Prosumer prosumer = EnergyCommunity.findProsumerById(producer.getProsumerId());
         if (prosumer == null) {
         	LOG.error("POST: No Prosumer found with ID {}", producer.getProsumerId());
