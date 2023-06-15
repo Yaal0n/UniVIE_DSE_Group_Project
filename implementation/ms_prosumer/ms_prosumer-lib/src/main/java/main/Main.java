@@ -58,7 +58,7 @@ public class Main {
 	                
 	            	Storage storage = storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
 	            	prosumerNetwork.setStorageManager(storageManager);
-	            	prosumerNetwork.setProsumer((Prosumer) storage);
+	            	prosumerNetwork.setProsumer((Prosumer) storage); // VIELLEICHT RAUSSCHMEISSEN
 	            	prosumerNetwork.setCommunicationFramework();
 	            	i++;
 	            }
