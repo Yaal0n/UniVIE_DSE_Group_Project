@@ -19,7 +19,7 @@ class ConsumerControllerTest {
 
     // Vladimir
     @Test
-    void testCreateConsumer() {
+    void NoConsumer_CreateConsumer_ConsumerIsCreated() {
         // given
     	Consumer consumer = new Consumer("prosumer1", "consumerTEST", EPredictionType.HEATING, 4);
         HttpEntity<Consumer> request = new HttpEntity<>(consumer);
@@ -39,7 +39,7 @@ class ConsumerControllerTest {
     }
 
     @Test
-    void testDeleteConsumer() {
+    void ConsumerIsPresented_DeleteConsumer_ConsumerIsDeleted() {
         // given
         String consumerIdToDelete = "consumerTEST";
 
