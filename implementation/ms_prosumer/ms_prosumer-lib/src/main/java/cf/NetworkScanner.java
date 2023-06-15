@@ -22,10 +22,10 @@ public class NetworkScanner implements Runnable{
 	
 	private ExecutorService executor = Executors.newFixedThreadPool(4); 
 
-	private final String IPADRESSMSEXCHANGE = "localhost";
-	private final String IPADRESSMSFORECAST = "localhost"; //"localhost";
-	private final String IPADRESSMSPROSUMER = "localhost"; //"localhost";
-	private final String IPADDRESSMSSTORAGE = "localhost";
+	private final String IPADRESSMSEXCHANGE = "10.101.101.13";
+	private final String IPADRESSMSFORECAST = "10.101.101.5";
+	private final String IPADRESSMSPROSUMER = "10.101.101.13";
+	private final String IPADDRESSMSSTORAGE = "10.101.101.13";
 	
 	
 	private final int MSExchangeStartRange = 5000; // 5000
@@ -99,7 +99,7 @@ public class NetworkScanner implements Runnable{
 						
 					} catch (IOException e) {
 //						System.out.println("Exception caught when trying to send packet to IP: " + ip + ", Port: " + currentPort);
-//						e.printStackTrace();
+						e.printStackTrace();
 					}
 					++currentPort;
 				}

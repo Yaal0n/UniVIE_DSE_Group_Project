@@ -116,6 +116,10 @@ public class Main {
 	            ex.printStackTrace();
 	        }
 	    	System.out.println("Setting are read!");
+	    	
+	    	// TEST
+	    	// Thread.sleep(5000);
+	    	
 	    	EnergyCommunity.prosumers = prosumers;
 	    	Scheduler scheduler = new Scheduler.Builder()
 	    	        .setSpecialConsumers(specialConsumers)
@@ -132,20 +136,23 @@ public class Main {
 	            	
 	            	
 	            	// REST TEST
-	            	System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
+	            	//System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
 	            	
 	            	
 	            	
-//	            	for (Consumer consumer : prosumer.getConsumers()) {
+	            	for (Consumer consumer : prosumer.getConsumers()) {
 //	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
 //	            			consumer.consumeEnergy();
 //	            		}
-//	            	}
-////	            	
-//	            	for (Producer producer : prosumer.getProducers()) {
-//	            		producer.produceEnergy();
-//	            	}	                
-//	                
+	            		
+	            		consumer.consumeEnergy();
+	            	}
+	            	
+	            	for (Producer producer : prosumer.getProducers()) {
+	            		producer.produceEnergy();
+	            	}	                
+	            	
+	            	
 //	                // Calculate the average energy of the whole system here
 //	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
 //	                prosumer.balanceEnergy(averageEnergy);
@@ -154,7 +161,8 @@ public class Main {
 	            
 	            
 	            // TEST STORAGE
-	            System.out.println(storageManager.toString());
+	            //System.out.println(storageManager.toString());
+	            
 	         // Define some example data
 	            int transactionId = 1;
 	            Map<String, EOffer> prosumerOffers = new HashMap<>();
@@ -170,7 +178,7 @@ public class Main {
 	            storageManager.storeTransaction(transaction);
 	            Day.hours++;
 	        };
-	        taskScheduler.scheduleAtFixedRate(task, 0, 10, TimeUnit.SECONDS);
+	        taskScheduler.scheduleAtFixedRate(task, 10, 30, TimeUnit.SECONDS);
 		};
 	}
 }

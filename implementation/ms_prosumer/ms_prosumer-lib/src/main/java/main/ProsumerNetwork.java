@@ -53,7 +53,7 @@ public class ProsumerNetwork implements IProcessRequest {
 
         //FOR RECIEVING (ports 6000 - 6100)
         System.out.println(receivePortNumber + " Start receive");
-        RecieverBroker<?> recieverBroker = cf.createRecieverBroker(this.receivePortNumber, "localhost", instanceID, InstanceType.MSProsumer);
+        RecieverBroker<?> recieverBroker = cf.createRecieverBroker(this.receivePortNumber, this.ipAddress, instanceID, InstanceType.MSProsumer);
         IProcessRequest<Float, Float, String, String> remoteObject = this;
         recieverBroker.registerRemoteObject(remoteObject);
         recieverBroker.startListening();
