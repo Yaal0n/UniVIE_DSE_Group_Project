@@ -143,8 +143,8 @@ public class Main {
 	            	}	                
 	            	
 	                // Calculate the average energy of the whole system here
-//	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-//	                prosumer.balanceEnergy(averageEnergy);
+	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+	                prosumer.balanceEnergy(averageEnergy);
 //	                
 //	                // Storages Logic
 //	                storageManager.checkAndDeactivateStorages();
@@ -170,7 +170,7 @@ public class Main {
 //	            storageManager.storeTransaction(transaction);
 	            Day.hours++;
 	        };
-	        taskScheduler.scheduleAtFixedRate(task, 10, 20, TimeUnit.SECONDS);
+	        taskScheduler.scheduleAtFixedRate(task, 0, 10, TimeUnit.SECONDS);
 		};
 	}
 }

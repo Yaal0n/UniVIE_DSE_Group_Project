@@ -22,7 +22,7 @@ public class NetworkScanner implements Runnable{
 	
 	private ExecutorService executor = Executors.newFixedThreadPool(4); 
 
-	private final String IPADRESSMSEXCHANGE = "10.101.101.13";
+	private final String IPADRESSMSEXCHANGE = "10.101.101.17";
 	private final String IPADRESSMSFORECAST = "10.101.101.5";
 	private final String IPADRESSMSPROSUMER = "10.101.101.13";
 	private final String IPADDRESSMSSTORAGE = "10.101.101.13";
