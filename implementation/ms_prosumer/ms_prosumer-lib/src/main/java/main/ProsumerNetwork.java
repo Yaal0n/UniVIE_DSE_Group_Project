@@ -82,7 +82,6 @@ public class ProsumerNetwork implements IProcessRequest {
     public void sendOfferToExchange(float volume, float price, EOffer type) {
         // Use the SenderBroker to send the offer...
     	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new ProsumerOffer(this.prosumer.getId(), price, volume, type), 0, 0);
-//    	ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject(new User("aaa", 12),2.3,"Test");
     	RequestMessage request = new RequestMessage(params, InstanceType.MSExchange); // Inst -> ZielType
     	MSExchangeMethods methodName = MSExchangeMethods.bidsAndAsks;
         request.setMethodName(methodName);
@@ -109,7 +108,7 @@ public class ProsumerNetwork implements IProcessRequest {
         for (Transaction transaction : this.transactions) {
         	
         	// STORAGE
-        	//this.storageManager.storeTransaction(transaction); // NEEDS TO BE CHECKED
+//        	this.storageManager.storeTransaction(transaction); // NEEDS TO BE CHECKED
 
         	Map<String, EOffer> prosumerOffers = transaction.getProsumerOffers();
             float price = transaction.getPrice();
@@ -152,10 +151,13 @@ public class ProsumerNetwork implements IProcessRequest {
 		Set<Transaction> receivedTransactions = null;
 		if(request.getMethodNameProsumer() == MSProsumerMethods.receiveTransaction) {
 			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // list an transactions
-			if (receivedTransactions != null) {
+			if (receivedTransactions != null && this.prosumer.getId().equals("prosumer1")) {
 				for (Transaction transaction : receivedTransactions) {
 					System.out.println(transaction.toString());
 					this.transactions.add(transaction);
+					if (!this.storageManager.getTransactions().contains(transaction)) {
+						this.storageManager.storeTransaction(transaction);
+					}
 				}
 				fulfilTransactions();
 			}

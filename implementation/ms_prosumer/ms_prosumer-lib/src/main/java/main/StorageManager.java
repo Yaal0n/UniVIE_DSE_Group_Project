@@ -34,9 +34,10 @@ public class StorageManager implements Observer {
         this.nextFreePortForReceive = nextFreePortForReceive;
     }
 
-    public void createNewStorage(String storageId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork) {
+    public Storage createNewStorage(String storageId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork) {
         Storage storage = new Storage(storageId, energyAvailable, initialBalance, prosumerNetwork);
         storages.add(storage);
+        return storage;
     }
 
     public Storage getAvailableStorage() {

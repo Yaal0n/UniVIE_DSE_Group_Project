@@ -29,7 +29,7 @@ public class TransactionService extends Observable {
     }
 
     // Get transaction by ID
-    public Transaction getTransactionById(int id) {
+    public Transaction getTransactionById(long id) {
         Optional<Transaction> transaction = this.transactions.stream().filter(t -> t.getTransactionId() == id).findFirst();
         if (!transaction.isPresent()) {
         	LOG.error("GET: No Transaction found with ID {}", id);
@@ -74,7 +74,7 @@ public class TransactionService extends Observable {
     }
 
     // Update transaction
-    public Transaction updateTransaction(int id, Transaction newTransaction) {
+    public Transaction updateTransaction(long id, Transaction newTransaction) {
     	Optional<Transaction> transaction = this.transactions.stream().filter(t -> t.getTransactionId() == id).findFirst();
         if (!transaction.isPresent()) {
         	LOG.error("PUT: No Transaction found with ID {}", id);
@@ -111,7 +111,7 @@ public class TransactionService extends Observable {
     }
 
     // Delete transaction
-    public void deleteTransaction(int id) {        
+    public void deleteTransaction(long id) {        
         boolean deleted = this.transactions.removeIf(t -> t.getTransactionId() == id);;
         if (deleted) {
         	LOG.info("DELETE: Transaction with ID {} was deleted", id);
