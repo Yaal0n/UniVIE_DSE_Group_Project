@@ -74,14 +74,10 @@ public class RequestorCoordinator implements Runnable{
 	public void run() {
 		new Thread(this.keeper).start();
 		new Thread(this.netScanner).start();
-//		System.out.println("Requestor started");
 		
 		while(!isClosed()) {
-//			System.out.println(this.serviceRegister); //
 			if(!this.toDo.isEmpty()) {
-//				System.out.println(this.serviceRegister); //
 				InvocationData newInvoc = toDo.poll();
-//				System.out.println(newInvoc.getRequest());
 				
 				LinkedList<InstanceInfo> destinationInstances = getAllInstancesforBroadCasting(newInvoc.getRequest());
 
@@ -141,5 +137,9 @@ public class RequestorCoordinator implements Runnable{
 				return true;
 		}
 		return false;
+	}
+
+	public boolean checkIfSpecificInstanceIsOnline(String instanceID) {
+		return this.serviceRegister.containsKey(instanceID);
 	}
 }

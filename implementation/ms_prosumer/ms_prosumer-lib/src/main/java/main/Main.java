@@ -128,33 +128,33 @@ public class Main {
 	        	System.out.println(Day.hours);
 	            for (Prosumer prosumer : prosumers) {
 	            	// REST TEST
-	            	System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
+	            	//System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
 	            	
-//	            	for (Consumer consumer : prosumer.getConsumers()) {
-//	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
-//	            			consumer.consumeEnergy();
-//	            		}
-//	            		consumer.consumeEnergy();
-//	            	}
-//	            	
-//	            	for (Producer producer : prosumer.getProducers()) {
-//	            		producer.produceEnergy();
-//	            	}	                
-//	            	
-//	                // Calculate the average energy of the whole system here
-//	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-//	                prosumer.balanceEnergy(averageEnergy);
-//	                
-//	                // Storages Logic
-//	                storageManager.checkAndDeactivateStorages();
-//	            	Storage storage = storageManager.getAvailableStorage();
-//	            	storage.balanceEnergy(averageEnergy);
+	            	for (Consumer consumer : prosumer.getConsumers()) {
+	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
+	            			consumer.consumeEnergy();
+	            		}
+	            		consumer.consumeEnergy();
+	            	}
+	            	
+	            	for (Producer producer : prosumer.getProducers()) {
+	            		producer.produceEnergy();
+	            	}	                
+	            	
+	                // Calculate the average energy of the whole system here
+	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+	                prosumer.balanceEnergy(averageEnergy);
+	                
+	                // Storages Logic
+	                storageManager.checkAndDeactivateStorages();
+	            	Storage storage = storageManager.getAvailableStorage();
+	            	storage.balanceEnergy(averageEnergy);
 	            }
 	            scheduler.scheduleSpecialConsumers();
 	            
 	            
 	            // TEST STORAGE
-	            System.out.println(storageManager.toString());
+	            //System.out.println(storageManager.toString());
 	            
 	            // Define some example data
 //	            int transactionId = 1;

@@ -6,7 +6,6 @@ import java.io.Serializable;
 
 public class InstanceInfo implements Serializable {
 	
-	private static final long serialVersionUID = 1L;
 	private InstanceType type;
 	private int port;
 	private String ip;
