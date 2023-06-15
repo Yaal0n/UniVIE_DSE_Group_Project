@@ -34,8 +34,8 @@ public class Main {
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
-//	    	String ipAddress = "localhost";
-	    	String ipAddress = "10.101.101.13";
+	    	String ipAddress = "localhost";
+//	    	String ipAddress = "10.101.101.13";
 	    	
 	    	// FOR STORAGES
 	    	StorageManager storageManager = new StorageManager(transactionService, 1000.0f, 3600000L); // 1000 kWh and 1 hour
@@ -58,7 +58,7 @@ public class Main {
 	                
 	            	Storage storage = storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
 	            	prosumerNetwork.setStorageManager(storageManager);
-	            	prosumerNetwork.setProsumer(storage);
+	            	prosumerNetwork.setProsumer((Prosumer) storage);
 	            	prosumerNetwork.setCommunicationFramework();
 	            	i++;
 	            }

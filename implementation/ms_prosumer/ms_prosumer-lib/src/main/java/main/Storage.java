@@ -49,6 +49,8 @@ public class Storage extends Prosumer {
 	        // The storage will buy energy for a high price
 	        float buyingPrice = determineBuyingPrice();
 	        
+	        System.out.println("Buying Price For Storage: " + buyingPrice);
+	        
 	        // Buy only the deficient energy
 	        buyEnergy(-energyDifference, buyingPrice);
 	    }
@@ -60,13 +62,15 @@ public class Storage extends Prosumer {
     }
 
     private float determineBuyingPrice() {
+    	
+    	System.out.println("SUPER PRICE PER UNIT: " + super.calculatePriceForEnergyUnit() + " FACTOR: " + BUYING_PRICE_FACTOR);
         // Determine buying price as a fraction of the base energy price
         return super.calculatePriceForEnergyUnit() * BUYING_PRICE_FACTOR;
     }
 	
 	@Override
     public void buyEnergy(float volume, float price) { // REFACTOR
-		System.out.println("STORAGE " + this.prosumerId + " TRIES TO BUY");
+		System.out.println("STORAGE " + this.prosumerId + " TRIES TO BUY " + volume + " ENERGY FOR " + price);
         if (this.getEnergyAvailable() + volume <= this.capacity) {
         	System.out.println("STORAGE " + this.prosumerId + " HAS BOUGHT");
             super.buyEnergy(volume, price);
