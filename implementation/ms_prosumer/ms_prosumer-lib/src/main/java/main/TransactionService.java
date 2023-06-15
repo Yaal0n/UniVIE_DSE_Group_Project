@@ -43,7 +43,9 @@ public class TransactionService extends Observable {
                 return newTransaction;
             }
         }
-        return null;
+        this.transactions.add(newTransaction);
+        notifyObservers();
+        return newTransaction;
     }
 
     // Delete transaction

@@ -49,7 +49,9 @@ public class ProducerService extends Observable {
                 return newProducer;
             }
         }
-        return null;
+        this.producers.add(newProducer);
+        notifyObservers();
+        return newProducer;
     }
 
     // Delete producer
