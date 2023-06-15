@@ -36,7 +36,6 @@ public class Storage extends Prosumer {
 	@Override
 	public void balanceEnergy(float averageEnergy) {
 		float energyDifference = getEnergyAvailable() - averageEnergy;
-		System.out.println("Storage " + this.prosumerId + ". ener differ = " + energyDifference);
 		
 		if (energyDifference > 0) {
 	        // The storage will sell energy for a low price
@@ -62,17 +61,13 @@ public class Storage extends Prosumer {
     }
 
     private float determineBuyingPrice() {
-    	
-    	System.out.println("SUPER PRICE PER UNIT: " + super.calculatePriceForEnergyUnit() + " FACTOR: " + BUYING_PRICE_FACTOR);
         // Determine buying price as a fraction of the base energy price
         return super.calculatePriceForEnergyUnit() * BUYING_PRICE_FACTOR;
     }
 	
 	@Override
     public void buyEnergy(float volume, float price) { // REFACTOR
-		System.out.println("STORAGE " + this.prosumerId + " TRIES TO BUY " + volume + " ENERGY FOR " + price);
         if (this.getEnergyAvailable() + volume <= this.capacity) {
-        	System.out.println("STORAGE " + this.prosumerId + " HAS BOUGHT");
             super.buyEnergy(volume, price);
             this.lastActiveTime = Instant.now();
         }
@@ -80,10 +75,8 @@ public class Storage extends Prosumer {
 	
 	@Override
     public void sellEnergy(float volume, float price) { // REFACTOR
-		System.out.println("STORAGE " + this.prosumerId + " TRIES TO SELL");
         if (this.getEnergyAvailable() - volume >= 0) {
             super.sellEnergy(volume, price);
-            System.out.println("STORAGE " + this.prosumerId + " HAS SOLD");
             this.lastActiveTime = Instant.now();
         }
     }
