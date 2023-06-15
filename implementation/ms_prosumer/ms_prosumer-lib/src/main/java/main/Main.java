@@ -34,6 +34,7 @@ public class Main {
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
+	    	String ipAddress = "localhost";
 	    	
 	    	// FOR STORAGES
 	    	StorageManager storageManager = new StorageManager(transactionService, 1000.0f, 3600000L); // 1000 kWh and 1 hour
@@ -48,7 +49,6 @@ public class Main {
 	            	String storageId = props.getProperty("storage" + i + ".id");
 	                float energyAvailable = Float.parseFloat(props.getProperty("storage" + i + ".energyAvailable"));
 	                float initialBalance = Float.parseFloat(props.getProperty("storage" + i + ".initialBalance"));
-	                String ipAddress = props.getProperty("storage" + i + ".ipAddress");
 	                int sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
 	                int recievePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
 	                
@@ -93,7 +93,6 @@ public class Main {
 	                
 	                consumerService.addAllConsumers(consumers);
 	                
-	                String ipAddress = props.getProperty("prosumer" + i + ".ipAddress");
 	                int sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
 	                int recievePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
 	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
@@ -116,9 +115,7 @@ public class Main {
 	            ex.printStackTrace();
 	        }
 	    	System.out.println("Setting are read!");
-	    	
-	    	// TEST
-	    	// Thread.sleep(5000);
+	    
 	    	
 	    	EnergyCommunity.prosumers = prosumers;
 	    	Scheduler scheduler = new Scheduler.Builder()
@@ -178,7 +175,7 @@ public class Main {
 	            storageManager.storeTransaction(transaction);
 	            Day.hours++;
 	        };
-	        taskScheduler.scheduleAtFixedRate(task, 10, 30, TimeUnit.SECONDS);
+	        taskScheduler.scheduleAtFixedRate(task, 0, 10, TimeUnit.SECONDS);
 		};
 	}
 }

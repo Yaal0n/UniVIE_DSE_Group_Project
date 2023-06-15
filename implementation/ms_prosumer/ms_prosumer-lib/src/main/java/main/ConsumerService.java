@@ -50,7 +50,9 @@ public class ConsumerService extends Observable {
                 return newConsumer;
             }
         }
-        return null;
+        this.consumers.add(newConsumer);
+        notifyObservers();
+        return newConsumer;
     }
 
     // Delete consumer

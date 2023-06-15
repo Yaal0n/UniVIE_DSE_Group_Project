@@ -1,5 +1,7 @@
 package main;
 
+import java.util.Objects;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -54,4 +56,25 @@ public class Consumer {
 		return "Consumer [comsumerId=" + consumerId + "]";
 	}
 
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(consumerId, consumingHours, prosumerId, type);
+	}
+
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Consumer other = (Consumer) obj;
+		return Objects.equals(consumerId, other.consumerId) && consumingHours == other.consumingHours
+				&& Objects.equals(prosumerId, other.prosumerId) && type == other.type;
+	}
+
+	
 }

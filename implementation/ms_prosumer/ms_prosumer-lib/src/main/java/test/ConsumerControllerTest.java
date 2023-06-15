@@ -67,7 +67,64 @@ class ConsumerControllerTest {
     
     // Florian
     
-    // ...
+    @Test
+    void givenNoUserWithIDisCreated_MakeUPDATERequest_NewUserWithGivenAttributesIsCreated() {
+    	//arrange
+    	Consumer consumerToUpdate = new Consumer("prosumer1", "consumerTEST", EPredictionType.HEATING, 4);
+
+    	String consumerIDToUpdate = "consumerTEST";
+    	HttpEntity<Consumer> requestEntity = new HttpEntity<>(consumerToUpdate);
+
+    	//act
+    	
+    	ResponseEntity<Void> response = restTemplate.exchange(
+    	        baseUrl + "/" + consumerIDToUpdate,
+    	        HttpMethod.PUT,
+    	        requestEntity,
+    	        Void.class
+    	);
+    	
+    	//assert
+    	
+    	 ResponseEntity<Consumer> responseGet = restTemplate.exchange(
+                 baseUrl + "/" + consumerIDToUpdate, 
+                 HttpMethod.GET, 
+                 null, 
+                 Consumer.class
+          );
+    	
+         assertEquals(responseGet.getBody(), consumerToUpdate);
+    }
+    
+    @Test
+    void givenUserWithIDisAlreadyCreated_MakeUPDATERequest_UpdatedUserWithGivenAttributesIsCreated() {
+    	//arrange
+    	
+    	Consumer consumerToUpdate = new Consumer("prosumer1", "consumerTEST", EPredictionType.HOUSEAPPLIANCE, 420);
+
+    	String consumerIDToUpdate = "consumerTEST";
+    	HttpHeaders headers = new HttpHeaders();
+    	HttpEntity<Consumer> requestEntity = new HttpEntity<>(consumerToUpdate, headers);
+    	
+    	
+    	//act
+    	ResponseEntity<Void> response = restTemplate.exchange(
+    	        baseUrl + "/" + consumerIDToUpdate,
+    	        HttpMethod.PUT,
+    	        requestEntity,
+    	        Void.class
+    	);
+    	
+    	ResponseEntity<Consumer> responseGet = restTemplate.exchange(
+                baseUrl + "/" + consumerIDToUpdate, 
+                HttpMethod.GET, 
+                null, 
+                Consumer.class
+         );
+    	
+    	//assert
+        assertEquals(responseGet.getBody(), consumerToUpdate);
+    }
     
     // Kili
     
