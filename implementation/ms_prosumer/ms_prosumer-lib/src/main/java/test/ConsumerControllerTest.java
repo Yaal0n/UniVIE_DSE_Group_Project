@@ -62,7 +62,7 @@ class ConsumerControllerTest {
                 null, 
                 Consumer.class);
         });
-        assertEquals("400 : \"No Consumer found with ID: " + consumerIdToDelete + "\"", exception.getMessage());
+        assertEquals("400 : \"No Consumer found with ID " + consumerIdToDelete + "\"", exception.getMessage());
     }
     
     // Florian

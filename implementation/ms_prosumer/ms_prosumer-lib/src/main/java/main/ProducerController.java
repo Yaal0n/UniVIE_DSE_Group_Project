@@ -8,10 +8,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 @RestController
@@ -47,8 +49,13 @@ public class ProducerController {
 
     // Delete producer
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProducer(@PathVariable String id) {
+    public ResponseEntity<String> deleteProducer(@PathVariable String id) {
         producerService.deleteProducer(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok("Producer with ID " + id + " was successfully deleted.");
+    }
+    
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 }

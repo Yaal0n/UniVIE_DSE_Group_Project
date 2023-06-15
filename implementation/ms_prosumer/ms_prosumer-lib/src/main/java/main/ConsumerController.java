@@ -32,12 +32,7 @@ public class ConsumerController {
     // Get Consumer by ID
     @GetMapping("/{id}")
     public ResponseEntity<Consumer> getConsumerById(@PathVariable String id) {
-        Consumer consumer = consumerService.getConsumerById(id);
-        if (consumer != null) {
-            return ResponseEntity.ok(consumer);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+        return ResponseEntity.ok(consumerService.getConsumerById(id));
     }
 
 
@@ -45,11 +40,6 @@ public class ConsumerController {
     @PostMapping
     public ResponseEntity<Consumer> createConsumer(@RequestBody Consumer consumer) {
         return ResponseEntity.ok(consumerService.createConsumer(consumer));
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 
     // Update Consumer
@@ -63,6 +53,11 @@ public class ConsumerController {
     public ResponseEntity<String> deleteConsumer(@PathVariable String id) {
         consumerService.deleteConsumer(id);
         return ResponseEntity.ok("Consumer with ID " + id + " was successfully deleted.");
+    }
+    
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 }
 

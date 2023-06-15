@@ -31,13 +31,6 @@ public class ConsumerService extends Observable {
     	}
         return consumersByProsumerId;
     }
-
-
- // Get consumer by ID
-//    public Consumer getConsumerById(String id) {
-//        Optional<Consumer> consumer = this.consumers.stream().filter(p -> p.getConsumerId().equals(id)).findFirst();
-//        return consumer.orElseThrow(() -> new IllegalArgumentException("No Consumer found with ID: " + id));
-//    }
     
     public Consumer getConsumerById(String id) {
         Optional<Consumer> consumer = this.consumers.stream().filter(p -> p.getConsumerId().equals(id)).findFirst();
