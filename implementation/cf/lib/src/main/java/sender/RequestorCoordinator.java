@@ -82,7 +82,6 @@ public class RequestorCoordinator implements Runnable{
 
 		
 		while(!isClosed()) {
-			System.out.println(this.serviceRegister); //
 			if(!this.toDo.isEmpty()) {
 
 				InvocationData newInvoc = toDo.poll();
