@@ -41,7 +41,6 @@ public class MsExchange {
 			InputStream input = getClass().getResourceAsStream("/config.properties");
 			properties.load(input);
 		} catch (IOException | NumberFormatException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 
@@ -60,9 +59,8 @@ public class MsExchange {
 		networkHandler = new ExchangeNetwork(port, portForSender);
 
 		while (true) {
-			System.out.println("---------------New Slot start------------");
+			System.out.println(port + ": New Slot started...");
 			setTime();
-			// System.out.println("Port: " + port);
 			maxAmountOfAsksPerSlot = Integer.parseInt(properties.getProperty("maxAmountOfAsksPerSlot"));
 			maxAmountOfBidsPerSlot = Integer.parseInt(properties.getProperty("maxAmountOfBidsPerSlot"));
 
@@ -72,9 +70,9 @@ public class MsExchange {
 			executorServiceForRunningSlots = Executors.newFixedThreadPool(slotAmount);
 
 			logger.info("slotLenght: " + slotLenght);
-			logger.info("slotAmount" + slotAmount);
-			logger.info("maxAmountOfAsksInOneInstance" + maxAmountOfAsksPerSlot);
-			logger.info("maxAmountOfBidsInOneInstance" + maxAmountOfBidsPerSlot);
+			logger.info("slotAmount: " + slotAmount);
+			logger.info("maxAmountOfAsksInOneInstance: " + maxAmountOfAsksPerSlot);
+			logger.info("maxAmountOfBidsInOneInstance: " + maxAmountOfBidsPerSlot);
 
 			initializeNewSlots();
 
@@ -86,16 +84,13 @@ public class MsExchange {
 			executorServiceForRunningSlots.shutdown();
 
 			while (!executorServiceForRunningSlots.isTerminated()) {
-				// Wait until Slots are finished
 			}
-			System.out.println("Habe Fertig!!");
-			if (port != 5000)
+
+			networkHandler.setAllowedToCreateNewInstance(true);
+			System.out.println(port + ": Ms Slot finished");
+			if (port != 5000) // -> Ich terminiere die Instanz, sobalb die Slots fertig sind und die
+								// Transaktionen verschickt wurden
 				NewMsInstance.terminateInstance();
-			/*
-			 * if (CheckIfInstanceHasToTerminate.checkifSlotsWereEmpty() && port != 5000) {
-			 * NewMsInstance.terminateInstance();
-			 * networkHandler.setNewInstanceCreated(false); }
-			 */
 		}
 	}
 
@@ -109,12 +104,7 @@ public class MsExchange {
 	private void setTime() {
 		LocalTime currentTime = LocalTime.now();
 		logger.info("Current Time: " + currentTime);
-		if (currentTime.isAfter(LocalTime.of(8, 0)) && currentTime.isBefore(LocalTime.of(23, 59))) {
-			slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtDay"));
-			slotAmount = Integer.parseInt(properties.getProperty("slotsAtDay"));
-		} else {
-			slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtDay"));
-			slotAmount = Integer.parseInt(properties.getProperty("slotsAtDay"));
-		}
+		slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtDay"));
+		slotAmount = Integer.parseInt(properties.getProperty("slotsAtDay"));
 	}
 }

@@ -28,8 +28,8 @@ public class Slot implements Runnable {
 		long startTime = System.currentTimeMillis();
 		boolean isSlotOpen = true;
 		while (isSlotOpen) {
-			// Wait for ProsumerOffer Until Time Ends
-			if (System.currentTimeMillis() - startTime >= 120 * 1000) { // + 3 * 60
+			// Wait until Time Ends
+			if (System.currentTimeMillis() - startTime >= slotDurationInHours * 1000) {
 				isSlotOpen = false;
 				logger.info("Slot Concluded...");
 				Set<Transaction> transactions = auction.close();

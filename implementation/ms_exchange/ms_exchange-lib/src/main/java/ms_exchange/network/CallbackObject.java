@@ -5,11 +5,11 @@ import java.util.HashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import cf.Callback;
-import cf.ResponseMessage;
+import messages.ResponseMessage;
+import sender.Callback;
 
 public class CallbackObject implements Callback {
-	private HashMap<String, ResponseMessage> response;
+	private HashMap<String, ResponseMessage<?>> response;
 
 	private static Logger logger = LoggerFactory.getLogger(CallbackObject.class);
 
@@ -18,7 +18,7 @@ public class CallbackObject implements Callback {
 	}
 
 	@Override
-	public void setResponses(HashMap<String, ResponseMessage> response) {
+	public void setResponses(HashMap<String, ResponseMessage<?>> response) {
 		this.response = response;
 	}
 
@@ -31,5 +31,4 @@ public class CallbackObject implements Callback {
 	public void onError() {
 		logger.error("Callback: Error!!");
 	}
-
 }

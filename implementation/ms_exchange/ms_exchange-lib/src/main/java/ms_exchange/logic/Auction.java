@@ -16,7 +16,6 @@ import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 public class Auction {
 	private List<ProsumerOffer> bids = new ArrayList<>();
 	private List<ProsumerOffer> asks = new ArrayList<>();
-	private boolean OfferDelivered = false;
 
 	private static Logger logger = LoggerFactory.getLogger(Auction.class);
 
@@ -35,38 +34,8 @@ public class Auction {
 			throw new EOfferTypeIsWrongCheckedException("EOfferTypeIsWrong!");
 	}
 
-	public boolean isOfferDelivered() {
-		return OfferDelivered;
-	}
-
-	public void setOfferDelivered(boolean offerDelivered) {
-		OfferDelivered = offerDelivered;
-	}
-
-	public List<ProsumerOffer> getBids() {
-		return bids;
-	}
-
-	public void setBids(List<ProsumerOffer> bids) {
-		this.bids = bids;
-	}
-
-	public List<ProsumerOffer> getAsks() {
-		return asks;
-	}
-
-	public void setAsks(List<ProsumerOffer> asks) {
-		this.asks = asks;
-	}
-
 	public boolean isAuctionFull() {
 		if (bids.size() >= 10 || asks.size() >= 10)
-			return true;
-		return false;
-	}
-
-	public boolean isAuctionEmpty() {
-		if (bids.size() <= 0 && asks.size() <= 0)
 			return true;
 		return false;
 	}
