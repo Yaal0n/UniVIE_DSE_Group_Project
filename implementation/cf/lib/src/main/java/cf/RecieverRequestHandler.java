@@ -5,6 +5,8 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.util.Map;
 
+import models.InstanceInfo;
+
 public class RecieverRequestHandler implements Runnable {
 	private Invoker invoker;
 	private DatagramPacket currentPacket;

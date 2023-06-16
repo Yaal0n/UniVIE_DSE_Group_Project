@@ -10,6 +10,9 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import models.InstanceInfo;
+import models.InvocationData;
+
 public class Requestor implements Runnable {
 	private InvocationData invocData;
 	private InstanceInfo senderInfo;

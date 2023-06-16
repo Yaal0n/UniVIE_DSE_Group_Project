@@ -1,5 +1,7 @@
 package cf;
 
+import models.InstanceInfo;
+
 public class RecieverBroker {
 	private int port;
 	private String ipAdress;

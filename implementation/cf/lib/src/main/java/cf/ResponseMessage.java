@@ -3,6 +3,8 @@ package cf;
 import java.io.Serializable;
 import java.util.Objects;
 
+import models.InstanceInfo;
+
 public class ResponseMessage <T> implements Serializable{
 	private static final long serialVersionUID = 1L;
 	private T result;

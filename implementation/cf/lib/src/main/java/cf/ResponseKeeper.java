@@ -5,6 +5,8 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.util.Map;
 
+import models.InstanceInfo;
+
 public class ResponseKeeper implements Runnable{
 	private Map<String, ResponseMessage<?>> responseMap;
 	private Map<String,InstanceInfo> serviceRegister;

@@ -2,6 +2,8 @@ package cf;
 
 import java.util.HashMap;
 
+import models.InstanceInfo;
+
 
 
 

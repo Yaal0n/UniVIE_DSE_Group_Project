@@ -1,4 +1,7 @@
-package cf;
+package models;
+
+import cf.Callback;
+import cf.RequestMessage;
 
 public class InvocationData {
 	

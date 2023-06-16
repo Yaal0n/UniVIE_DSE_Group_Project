@@ -15,6 +15,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import cf.UUIDGenerator;
+import models.InstanceInfo;
+import models.InvocationData;
 
 public class RequestorCoordinator implements Runnable{
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 

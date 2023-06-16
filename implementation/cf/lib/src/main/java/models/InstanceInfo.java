@@ -1,8 +1,10 @@
 
-package cf;
+package models;
 
 
 import java.io.Serializable;
+
+import cf.InstanceType;
 
 public class InstanceInfo implements Serializable {
 	

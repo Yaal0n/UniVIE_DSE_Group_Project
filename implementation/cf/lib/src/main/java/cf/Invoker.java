@@ -6,6 +6,8 @@ import java.net.DatagramPacket;
 import java.net.InetAddress;
 import java.util.Map;
 
+import models.InstanceInfo;
+
 
 public class Invoker <T>{
 	private IProcessRequest<?> remoteObject;
@@ -18,6 +20,7 @@ public class Invoker <T>{
 		this.alreadyRecieved = allUUIDS;
 	}
 	
+
 	public DatagramPacket invoke(byte[] data, Object lock) {
 		ResponseMessage<T> response = new ResponseMessage<T>(null,null);
 		DatagramPacket packet = null;
