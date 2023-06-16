@@ -31,6 +31,7 @@ public class Main {
 		return args -> {
 	    	List<Prosumer> prosumers = new ArrayList<>();
 	    	List<Consumer> specialConsumers = new ArrayList<>();
+	    	EnergyCommunity.prosumers = new ArrayList<>();
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
@@ -58,8 +59,9 @@ public class Main {
 	                
 	            	Storage storage = storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
 	            	prosumerNetwork.setStorageManager(storageManager);
-	            	prosumerNetwork.setProsumer((Prosumer) storage); // VIELLEICHT RAUSSCHMEISSEN
+	            	prosumerNetwork.setProsumer(storage);
 	            	prosumerNetwork.setCommunicationFramework();
+	            	EnergyCommunity.prosumers.add(storage);
 	            	i++;
 	            }
 	            
@@ -117,7 +119,7 @@ public class Main {
 	    	System.out.println("Setting are read!");
 	    
 	    	
-	    	EnergyCommunity.prosumers = prosumers;
+	    	EnergyCommunity.prosumers.addAll(prosumers);
 	    	Scheduler scheduler = new Scheduler.Builder()
 	    	        .setSpecialConsumers(specialConsumers)
 	    	        .enableConsumeWhenPriceLow()
