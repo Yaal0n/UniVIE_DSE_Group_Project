@@ -2,15 +2,17 @@ package cf;
 
 import java.util.HashMap;
 
-public class CommunicationFramework  <T>{
+import models.InstanceInfo;
+import models.InstanceType;
+import reciever.RecieverBroker;
+import sender.SenderBroker;
+
+
+
+
+public class CommunicationFramework {
 	private static CommunicationFramework instance = null;
 	private HashMap<String,InstanceInfo> register = null;
-	private NetworkScanner scanner = null;
-	
-	private CommunicationFramework() {
-		
-	}
-	
 	
 	public RecieverBroker createRecieverBroker(int port,String ipAdress,String instanceID,InstanceType msType) {
 		return new RecieverBroker(port,ipAdress,msType,instanceID);
@@ -29,8 +31,6 @@ public class CommunicationFramework  <T>{
 		return instance;
 	}
 	
-	private void startScanning() {
-		
-	}
-	
 }
+
+
