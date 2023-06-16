@@ -1,8 +1,10 @@
-package cf;
+package messages;
 
 import java.io.Serializable;
 import java.util.Objects;
 
+import messageEnums.DiscoveryStatus;
+import messageEnums.ErrorCode;
 import models.InstanceInfo;
 
 public class ResponseMessage <T> implements Serializable{

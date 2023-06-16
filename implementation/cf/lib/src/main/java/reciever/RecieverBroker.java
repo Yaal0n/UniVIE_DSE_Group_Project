@@ -1,6 +1,8 @@
-package cf;
+package reciever;
 
 import models.InstanceInfo;
+import models.InstanceType;
+
 
 public class RecieverBroker {
 	private int port;

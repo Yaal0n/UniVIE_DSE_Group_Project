@@ -1,4 +1,4 @@
-package cf;
+package sender;
 
 import java.io.IOException;
 import java.net.DatagramPacket;

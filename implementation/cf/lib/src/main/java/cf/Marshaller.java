@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
+import messages.RequestMessage;
+import messages.ResponseMessage;
+
 
 public class Marshaller {
 	

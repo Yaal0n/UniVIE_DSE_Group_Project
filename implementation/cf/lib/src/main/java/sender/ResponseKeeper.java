@@ -1,10 +1,13 @@
-package cf;
+package sender;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.util.Map;
 
+import cf.Marshaller;
+import messageEnums.DiscoveryStatus;
+import messages.ResponseMessage;
 import models.InstanceInfo;
 
 public class ResponseKeeper implements Runnable{

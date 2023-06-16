@@ -1,7 +1,7 @@
 package models;
 
-import cf.Callback;
-import cf.RequestMessage;
+import messages.RequestMessage;
+import sender.Callback;
 
 public class InvocationData {
 	

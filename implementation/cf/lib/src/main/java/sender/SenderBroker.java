@@ -1,8 +1,10 @@
-package cf;
+package sender;
 
 import java.util.HashMap;
 
+import messages.RequestMessage;
 import models.InstanceInfo;
+import models.InstanceType;
 import models.InvocationData;
 
 public class SenderBroker {
