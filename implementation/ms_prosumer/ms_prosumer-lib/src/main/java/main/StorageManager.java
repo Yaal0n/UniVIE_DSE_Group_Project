@@ -42,7 +42,7 @@ public class StorageManager implements Observer {
 
     public Storage getAvailableStorage() {
         for (Storage storage : storages) {
-            if (storage.getEnergyAvailable() < capacity && storage.isActive()) {
+            if (storage.getEnergyAvailable() < capacity * 0.9 && storage.isActive()) {
                 return storage;
             }
         }

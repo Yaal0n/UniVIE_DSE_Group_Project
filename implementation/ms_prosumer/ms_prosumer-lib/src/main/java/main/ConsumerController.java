@@ -35,7 +35,6 @@ public class ConsumerController {
         return ResponseEntity.ok(consumerService.getConsumerById(id));
     }
 
-
     // Create new Consumer
     @PostMapping
     public ResponseEntity<Consumer> createConsumer(@RequestBody Consumer consumer) {

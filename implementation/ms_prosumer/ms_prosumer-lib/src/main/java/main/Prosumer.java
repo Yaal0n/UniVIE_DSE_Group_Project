@@ -52,7 +52,7 @@ public class Prosumer implements Observer {
 	}
 	
 	public void sendRequestToForecast(Consumer consumer) {
-		this.prosumerNetwork.getForecast(consumer.getType(), consumer.getConsumerId()); // consumer here
+		this.prosumerNetwork.getForecast(consumer.getType(), consumer.getConsumerId()); // consume here
 	}
 	
 	public void sendRequestToForecast(Producer producer) {
@@ -65,15 +65,11 @@ public class Prosumer implements Observer {
 	        float surplus = this.energyAvailable - averageEnergy;
 	        float price = calculatePriceForEnergyUnit();
 	        sellEnergy(surplus, price);
-	        //System.out.println("Prosumer " + this.prosumerId + " has send a sell request of " + surplus + " amount of surplus energy for " + price + " euro");
-	        // System.out.println("Prosumer " + this.prosumerId + " has sold " + surplus + " amount of surplus energy for " + price + " euro");
 	    } else if (this.energyAvailable < averageEnergy) {
 	        // Prosumer lacks energy, buy the needed amount
 	        float needed = averageEnergy - this.energyAvailable;
 	        float price = calculatePriceForEnergyUnit();
 	        buyEnergy(needed, price);
-	        //System.out.println("Prosumer " + this.prosumerId + " has send a buy request of " + needed + " amount of needed energy for " + price + " euro");
-	        // System.out.println("Prosumer " + this.prosumerId + " has bought " + needed + " amount of needed energy for " + price + " euro");
 	    }
 	    // If energyAvailable == averageEnergy, Prosumer already has balanced energy
 	}
@@ -84,7 +80,7 @@ public class Prosumer implements Observer {
 			ratio = EnergyCommunity.calculateAverageEnergy() / this.energyAvailable;
 		}
 		
-	    // Modify the base energy price based on the ratio
+	    // Base energy price based on the ratio
 	    float price = ENERGY_PRICE * ratio;
 	    return price;
 	}
@@ -93,22 +89,12 @@ public class Prosumer implements Observer {
 	    if (this.wallet.getBalance() >= volume * price) { // Ensure the Prosumer has enough money
 	        this.prosumerNetwork.sendOfferToExchange(volume, price * volume, EOffer.Bid);
 	    }
-	    
-	    
-	    // After successful transaction:
-//        wallet.changeBalance(-volume * price);
-//	    energyAvailable += volume;
 	}
 	
 	public void sellEnergy(float volume, float price) {
 	    if (this.energyAvailable >= volume) { // Ensure the Prosumer has enough energy
 	        this.prosumerNetwork.sendOfferToExchange(volume, price * volume, EOffer.Ask);
 	    }
-	    
-	    
-	    // After successful transaction:
-//	    wallet.changeBalance(volume * price);
-//        energyAvailable -= volume;
 	}
 	
 	public float getEnergyAvailable() {
