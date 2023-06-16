@@ -11,13 +11,19 @@ public class NewMsInstance {
 
 	private static Logger logger = LoggerFactory.getLogger(NewMsInstance.class);
 
+	private static boolean terminateFlag = false;
+
 	public static void startNewInstance(int port, int portForReceiver) {
 		Runnable newProcess = () -> {
 
 			String javaPath = "C:\\Program Files\\Java\\jdk-17.0.1\\bin\\javaw.exe";
 
 			// Pfad zur Jar-Datei des Microservices
-			String microserviceJarPath = "C:\\Users\\kilia\\git\\DSE_Team_101\\implementation\\ms_exchange\\ms_exchange-lib\\build\\libs\\ms_exchange-lib.jar";
+			// String microserviceJarPath =
+			// "C:\\Users\\kilia\\git\\DSE_Team_101\\implementation\\ms_exchange\\ms_exchange-lib\\build\\libs\\ms_exchange-lib.jar";
+			// String microserviceJarPath =
+			// Paths.get("ms_exchange-lib/build/libs/ms_exchange-lib.jar").toString();
+			String microserviceJarPath = "build/libs/ms_exchange-lib.jar";
 
 			// Verzeichnis, in dem der neue Prozess ausgefhrt werden soll
 			// String workingDirectory = "C:\\Users\\kilia\\Desktop";
@@ -27,7 +33,7 @@ public class NewMsInstance {
 
 			try {
 				// Erstellen des ProcessBuilder fr den Java-Befehl
-				ProcessBuilder processBuilder = new ProcessBuilder(javaPath, "-jar", microserviceJarPath,
+				ProcessBuilder processBuilder = new ProcessBuilder("java", "-jar", microserviceJarPath,
 						String.valueOf(port), String.valueOf(portForReceiver));
 				// ProcessBuilder processBuilder = new ProcessBuilder("notepad.exe",
 				// "test.txt");
@@ -37,6 +43,10 @@ public class NewMsInstance {
 
 				// Setzen des Arbeitsverzeichnisses
 				// processBuilder.directory(new File("C:\\Users\\kilia\\OneDrive\\Desktop"));
+
+				// Umleitung der Ausgabe des neuen Prozesses
+				// processBuilder.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+
 				logger.info("Command Executed: " + processBuilder.command());
 
 				// Starten des neuen Prozesses
@@ -47,18 +57,36 @@ public class NewMsInstance {
 				// processBuilder.redirectErrorStream();
 
 				// Lesen und berprfen Sie die Ausgabe des Prozesses
+
 				BufferedReader reader = new BufferedReader(
 						new InputStreamReader(microserviceInstance.getInputStream()));
 				String line;
 				while ((line = reader.readLine()) != null) {
-					logger.info("Everything from Instance " + port + ": " + line);
+					System.out.println("Everything from Instance " + port + ": " + line);
 				}
+
+				synchronized (NewMsInstance.class) {
+					while (!terminateFlag) {
+						try {
+							System.out.println("HEYYY");
+							NewMsInstance.class.wait();
+						} catch (InterruptedException e) {
+							e.printStackTrace();
+						}
+					}
+				}
+
 				int exitCode = microserviceInstance.waitFor();
 				if (exitCode == 0) {
+					System.out.println("Instance TErminiert!!!");
 					logger.info("Instance terminated successfully!");
 				} else {
 					logger.warn("Filed to terminate Instance!");
 				}
+
+				// Instanz wurde terminiert
+				logger.info("Instance terminated");
+				System.out.println("Ich bin hier!!");
 			} catch (IOException | InterruptedException e) {
 				e.printStackTrace();
 			}
@@ -68,7 +96,14 @@ public class NewMsInstance {
 	}
 
 	public static void terminateInstance() {
-		logger.info("Instance Terminated...");
-		System.exit(0); // successful termination
+		System.out.println("Instance TErminiert!!...");
+		System.exit(0);
+		synchronized (NewMsInstance.class) {
+			terminateFlag = true;
+			System.out.println("SUII!!");
+			NewMsInstance.class.notifyAll();
+		}
+		System.out.println("Instance TErminiert!!...");
+		logger.info("Instance Termination Requested...");
 	}
 }

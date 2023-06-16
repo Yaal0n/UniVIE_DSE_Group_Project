@@ -62,7 +62,7 @@ public class MsExchange {
 		while (true) {
 			System.out.println("---------------New Slot start------------");
 			setTime();
-
+			// System.out.println("Port: " + port);
 			maxAmountOfAsksPerSlot = Integer.parseInt(properties.getProperty("maxAmountOfAsksPerSlot"));
 			maxAmountOfBidsPerSlot = Integer.parseInt(properties.getProperty("maxAmountOfBidsPerSlot"));
 
@@ -88,7 +88,7 @@ public class MsExchange {
 			while (!executorServiceForRunningSlots.isTerminated()) {
 				// Wait until Slots are finished
 			}
-
+			System.out.println("Habe Fertig!!");
 			if (port != 5000)
 				NewMsInstance.terminateInstance();
 			/*
@@ -113,8 +113,8 @@ public class MsExchange {
 			slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtDay"));
 			slotAmount = Integer.parseInt(properties.getProperty("slotsAtDay"));
 		} else {
-			slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtNight"));
-			slotAmount = Integer.parseInt(properties.getProperty("slotsAtNight"));
+			slotLenght = Integer.parseInt(properties.getProperty("lenghtOfSlotAtDay"));
+			slotAmount = Integer.parseInt(properties.getProperty("slotsAtDay"));
 		}
 	}
 }

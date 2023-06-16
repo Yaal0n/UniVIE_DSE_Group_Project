@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -30,20 +31,20 @@ public class DetermineTransactions {
 
 		float buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
 		logger.info("BuyPrice: " + buyPrice);
-
-		int transactionId = 0;
+		Random random = new Random();
+		// int transactionId = 0;
 		for (int i = 0; i < breakEvenPoint + 1; ++i) {
 			if (bids.get(i).getVolume() < asks.get(i).getVolume()) {
 				Map<String, EOffer> prosumerIds = new HashMap<>();
 				prosumerIds.put(bids.get(i).getProsumerId(), EOffer.Bid);
 				prosumerIds.put(asks.get(i).getProsumerId(), EOffer.Ask);
-				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
+				transactions.add(new Transaction(Math.abs(random.nextLong()), prosumerIds, Instant.now(), buyPrice,
 						bids.get(i).getVolume()));
 			} else {
 				Map<String, EOffer> prosumerIds = new HashMap<>();
 				prosumerIds.put(bids.get(i).getProsumerId(), EOffer.Bid);
 				prosumerIds.put(asks.get(i).getProsumerId(), EOffer.Ask);
-				transactions.add(new Transaction(transactionId++, prosumerIds, Instant.now(), buyPrice,
+				transactions.add(new Transaction(Math.abs(random.nextLong()), prosumerIds, Instant.now(), buyPrice,
 						asks.get(i).getVolume()));
 			}
 		}

@@ -5,9 +5,12 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class Transaction implements Serializable {
 	private static final long serialVersionUID = 1L;
-	private int transactionId;
+	private long transactionId;
 	private Map<String, EOffer> prosumerOffers;
 	private Instant timestamp;
 	private float price;
@@ -17,14 +20,28 @@ public class Transaction implements Serializable {
 		super();
 	}
 
-	public Transaction(int transactionId, Map<String, EOffer> prosumerOffers, Instant timestamp, float price,
-			float energy) {
-		super();
+	@JsonCreator
+	public Transaction(@JsonProperty("transactionId") long transactionId,
+			@JsonProperty("prosumerOffers") Map<String, EOffer> prosumerOffers,
+			@JsonProperty("timestamp") Instant timestamp, @JsonProperty("price") float price,
+			@JsonProperty("energy") float energy) {
 		this.transactionId = transactionId;
 		this.prosumerOffers = prosumerOffers;
 		this.timestamp = timestamp;
 		this.price = price;
 		this.energy = energy;
+	}
+
+	public long getTransactionId() {
+		return this.transactionId;
+	}
+
+	public Instant getTimestamp() {
+		return this.timestamp;
+	}
+
+	public void setTransactionId(long id) {
+		this.transactionId = id;
 	}
 
 	public Map<String, EOffer> getProsumerOffers() {
@@ -47,7 +64,7 @@ public class Transaction implements Serializable {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(energy, price, prosumerOffers, timestamp, transactionId);
+		return Objects.hash(transactionId);
 	}
 
 	@Override
@@ -59,9 +76,7 @@ public class Transaction implements Serializable {
 		if (getClass() != obj.getClass())
 			return false;
 		Transaction other = (Transaction) obj;
-		return Float.floatToIntBits(energy) == Float.floatToIntBits(other.energy)
-				&& Float.floatToIntBits(price) == Float.floatToIntBits(other.price)
-				&& Objects.equals(prosumerOffers, other.prosumerOffers) && Objects.equals(timestamp, other.timestamp)
-				&& transactionId == other.transactionId;
+		return transactionId == other.transactionId;
 	}
+
 }

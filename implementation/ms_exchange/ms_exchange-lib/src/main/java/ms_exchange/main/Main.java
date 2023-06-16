@@ -21,7 +21,8 @@ public class Main {
 			// port = 5000;
 			// portForSender = 9000;
 		}
-
+		System.out.println("Port: " + port);
+		System.out.println("PortForSender: " + portForSender);
 		logger.info("Start Microservice...");
 		MsExchange msExchangeInstance = new MsExchange(port, portForSender);
 		msExchangeInstance.start();

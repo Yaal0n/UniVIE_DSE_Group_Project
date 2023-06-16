@@ -48,15 +48,18 @@ public class ExchangeNetwork implements IProcessRequest {
 		this.portForSender = portForSender;
 
 		// Receiver Broker
-		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(port, ipAdress, "Exchange1",
+		instanceID = String.valueOf(port);
+
+		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(port, "localhost", instanceID,
 				InstanceType.MSExchange);
 		IProcessRequest<Float, Float, String, String> remoteObject = this;
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
 
 		// Sender Broker
-		instanceID = String.valueOf(port); // Port ist fuer jede Instanz eindeutig -> also brauche ich keine extra ID
-											// mehr
+		// instanceID = String.valueOf(port); // Port ist fuer jede Instanz eindeutig ->
+		// also brauche ich keine extra ID
+		// mehr
 		senderBroker = cf.createSenderBroker(portForSender, "localhost", instanceID, InstanceType.MSExchange);
 		senderBroker.startRequestor();
 	}
@@ -129,28 +132,6 @@ public class ExchangeNetwork implements IProcessRequest {
 		throw new MaximumOfBidsOrAsksExceededUncheckedException("More Asks or Bids then allowed!");
 	}
 
-	/*
-	 * public synchronized void forwardingProsumerOfferToNextExchange() {
-	 * ProsumerOffer p = new ProsumerOffer("a", 32.34f, 4300.0f, EOffer.Bid);
-	 * ParameterObject<ProsumerOffer, Float, String> params = new
-	 * ParameterObject<ProsumerOffer, Float, String>(p, 3.15f, ""); //
-	 * ParameterObject<Float, Float, String> params2 = new ParameterObject<Float, //
-	 * Float, String>(3.15f, 3.15f, ""); RequestMessage request = new
-	 * RequestMessage(params, InstanceType.MSExchange);
-	 * 
-	 * request.setMethodName(MSExchangeMethods.forwardingProsumerOfferToNextExchange
-	 * );
-	 * 
-	 * Callback callback = new CallbackObject();
-	 * System.out.println("Send with port: " + portForSender);
-	 * System.out.println("MS port: " + port);
-	 * 
-	 * while (!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSExchange)) {
-	 * try { Thread.sleep(100); } catch (InterruptedException e) {
-	 * e.printStackTrace(); } }
-	 * 
-	 * senderBroker.send(request, callback); }
-	 */
 	public synchronized void sendSuccessfulExecutedTransactionToProsumer(Set<Transaction> transactions) {
 		logger.info("Transactions to Prosumer: " + transactions);
 		ParameterObject<Set<Transaction>, Float, String> params = new ParameterObject<Set<Transaction>, Float, String>(
@@ -162,7 +143,7 @@ public class ExchangeNetwork implements IProcessRequest {
 		Callback callback = new CallbackObject();
 		logger.debug("Send with port: " + portForSender);
 		logger.debug("MS port: " + port);
-
+		System.out.println(port + "Habe an Prosumer Geschickt");
 		while (!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSProsumer)) {
 			try {
 				Thread.sleep(100);
@@ -182,7 +163,7 @@ public class ExchangeNetwork implements IProcessRequest {
 
 		if (request.getMethodNameExchanged() == MSExchangeMethods.bidsAndAsks) {
 			logger.info("RESULT prosumer: " + request.getParameterObject().getParam1());
-
+			System.out.println(port + "Habe von Prosumer bekommen");
 			try {
 				getOfferFromProsumer((ProsumerOffer) request.getParameterObject().getParam1());
 			} catch (EOfferTypeIsWrongCheckedException e) {

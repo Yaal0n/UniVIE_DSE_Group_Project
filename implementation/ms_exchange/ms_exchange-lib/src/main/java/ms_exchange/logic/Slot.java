@@ -29,18 +29,12 @@ public class Slot implements Runnable {
 		boolean isSlotOpen = true;
 		while (isSlotOpen) {
 			// Wait for ProsumerOffer Until Time Ends
-			if (System.currentTimeMillis() - startTime >= 5 * 1000) { // + 3 * 60
+			if (System.currentTimeMillis() - startTime >= 120 * 1000) { // + 3 * 60
 				isSlotOpen = false;
 				logger.info("Slot Concluded...");
-				// networkHandler.forwardingProsumerOfferToNextExchange();
-
-				/*
-				 * if (auction.isAuctionEmpty()) {
-				 * CheckIfInstanceHasToTerminate.setEmptyCounter(); }
-				 */
 				Set<Transaction> transactions = auction.close();
 				if (transactions != null && !transactions.isEmpty()) {
-					logger.info("---Sended Treansactions---");
+					logger.info("---Sended Transactions---");
 					networkHandler.sendSuccessfulExecutedTransactionToProsumer(transactions);
 				}
 			}
