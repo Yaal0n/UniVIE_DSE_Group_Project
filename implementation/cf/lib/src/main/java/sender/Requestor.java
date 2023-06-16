@@ -1,16 +1,21 @@
-package cf;
+package sender;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import cf.Marshaller;
+import cf.UUIDGenerator;
+import messages.RequestMessage;
+import messages.ResponseMessage;
+import models.InstanceInfo;
+import models.InvocationData;
 
 public class Requestor implements Runnable {
 	private InvocationData invocData;
@@ -18,17 +23,9 @@ public class Requestor implements Runnable {
 	
 	private final int MAX_RETRIES = 5;
 	private final int TIMEOUTRETRY = 5000;
-	private final int TIMEOUTLOOKUP = 10000;
 	private DatagramSocket socket;
 	
-	private SenderRequestHandler sender;
-	
-	private boolean rightResponseRecieved = false;
-	private LinkedList<String> myUID = new LinkedList<>();
-	
-	private Map<String, ResponseMessage> responseMap;
-	
-	private InstanceInfo reciever;
+	private Map<String, ResponseMessage<?>> responseMap;
 	
 	private LinkedList<InstanceInfo> destinationInstances;
 	private LinkedList<String> myCorrelationIDs = new LinkedList<>();
@@ -45,7 +42,7 @@ public class Requestor implements Runnable {
 		this.executor = Executors.newFixedThreadPool(destinationInstances.size()); 
 	}
 	
-	public void setServiceRegister(Map<String, ResponseMessage> responseMap) {
+	public void setServiceRegister(Map<String, ResponseMessage<?>> responseMap) {
 		this.responseMap = responseMap;
 	}
 	
@@ -56,7 +53,7 @@ public class Requestor implements Runnable {
 		
 		HashMap<String,RequestMessage> messagesSended = new HashMap<>();
 		
-		HashMap<String,ResponseMessage> messagesRecieved = new HashMap<>();
+		HashMap<String,ResponseMessage<?>> messagesRecieved = new HashMap<>();
 		
 		messagesSended = makeMessageList();
 		
@@ -80,12 +77,11 @@ public class Requestor implements Runnable {
 		else this.invocData.getCallback().onError();
 		
 		executor.shutdown();
-		System.out.println("Small Requestor stopped");
+		// System.out.println("Small Requestor stopped"); // MOMO HAT DIES UNCOMMENTED
 	}
 	
 	
-	private boolean checkResponseMapForResponses(HashMap<String,RequestMessage> messagesSended,HashMap<String,ResponseMessage> messagesRecieved) {
-		boolean allResponsesRecieved = false;
+	private boolean checkResponseMapForResponses(HashMap<String,RequestMessage> messagesSended,HashMap<String,ResponseMessage<?>> messagesRecieved) {
 		long startTime = System.currentTimeMillis();
 		while(System.currentTimeMillis() - startTime < TIMEOUTRETRY) {
 			for(RequestMessage request : messagesSended.values()) {
@@ -127,15 +123,17 @@ public class Requestor implements Runnable {
 		try {
 			data = Marshaller.marshallRequest(request);
 			ip = InetAddress.getByName(ipString);
+			// System.out.println(data); // MOMO HAT DIES UNCOMMENTED
 		}catch(IOException e) {
 			e.getStackTrace();
 		}
 		
+//		System.out.println(data);
 		DatagramPacket packet = new DatagramPacket(data,data.length,ip,portNumber);
 		return packet;
 	}
 	
-	public void setResponseMap(Map<String, ResponseMessage> responseMap) {
+	public void setResponseMap(Map<String, ResponseMessage<?>> responseMap) {
 		this.responseMap = responseMap;
 	}
 	

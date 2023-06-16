@@ -1,11 +1,9 @@
-package cf;
+package sender;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
-import java.net.SocketException;
-import java.util.Optional;
+
 
 public class SenderRequestHandler implements Runnable{
 	private DatagramSocket socket;
@@ -20,9 +18,7 @@ public class SenderRequestHandler implements Runnable{
 	@Override
 	public void run(){
 		try {
-			
 			socket.send(packet);
-			//System.out.println(Thread.currentThread().getName() + " sendet a packet!");
 		} catch (IOException e) {
 			System.out.println("Socket got Closed!!!");
 		}

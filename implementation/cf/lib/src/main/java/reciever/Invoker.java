@@ -1,22 +1,27 @@
 
-package cf;
+package reciever;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.InetAddress;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Map;
+
+import cf.Marshaller;
+import messageEnums.DiscoveryStatus;
+import messageEnums.ErrorCode;
+import messages.ParameterObject;
+import messages.RequestMessage;
+import messages.ResponseMessage;
+import models.IProcessRequest;
+import models.InstanceInfo;
 
 
 public class Invoker <T>{
-	private IProcessRequest<?, ?, ?, ?> remoteObject;
+	private IProcessRequest<?> remoteObject;
 	private InstanceInfo myHostInfos;
-	private Map<String, ResponseMessage> alreadyRecieved;
+	private Map<String, ResponseMessage<?>> alreadyRecieved;
 	
-	public Invoker(IProcessRequest<?, ?, ?, ?> remoteObject,InstanceInfo myHostInfos,Map<String,ResponseMessage> allUUIDS) {
+	public Invoker(IProcessRequest<?> remoteObject,InstanceInfo myHostInfos,Map<String,ResponseMessage<?>> allUUIDS) {
 		this.remoteObject = remoteObject;
 		this.myHostInfos = myHostInfos;
 		this.alreadyRecieved = allUUIDS;
@@ -35,7 +40,7 @@ public class Invoker <T>{
 			ParameterObject params = request.getParameterObject();
 			
 			
-			if(request.getDiscoveryStatus() == DiscoveryStatus.DISCOVERY) {
+			if(request.getDiscoveryStatus() == DiscoveryStatus.DISCOVERY) {			
 				response.setDiscoveryStatus(DiscoveryStatus.DISCOVERY);;
 				response.setReciever(myHostInfos);
 				packet = this.createDatagramPacket(response);
@@ -44,7 +49,6 @@ public class Invoker <T>{
 			
 			synchronized(lock) {
 				if(this.alreadyRecieved.containsKey(response.getCorrelationID())) {
-					//System.out.println("gleicher respones zurückgeschickt!");
 					return packet = this.createDatagramPacket(this.alreadyRecieved.get(response.getCorrelationID()));
 				}
 				T result = (T) remoteObject.process(request);
@@ -56,7 +60,7 @@ public class Invoker <T>{
 			return packet;
 			
 		} catch (ClassNotFoundException | IOException e) {
-			response.setErrorCode(ErrorCode.ERROR);
+			response.setErrorCode(ErrorCode.INVOCATION_FAILED);
 			e.printStackTrace();
 		}
 		return packet;
@@ -68,10 +72,6 @@ public class Invoker <T>{
 		packet.setAddress(InetAddress.getByName(response.getSender().getIp()));
 		packet.setPort(response.getSender().getPort());
 		return packet;
-	}
-	
-	private boolean isRequestAlreadyServed(String UUID) {
-		return this.alreadyRecieved.containsKey(UUID);
 	}
 	
 	

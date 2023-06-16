@@ -1,6 +1,9 @@
-package cf;
+package models;
+
+import messages.RequestMessage;
 
 public class InvocationData {
+	
 	private RequestMessage request;
 	private Callback callback;
 	

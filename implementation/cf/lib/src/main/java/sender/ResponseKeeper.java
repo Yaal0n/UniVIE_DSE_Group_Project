@@ -1,20 +1,22 @@
-package cf;
+package sender;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 
-//TESTING for only one Socket.
+import cf.Marshaller;
+import messageEnums.DiscoveryStatus;
+import messages.ResponseMessage;
+import models.InstanceInfo;
+
 public class ResponseKeeper implements Runnable{
-	private Map<String, ResponseMessage> responseMap;
+	private Map<String, ResponseMessage<?>> responseMap;
 	private Map<String,InstanceInfo> serviceRegister;
 	private DatagramSocket socket;
 	private boolean isClosed = false; 
 	
-	public ResponseKeeper(Map<String, ResponseMessage> map , DatagramSocket socket,Map<String,InstanceInfo> register) {
+	public ResponseKeeper(Map<String, ResponseMessage<?>> map , DatagramSocket socket,Map<String,InstanceInfo> register) {
 		this.responseMap = map;
 		this.socket = socket;
 		this.serviceRegister = register;

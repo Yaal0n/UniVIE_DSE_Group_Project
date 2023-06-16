@@ -1,12 +1,14 @@
-package cf;
+package reciever;
 
-import java.io.IOException;
+import messageEnums.InstanceType;
+import models.IProcessRequest;
+import models.InstanceInfo;
 
-public class RecieverBroker <T> {
+public class RecieverBroker {
 	private int port;
 	private String ipAdress;
-	private RecieverController<T> controller;
-	private IProcessRequest<?,?,?,?> remoteObject; 
+	private RecieverController controller;
+	private IProcessRequest<?> remoteObject; 
 	private Thread server;
 	private InstanceType msType;
 	private String instanceID;
@@ -18,13 +20,13 @@ public class RecieverBroker <T> {
 		
 	}
 	
-	public void registerRemoteObject(IProcessRequest<?,?,?,?> remoteObject) {
+	public void registerRemoteObject(IProcessRequest<?> remoteObject) {
 		this.remoteObject = remoteObject;
 	}
 	
 	public void startListening() {
 		System.out.println("Starts Listening!");		
-		controller = new RecieverController<T>(new InstanceInfo(this.msType,this.port,this.ipAdress,this.instanceID),remoteObject);
+		controller = new RecieverController (new InstanceInfo(this.msType,this.port,this.ipAdress,this.instanceID),remoteObject);
 		server = new Thread(controller);
 		server.start(); 
 	}

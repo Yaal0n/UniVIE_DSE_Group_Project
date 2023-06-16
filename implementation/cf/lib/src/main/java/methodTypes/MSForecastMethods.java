@@ -1,4 +1,4 @@
-package cf;
+package methodTypes;
 
 public enum MSForecastMethods {
 	calculateForeCast,

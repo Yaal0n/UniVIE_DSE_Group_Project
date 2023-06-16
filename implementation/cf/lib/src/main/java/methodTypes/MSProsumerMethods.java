@@ -1,6 +1,6 @@
-package cf;
-
+package methodTypes;
 
 public enum MSProsumerMethods {
 	receiveTransaction,
+	receiveForecast
 }

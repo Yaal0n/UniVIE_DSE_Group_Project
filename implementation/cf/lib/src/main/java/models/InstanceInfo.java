@@ -1,11 +1,14 @@
 
-package cf;
+package models;
 
 
 import java.io.Serializable;
 
+import messageEnums.InstanceType;
+
 public class InstanceInfo implements Serializable {
 	
+	private static final long serialVersionUID = 1L;
 	private InstanceType type;
 	private int port;
 	private String ip;

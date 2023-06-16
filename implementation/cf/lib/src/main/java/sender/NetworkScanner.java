@@ -1,10 +1,9 @@
-package cf;
+package sender;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -12,20 +11,22 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import cf.Marshaller;
+import messageEnums.DiscoveryStatus;
+import messageEnums.InstanceType;
+import messages.RequestMessage;
+import models.InstanceInfo;
+
 public class NetworkScanner implements Runnable{
 	
-	private HashMap<InstanceType,String> staticIPs= new HashMap<>();
 	private DatagramSocket socket;
-	private Map<String,InstanceInfo> register;
-	private UUIDGenerator generator = new UUIDGenerator();
-	private InstanceInfo senderInfo;
-	
 	private ExecutorService executor = Executors.newFixedThreadPool(4); 
-
+	
 	private final String IPADRESSMSEXCHANGE = "10.101.101.17";
 	private final String IPADRESSMSFORECAST = "10.101.101.9";
 	private final String IPADRESSMSPROSUMER = "10.101.101.13";
 	private final String IPADDRESSMSSTORAGE = "10.101.101.13";
+	
 	
 	
 	private final int MSExchangeStartRange = 5000;
@@ -50,8 +51,6 @@ public class NetworkScanner implements Runnable{
 	
 	public NetworkScanner(DatagramSocket socket, Map<String, InstanceInfo> register,InstanceInfo senderInfo) {
 		this.socket = socket;
-		this.register = register;
-		this.senderInfo = senderInfo;
 		this.scanners.put(InstanceType.MSExchange,(this.createScannerRunnable(IPADRESSMSEXCHANGE, MSExchangeStartRange, MSExchangeEndRange, senderInfo)));
 		this.scanners.put(InstanceType.MSForecast,(this.createScannerRunnable(IPADRESSMSFORECAST, MSForecastStartRange, MSForecastEndRange, senderInfo)));
 		this.scanners.put(InstanceType.MSProsumer, (this.createScannerRunnable(IPADRESSMSPROSUMER, MSProsumerStartRange, MSProsumerEndRange, senderInfo)));
@@ -87,9 +86,10 @@ public class NetworkScanner implements Runnable{
 					try {
 						data = Marshaller.marshallRequest(discoveryRequest);
 						packet = new DatagramPacket(data,data.length,InetAddress.getByName(ip),currentPort);
+						
 						if(!socket.isClosed()) {
-							socket.send(packet);
-						}
+                            socket.send(packet);
+						} 
 						
 					} catch (IOException e) {
 						e.printStackTrace();
@@ -116,16 +116,20 @@ public class NetworkScanner implements Runnable{
 		System.out.println("NetworkScanner is finished!");
 	}
 	
+	
 	private static RequestMessage createDiscoveryReqeust(InstanceInfo senderInfo) {
-		String uuid = UUIDGenerator.generateUUID();
-		
 		RequestMessage discoveryRequest = new RequestMessage(senderInfo,null,null);
 		discoveryRequest.setDiscoveryStatus(DiscoveryStatus.DISCOVERY);
 		return discoveryRequest;
 	}
 	
 	public synchronized void close() {
-		this.isClosed = true;
+		System.out.println("Closing the socket...");
+        this.isClosed = true;
+        if (socket != null) {
+            socket.close();
+        }
+        System.out.println("Socket is closed!");
 	}
 	
 	private synchronized boolean isClosed() {
