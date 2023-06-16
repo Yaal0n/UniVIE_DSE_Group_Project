@@ -2,15 +2,17 @@ package main;
 
 import java.util.HashMap;
 
-import cf.Callback;
-import cf.ResponseMessage;
+
+import sender.Callback;
+import messages.ResponseMessage;
+
 
 // get Responses from my send objects
 public class CallbackObject implements Callback{
-	private HashMap<String, ResponseMessage> responses;
+	private HashMap<String, ResponseMessage<?>> responses;
 
 	@Override
-	public void setResponses(HashMap<String, ResponseMessage> responses) {
+	public void setResponses(HashMap<String, ResponseMessage<?>> responses) {
 		this.responses = responses;
 	}
 

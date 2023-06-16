@@ -151,8 +151,8 @@ public class Main {
 //	            	}	                
 	            	
 	                // Calculate the average energy of the whole system here
-	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-	                prosumer.balanceEnergy(averageEnergy);
+//	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+//	                prosumer.balanceEnergy(averageEnergy);
 //	                
 ////	            // Storages Logic
 	            }
