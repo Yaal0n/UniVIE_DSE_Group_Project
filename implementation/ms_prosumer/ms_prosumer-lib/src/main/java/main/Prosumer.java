@@ -2,6 +2,8 @@ package main;
 
 import java.util.List;
 
+import messageData.EOffer;
+
 public class Prosumer implements Observer {
 	private ConsumerService consumerService;
 	private ProducerService producerService;

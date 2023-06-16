@@ -1,7 +1,10 @@
 package main;
 
 import cf.CommunicationFramework;
-
+import messageData.EOffer;
+import messageData.EPredictionType;
+import messageData.ProsumerOffer;
+import messageData.Transaction;
 import methodTypes.MSExchangeMethods;
 import methodTypes.MSForecastMethods;
 import methodTypes.MSProsumerMethods;

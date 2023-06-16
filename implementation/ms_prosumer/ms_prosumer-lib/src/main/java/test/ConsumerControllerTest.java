@@ -7,7 +7,7 @@ import org.springframework.http.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import main.Consumer;
-import main.EPredictionType;
+import messageData.EPredictionType;
 
 import static org.junit.jupiter.api.Assertions.*;
 

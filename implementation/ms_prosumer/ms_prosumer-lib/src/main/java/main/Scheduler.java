@@ -21,11 +21,8 @@ public class Scheduler {
     		if (consumeWhenPriceLow && currentPrice < this.thresholdPrice) {
                 // Buy energy when the price is low
     			
-    			System.out.println("SCHEDULER WAS ENDLY CALLED!!!");
-    			System.out.println("");
-    			System.out.println("");
-    			System.out.println("");
-    			System.out.println("");
+    			//MAKE A LOG HERE!!!
+    			
     			prosumer.sendRequestToForecast(consumer); // send to Forecast -> receive -> simulate
             }
     	}

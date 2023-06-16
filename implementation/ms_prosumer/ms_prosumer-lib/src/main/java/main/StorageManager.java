@@ -2,6 +2,9 @@ package main;
 
 import java.util.List;
 import java.util.Set;
+
+import messageData.Transaction;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;

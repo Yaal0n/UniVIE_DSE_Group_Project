@@ -5,6 +5,8 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import messageData.EPredictionType;
+
 public class Consumer {
 	private String prosumerId;
 	private String consumerId;

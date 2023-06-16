@@ -1,4 +1,4 @@
-package main;
+package messageData;
 
 public enum EOffer{
 	Ask,
