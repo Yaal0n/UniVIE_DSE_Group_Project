@@ -35,6 +35,7 @@ public class Main {
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
 	    	String ipAddress = "localhost";
+//	    	String ipAddress = "10.101.101.13";
 	    	
 	    	// FOR STORAGES
 	    	StorageManager storageManager = new StorageManager(transactionService, 1000.0f, 3600000L); // 1000 kWh and 1 hour
@@ -43,22 +44,26 @@ public class Main {
 	            Properties props = new Properties(); 
 	            props.load(reader);
 	            
-	            
+	            int sendPortNumber = 0;
+	            int receivePortNumber = 0;
 	            int i = 1;
 	            while(props.getProperty("storage" + i + ".id") != null) {
 	            	String storageId = props.getProperty("storage" + i + ".id");
 	                float energyAvailable = Float.parseFloat(props.getProperty("storage" + i + ".energyAvailable"));
 	                float initialBalance = Float.parseFloat(props.getProperty("storage" + i + ".initialBalance"));
-	                int sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
-	                int recievePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
+	                sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
+	                receivePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
 	                
-	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
+	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, receivePortNumber);
 	                
-	            	storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
-	            	
+	            	Storage storage = storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
 	            	prosumerNetwork.setStorageManager(storageManager);
+	            	prosumerNetwork.setProsumer((Prosumer) storage); // VIELLEICHT RAUSSCHMEISSEN
+	            	prosumerNetwork.setCommunicationFramework();
 	            	i++;
 	            }
+	            
+	            storageManager.setSettingsForNetwork(ipAddress, sendPortNumber + 1, receivePortNumber + 1); // IP Address and next available ports
 	            
 	            i = 1;
 	            while(props.getProperty("prosumer" + i + ".id") != null) {
@@ -93,20 +98,15 @@ public class Main {
 	                
 	                consumerService.addAllConsumers(consumers);
 	                
-	                int sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
-	                int recievePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
-	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, recievePortNumber);
+	                sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
+	                receivePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
+	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, receivePortNumber);
 	
 	                Prosumer prosumer = new Prosumer(consumerService, producerService, prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
 	                prosumerNetwork.setProsumer(prosumer);
 	                prosumerNetwork.setCommunicationFramework();
-	                
-	//                Thread prosumerThread = new Thread(() -> {
-	//                    // each Prosumer should execute
-	//                    prosumer.balanceEnergy(100);
-	//                });
-	//                prosumerThread.start();
-	
+	                prosumerNetwork.setStorageManager(storageManager);
+
 	                prosumers.add(prosumer);
 	                i++;
 	            }
@@ -125,54 +125,38 @@ public class Main {
 	    	ScheduledExecutorService taskScheduler = Executors.newScheduledThreadPool(prosumers.size());
 	
 	        Runnable task = () -> {
-	        	if (Day.hours == 25) {
+	        	if (Day.hours == 25) { // simulate day (24 hours)
 	        		Day.hours = 1;
 	        	}
 	        	System.out.println(Day.hours);
 	            for (Prosumer prosumer : prosumers) {
-	            	
-	            	
 	            	// REST TEST
 	            	//System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
 	            	
-	            	
-	            	
-	            	for (Consumer consumer : prosumer.getConsumers()) {
+//	            	for (Consumer consumer : prosumer.getConsumers()) {
 //	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
 //	            			consumer.consumeEnergy();
 //	            		}
-	            		
-	            		consumer.consumeEnergy();
-	            	}
+//	            		// consumer.consumeEnergy();
+//	            	}
+//	            	
+//	            	for (Producer producer : prosumer.getProducers()) {
+//	            		producer.produceEnergy();
+//	            	}	                
 	            	
-	            	for (Producer producer : prosumer.getProducers()) {
-	            		producer.produceEnergy();
-	            	}	                
-	            	
-	            	
-//	                // Calculate the average energy of the whole system here
-//	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-//	                prosumer.balanceEnergy(averageEnergy);
+	                // Calculate the average energy of the whole system here
+	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+	                prosumer.balanceEnergy(averageEnergy);
+//	                
+////	            // Storages Logic
 	            }
-	            // scheduler.scheduleSpecialConsumers();
+//	            scheduler.scheduleSpecialConsumers();
 	            
+	            storageManager.checkAndDeactivateStorages();
+            	Storage storage = storageManager.getAvailableStorage();
+            	float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+            	storage.balanceEnergy(averageEnergy);
 	            
-	            // TEST STORAGE
-	            //System.out.println(storageManager.toString());
-	            
-	         // Define some example data
-	            int transactionId = 1;
-	            Map<String, EOffer> prosumerOffers = new HashMap<>();
-	            prosumerOffers.put("prosumer1", EOffer.Bid);
-	            Instant timestamp = Instant.now();
-	            float price = 100.0f;
-	            float energy = 50.0f;
-
-	            // Create the Transaction
-	            Transaction transaction = new Transaction(transactionId, prosumerOffers, timestamp, price, energy);
-
-	            // Now you can store it
-	            storageManager.storeTransaction(transaction);
 	            Day.hours++;
 	        };
 	        taskScheduler.scheduleAtFixedRate(task, 0, 10, TimeUnit.SECONDS);

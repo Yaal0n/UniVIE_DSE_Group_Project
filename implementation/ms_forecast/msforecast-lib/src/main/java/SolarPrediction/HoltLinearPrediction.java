@@ -1,12 +1,70 @@
 package SolarPrediction;
 
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import Execution.MSForeCast;
 import helper.EForeCastPeriod;
 
 public class HoltLinearPrediction implements ISolarPredictionStrategy {
+	private double alpha = 0.8; //Smoothing factor for level
+	private double beta = 0.2; //Smoothing factor for trend
+	private double level;
+	private double trend;
+	private HistoricSolarData historicData = new HistoricSolarData();
+	private List<SolarData> solarData;
+	private static Logger logger = LoggerFactory.getLogger(MSForeCast.class);
 
 	@Override
 	public double predictSolarEnergy(EForeCastPeriod timePeriod) {
-		return 9.99;
+		solarData = historicData.getTimeData(timePeriod);
+		train();
+		logger.debug("Solar forecast: " + getForecast());
+		return getForecast();
 	}
 
+	private void train() {
+		int dataSize = solarData.size();
+	    level = getLevel();
+	    trend = calculateInitialTrend();
+	    SolarData[] data = solarData.toArray(new SolarData[0]);
+
+	    for (int i = 1; i < dataSize; i++) {
+	    	double previousLevel = level;
+	        double previousTrend = trend;
+	        level = alpha * data[i].getAvgSunRadiation() + (1 - alpha) * (previousLevel + previousTrend);
+	        trend = beta * (level - previousLevel) + (1 - beta) * previousTrend;
+	    }
+	}
+	
+	private double getLevel() {
+		double radiationSum = 0;
+		double averageRadiation = 0;
+		
+		for(var dayData:solarData) {
+			radiationSum += dayData.getAvgSunRadiation();
+		}
+		
+		averageRadiation = radiationSum/solarData.size();
+		
+		return averageRadiation;
+	}
+
+	private double getForecast() {
+		return level + trend;
+	}
+
+	private double calculateInitialTrend() {
+        double radiationSum = 0;
+        int n = solarData.size();
+        SolarData[] data = solarData.toArray(new SolarData[0]);
+
+        for (int i = 0; i < n - 1; i++) {
+            radiationSum += data[i + 1].getAvgSunRadiation() - data[i].getAvgSunRadiation();
+        }
+
+        return radiationSum / (n - 1);
+    }
 }

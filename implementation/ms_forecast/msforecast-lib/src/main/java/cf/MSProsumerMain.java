@@ -7,8 +7,6 @@ import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import main.*;
-
 public class MSProsumerMain {
 	
 	public static void main(String[] args) throws IOException, ClassNotFoundException, InterruptedException {
@@ -50,7 +48,7 @@ public class MSProsumerMain {
 	static void askForForecast(SenderBroker senderBroker) throws InterruptedException {
 		ParameterObject<ProsumerOffer,Float,String> params = new ParameterObject<ProsumerOffer,Float,String>
 		(new ProsumerOffer
-				("a", 1.3f, 1.4f, EOffer.Ask),3.15f,"");
+				(null, 0, 0),3.15f,"");
 		RequestMessage request = new RequestMessage(params,InstanceType.MSForecast);
 		MSForecastMethods methodName = MSForecastMethods.calculateForeCast;
 		request.setMethodName(methodName);

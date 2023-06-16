@@ -13,20 +13,31 @@ public class StorageManager implements Observer {
     private float capacity;
     private long inactivityPeriod;
     private TransactionService transactionService;
+    private String ipAddress;
+    private int nextFreePortForSend;
+    private int nextFreePortForReceive;
 
     public StorageManager(TransactionService transactionService, float capacity, long inactivityPeriod) {
+    	this.transactionService = transactionService;
+    	transactionService.addObserver(this);
+    	
         this.capacity = capacity;
         this.inactivityPeriod = inactivityPeriod;
-        this.transactionService = transactionService;
-        transactionService.addObserver(this);
+        
         storages = new ArrayList<>();
         this.transactions = new HashSet<>();
     }
+    
+    public void setSettingsForNetwork(String ipAddress, int nextFreePortForSend, int nextFreePortForReceive) {
+    	this.ipAddress = ipAddress;
+        this.nextFreePortForSend = nextFreePortForSend;
+        this.nextFreePortForReceive = nextFreePortForReceive;
+    }
 
-    public void createNewStorage(String storageId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork) {
-        // Use your actual Storage constructor here
+    public Storage createNewStorage(String storageId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork) {
         Storage storage = new Storage(storageId, energyAvailable, initialBalance, prosumerNetwork);
         storages.add(storage);
+        return storage;
     }
 
     public Storage getAvailableStorage() {
@@ -35,9 +46,11 @@ public class StorageManager implements Observer {
                 return storage;
             }
         }
-        // If no available storage is found, create a new one and return it
         
-        //createNewStorage(storages.size() + 1 + "", 0f, 1000f); // Add new ProsumerNetwork with next available port and "localhost"
+        // If no available storage is found, create a new one and return it
+        createNewStorage(storages.size() + 1 + "", 0f, 1000f, new ProsumerNetwork(this.ipAddress, this.nextFreePortForSend, this.nextFreePortForReceive));
+        this.nextFreePortForSend++;
+        this.nextFreePortForReceive++;
         return storages.get(storages.size() - 1);
     }
 

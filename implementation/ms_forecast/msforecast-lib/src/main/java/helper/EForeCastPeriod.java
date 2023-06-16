@@ -3,7 +3,6 @@ package helper;
 import java.util.Random;
 
 public enum EForeCastPeriod {
-	UNDEFINED (0),
 	DAY (1),
 	WEEK (7),
 	MONTH (30),

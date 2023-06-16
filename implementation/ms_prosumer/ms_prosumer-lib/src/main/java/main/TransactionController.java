@@ -32,7 +32,7 @@ public class TransactionController {
 
     // Get transaction by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Transaction> getTransactionById(@PathVariable int id) {
+    public ResponseEntity<Transaction> getTransactionById(@PathVariable long id) {
         return ResponseEntity.ok(transactionService.getTransactionById(id));
     }
 
@@ -41,16 +41,16 @@ public class TransactionController {
     public ResponseEntity<Transaction> createTransaction(@RequestBody Transaction transaction) {
         return ResponseEntity.ok(transactionService.createTransaction(transaction));
     }
-
+    
     // Update transaction
     @PutMapping("/{id}")
-    public ResponseEntity<Transaction> updateTransaction(@PathVariable int id, @RequestBody Transaction transaction) {
+    public ResponseEntity<Transaction> updateTransaction(@PathVariable long id, @RequestBody Transaction transaction) {
         return ResponseEntity.ok(transactionService.updateTransaction(id, transaction));
     }
 
     // Delete transaction
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteTransaction(@PathVariable int id) {
+    public ResponseEntity<String> deleteTransaction(@PathVariable long id) {
         transactionService.deleteTransaction(id);
         return ResponseEntity.ok("Transaction with ID " + id + " was successfully deleted.");
     }

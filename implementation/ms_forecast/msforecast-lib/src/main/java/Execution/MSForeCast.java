@@ -24,7 +24,7 @@ public class MSForeCast implements Runnable {
 	private Optional<ConsumptionData> consumer;
 	private EForeCastPeriod foreCastPeriod;
 	private double forecastedValue;
-
+	private boolean isForecastReady = false;
 
 
 	
@@ -40,7 +40,7 @@ public class MSForeCast implements Runnable {
 		consumptionPredictor = Optional.empty();
 		consumer = null;
 		foreCastPeriod = period;
-		forecastedValue = 0;
+		forecastedValue = 0.6969;
 	}
 	
 	public MSForeCast(IConsumptionPredictionStrategy predictor, EForeCastPeriod period, ConsumptionData consumer/*, String requestSenderID*/) throws InvalidForecastParameterException {
@@ -67,23 +67,30 @@ public class MSForeCast implements Runnable {
 	@Override
 	public void run() {
 		//logger.debug("Started MSForeCast thread");
-		
-		if(this.solarPredictor.isPresent()) {
-			//logger.debug("Calculating solar forecast");
-			forecastedValue = solarPredictor.get().predictSolarEnergy(foreCastPeriod);
-			logger.debug("Solar prediction: " + forecastedValue);
-		} 
-		
-		if(this.consumptionPredictor.isPresent()) {
-			//logger.debug("Calculating consumption forecast");
-			forecastedValue = consumptionPredictor.get().predictConsumption(consumer.get(), foreCastPeriod);
-			logger.debug(foreCastPeriod +" Consumption prediction for "+ consumer.get().getClass() + ": " + forecastedValue);
+		synchronized (this) {
+			if(this.solarPredictor.isPresent()) {
+				//logger.debug("Calculating solar forecast");
+				forecastedValue = solarPredictor.get().predictSolarEnergy(foreCastPeriod);
+				logger.debug("Solar prediction: " + forecastedValue);
+				isForecastReady = true;
+				notifyAll();
+			} 
+			
+			if(this.consumptionPredictor.isPresent()) {
+				//logger.debug("Calculating consumption forecast");
+				forecastedValue = consumptionPredictor.get().predictConsumption(consumer.get(), foreCastPeriod);
+				logger.debug(foreCastPeriod +" Consumption prediction for "+ consumer.get().getClass() + ": " + forecastedValue);
+				isForecastReady = true;
+				notifyAll();
+			}
+	
 		}
-
-
 	}
 	
-	public double getForeCast() {
+	public synchronized double getForeCast() throws InterruptedException {
+		while(!isForecastReady) {
+			wait();
+		}
         return forecastedValue;
 	}
 

@@ -22,23 +22,28 @@ public class NetworkScanner implements Runnable{
 	
 	private ExecutorService executor = Executors.newFixedThreadPool(4); 
 
+//	private final String IPADRESSMSEXCHANGE = "10.101.101.17";
+//	private final String IPADRESSMSFORECAST = "10.101.101.5";
+//	private final String IPADRESSMSPROSUMER = "10.101.101.13";
+//	private final String IPADDRESSMSSTORAGE = "10.101.101.13";
+	
 	private final String IPADRESSMSEXCHANGE = "localhost";
 	private final String IPADRESSMSFORECAST = "localhost";
-	private final String IPADRESSMSPROSUMER = "localhost"; //10.101.101.13
+	private final String IPADRESSMSPROSUMER = "localhost";
 	private final String IPADDRESSMSSTORAGE = "localhost";
 	
 	
-	private final int MSExchangeStartRange = 5000; // 5000
-	private final int MSExchangeEndRange = 5100; // 5100
+	private final int MSExchangeStartRange = 5000;
+	private final int MSExchangeEndRange = 5020;
 	
-	private final int MSForecastStartRange = 4000; // 4000
-	private final int MSForecastEndRange = 4100; // 4100
+	private final int MSForecastStartRange = 4000;
+	private final int MSForecastEndRange = 4005;
 
-	private final int MSProsumerStartRange = 6000; // 6000
-	private final int MSProsumerEndRange = 6100; // 6100
+	private final int MSProsumerStartRange = 6000;
+	private final int MSProsumerEndRange = 6025;
 	
-	private final int MSStorageStartRange = 7000; // 7000
-	private final int MSStorageEndRange = 7020; // 7020
+	private final int MSStorageStartRange = 7000;
+	private final int MSStorageEndRange = 7020;
 
 	private boolean isClosed = false;
 
