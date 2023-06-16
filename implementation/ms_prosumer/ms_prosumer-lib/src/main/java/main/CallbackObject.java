@@ -23,7 +23,7 @@ public class CallbackObject implements Callback{
 
 	@Override
 	public void onError() {
-		System.out.println("Error");
+		//System.out.println("Error"); // MAKE LOG!!!
 	}
 
 }

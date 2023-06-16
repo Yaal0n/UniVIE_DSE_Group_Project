@@ -139,24 +139,23 @@ public class Main {
 	            	// REST TEST
 	            	//System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
 	            	
-//	            	for (Consumer consumer : prosumer.getConsumers()) {
-//	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
-//	            			consumer.consumeEnergy();
-//	            		}
-//	            		// consumer.consumeEnergy();
-//	            	}
-//	            	
-//	            	for (Producer producer : prosumer.getProducers()) {
-//	            		producer.produceEnergy();
-//	            	}	                
+	            	for (Consumer consumer : prosumer.getConsumers()) {
+	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
+	            			consumer.consumeEnergy();
+	            		}
+	            	}
+	            	
+	            	for (Producer producer : prosumer.getProducers()) {
+	            		producer.produceEnergy();
+	            	}	                
 	            	
 	                // Calculate the average energy of the whole system here
-//	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-//	                prosumer.balanceEnergy(averageEnergy);
+	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+	                prosumer.balanceEnergy(averageEnergy);
 //	                
 ////	            // Storages Logic
 	            }
-//	            scheduler.scheduleSpecialConsumers();
+	            scheduler.scheduleSpecialConsumers();
 	            
 	            storageManager.checkAndDeactivateStorages();
             	Storage storage = storageManager.getAvailableStorage();

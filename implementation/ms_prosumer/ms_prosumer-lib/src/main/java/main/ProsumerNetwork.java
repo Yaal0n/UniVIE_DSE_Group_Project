@@ -149,13 +149,15 @@ public class ProsumerNetwork implements IProcessRequest {
     // Request von Kili mit Trans
 	@Override
 	public Object process(RequestMessage request) {
-	
-		 
+		
+		//System.out.println("METHOD: " + request.getMethodNameProsumer());
+		
 		Set<Transaction> receivedTransactions = null;
 		if(request.getMethodNameProsumer() == MSProsumerMethods.receiveTransaction) {
 			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // list an transactions
-			if (receivedTransactions != null && this.prosumer.getId().equals("prosumer1")) {
+			if (receivedTransactions != null && this.prosumer.getId().equals("family-house1")) { // HOUSE!!!
 				for (Transaction transaction : receivedTransactions) {
+					
 					System.out.println(transaction.toString());
 					this.transactions.add(transaction);
 					if (!this.storageManager.getTransactions().contains(transaction)) {

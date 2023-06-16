@@ -7,6 +7,7 @@ import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Queue;
@@ -125,13 +126,24 @@ public class RequestorCoordinator implements Runnable{
 		long startTime = System.currentTimeMillis();
 
 		do {
-		    for (Map.Entry<String, InstanceInfo> entry : this.serviceRegister.entrySet()) {
-		        String key = entry.getKey();
-		        InstanceInfo value = entry.getValue();
-		        if (value.getType() == request.getTargetInstanceType()){
-		        	targetInstanzesMap.put(key,value);
-		        }
-		    }
+//			ConcurrentHashMap<String, InstanceInfo> copyOfServiceRegister = new ConcurrentHashMap<>(serviceRegister);
+//
+//			for (Map.Entry<String, InstanceInfo> entry : copyOfServiceRegister.entrySet()) {
+//			    String key = entry.getKey();
+//			    InstanceInfo value = entry.getValue();
+//			    if (value.getType() == request.getTargetInstanceType()){
+//			        targetInstanzesMap.put(key, value);
+//			    }
+//			}
+			Iterator<Map.Entry<String, InstanceInfo>> iterator = this.serviceRegister.entrySet().iterator();
+			while (iterator.hasNext()) {
+			    Map.Entry<String, InstanceInfo> entry = iterator.next();
+			    String key = entry.getKey();
+			    InstanceInfo value = entry.getValue();
+			    if (value.getType() == request.getTargetInstanceType()){
+			        targetInstanzesMap.put(key, value);
+			    }
+			}
 		} while (System.currentTimeMillis() - startTime < 0.500);
 		
 		targetInstanzesList = new LinkedList<InstanceInfo>(targetInstanzesMap.values());

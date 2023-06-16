@@ -61,7 +61,7 @@ public class Requestor implements Runnable {
 		
 		while(currentTryCounter < this.MAX_RETRIES && !checkResponseMapForResponses(messagesSended,messagesRecieved)) {
 			++currentTryCounter;
-			System.out.println("CURRENT TRY: " + currentTryCounter);
+			//System.out.println("CURRENT TRY: " + currentTryCounter);
 			for(RequestMessage request : messagesSended.values()) {
 				if(!messagesRecieved.containsKey(request.getCorrelationID())) {
 					executor.execute(new SenderRequestHandler(this.socket,createRequestDatagramPacket(request)));
