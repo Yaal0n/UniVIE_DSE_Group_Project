@@ -1,4 +1,4 @@
-package sender;
+package cf;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
@@ -10,12 +10,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
-import cf.Marshaller;
-import messageEnums.DiscoveryStatus;
-import messageEnums.InstanceType;
-import messages.RequestMessage;
-import models.InstanceInfo;
 
 public class NetworkScanner implements Runnable{
 	

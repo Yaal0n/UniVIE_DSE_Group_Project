@@ -1,6 +1,4 @@
-package models;
-
-import messages.RequestMessage;
+package cf;
 
 public class InvocationData {
 	
@@ -30,3 +28,4 @@ public class InvocationData {
 	
 	
 }
+

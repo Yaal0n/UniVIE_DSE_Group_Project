@@ -1,4 +1,4 @@
-package messageEnums;
+package cf;
 
 public enum DiscoveryStatus {
 	DISCOVERY,

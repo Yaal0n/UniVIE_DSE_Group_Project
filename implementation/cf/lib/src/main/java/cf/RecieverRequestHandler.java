@@ -1,13 +1,9 @@
-package reciever;
+package cf;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.util.Map;
-
-import messages.ResponseMessage;
-import models.IProcessRequest;
-import models.InstanceInfo;
 
 public class RecieverRequestHandler implements Runnable {
 	private Invoker invoker;

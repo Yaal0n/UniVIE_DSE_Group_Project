@@ -1,10 +1,8 @@
 
-package models;
+package cf;
 
 
 import java.io.Serializable;
-
-import messageEnums.InstanceType;
 
 public class InstanceInfo implements Serializable {
 	
@@ -43,3 +41,4 @@ public class InstanceInfo implements Serializable {
 	}
 	
 }
+

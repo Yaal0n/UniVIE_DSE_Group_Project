@@ -2,10 +2,8 @@ package cf;
 
 import java.util.HashMap;
 
-import messageEnums.InstanceType;
-import models.InstanceInfo;
-import reciever.RecieverBroker;
-import sender.SenderBroker;
+
+
 
 public class CommunicationFramework {
 	private static CommunicationFramework instance = null;
@@ -29,3 +27,5 @@ public class CommunicationFramework {
 	}
 	
 }
+
+

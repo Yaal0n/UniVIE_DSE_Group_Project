@@ -1,14 +1,7 @@
-package messages;
+package cf;
 
 import java.io.Serializable;
 import java.util.Objects;
-
-import messageEnums.DiscoveryStatus;
-import messageEnums.InstanceType;
-import methodTypes.MSExchangeMethods;
-import methodTypes.MSForecastMethods;
-import methodTypes.MSProsumerMethods;
-import models.InstanceInfo;
 
 public class RequestMessage implements Serializable{
 	private static final long serialVersionUID = 1L;

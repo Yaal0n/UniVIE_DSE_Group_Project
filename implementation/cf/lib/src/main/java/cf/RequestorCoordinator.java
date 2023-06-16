@@ -1,4 +1,4 @@
-package sender;
+package cf;
 
 
 import java.net.DatagramSocket;
@@ -12,17 +12,9 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import cf.UUIDGenerator;
-import messageEnums.ErrorCode;
-import messageEnums.InstanceType;
-import messages.RequestMessage;
-import messages.ResponseMessage;
-import models.Callback;
-import models.InstanceInfo;
-import models.InvocationData;
-
-import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class RequestorCoordinator implements Runnable{
 	private ExecutorService executor = Executors.newFixedThreadPool(10); 

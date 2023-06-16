@@ -1,11 +1,7 @@
-package messages;
+package cf;
 
 import java.io.Serializable;
 import java.util.Objects;
-
-import messageEnums.DiscoveryStatus;
-import messageEnums.ErrorCode;
-import models.InstanceInfo;
 
 public class ResponseMessage <T> implements Serializable{
 	private static final long serialVersionUID = 1L;
@@ -95,4 +91,7 @@ public class ResponseMessage <T> implements Serializable{
 		ResponseMessage<?> other = (ResponseMessage<?>) obj;
 		return Objects.equals(correlationID, other.correlationID);
 	}
+	
+	
+	
 }

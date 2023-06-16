@@ -1,8 +1,4 @@
-package reciever;
-
-import messageEnums.InstanceType;
-import models.IProcessRequest;
-import models.InstanceInfo;
+package cf;
 
 public class RecieverBroker {
 	private int port;

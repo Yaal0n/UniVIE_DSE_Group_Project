@@ -1,4 +1,4 @@
-package sender;
+package cf;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
@@ -9,13 +9,6 @@ import java.util.LinkedList;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
-import cf.Marshaller;
-import cf.UUIDGenerator;
-import messages.RequestMessage;
-import messages.ResponseMessage;
-import models.InstanceInfo;
-import models.InvocationData;
 
 public class Requestor implements Runnable {
 	private InvocationData invocData;
