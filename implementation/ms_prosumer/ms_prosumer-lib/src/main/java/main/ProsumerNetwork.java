@@ -1,18 +1,16 @@
 package main;
 
 import cf.CommunicationFramework;
-
-import methodTypes.MSExchangeMethods;
-import methodTypes.MSForecastMethods;
-import methodTypes.MSProsumerMethods;
-import reciever.IProcessRequest;
-import reciever.RecieverBroker;
-import models.InstanceType;
-import models.ParameterObject;
-import sender.Callback;
-import sender.SenderBroker;
-import messages.RequestMessage;
-
+import cf.IProcessRequest;
+import cf.InstanceType;
+import cf.MSExchangeMethods;
+import cf.MSForecastMethods;
+import cf.MSProsumerMethods;
+import cf.RecieverBroker;
+import cf.RequestMessage;
+import cf.SenderBroker;
+import cf.ParameterObject;
+import cf.Callback;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -24,7 +22,7 @@ public class ProsumerNetwork implements IProcessRequest {
     private int sendPortNumber;
     private int receivePortNumber;
     private SenderBroker senderBroker;
-    private RecieverBroker recieverBroker;
+    private RecieverBroker<?> recieverBroker;
     private Set<Transaction> transactions;
     private StorageManager storageManager;
     
@@ -44,7 +42,7 @@ public class ProsumerNetwork implements IProcessRequest {
     }
     
     public void setCommunicationFramework() {
-    	CommunicationFramework cf = CommunicationFramework.getInstance();
+    	CommunicationFramework<?> cf = CommunicationFramework.getInstance();
         String instanceID = this.prosumer.getId();
 
         //FOR SENDING (ports 7100 - ...)
@@ -55,8 +53,8 @@ public class ProsumerNetwork implements IProcessRequest {
 
         //FOR RECIEVING (ports 6000 - 6100)
         System.out.println(receivePortNumber + " Start receive");
-        RecieverBroker recieverBroker = cf.createRecieverBroker(this.receivePortNumber, this.ipAddress, instanceID, InstanceType.MSProsumer);
-        IProcessRequest<Float> remoteObject = this;
+        RecieverBroker<?> recieverBroker = cf.createRecieverBroker(this.receivePortNumber, this.ipAddress, instanceID, InstanceType.MSProsumer);
+        IProcessRequest<Float, Float, String, String> remoteObject = this;
         recieverBroker.registerRemoteObject(remoteObject);
         recieverBroker.startListening();
     }

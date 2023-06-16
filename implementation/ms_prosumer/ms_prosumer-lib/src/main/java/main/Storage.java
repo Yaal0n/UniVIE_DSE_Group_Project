@@ -48,6 +48,8 @@ public class Storage extends Prosumer {
 	        // The storage will buy energy for a high price
 	        float buyingPrice = determineBuyingPrice();
 	        
+	        System.out.println("Buying Price For Storage: " + buyingPrice);
+	        
 	        // Buy only the deficient energy
 	        buyEnergy(-energyDifference, buyingPrice);
 	    }
@@ -64,7 +66,7 @@ public class Storage extends Prosumer {
     }
 	
 	@Override
-    public void buyEnergy(float volume, float price) {
+    public void buyEnergy(float volume, float price) { // REFACTOR
         if (this.getEnergyAvailable() + volume <= this.capacity) {
             super.buyEnergy(volume, price);
             this.lastActiveTime = Instant.now();
@@ -72,7 +74,7 @@ public class Storage extends Prosumer {
     }
 	
 	@Override
-    public void sellEnergy(float volume, float price) {
+    public void sellEnergy(float volume, float price) { // REFACTOR
         if (this.getEnergyAvailable() - volume >= 0) {
             super.sellEnergy(volume, price);
             this.lastActiveTime = Instant.now();
