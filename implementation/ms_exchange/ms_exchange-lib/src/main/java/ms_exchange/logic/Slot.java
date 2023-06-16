@@ -5,7 +5,7 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import main.Transaction;
+import messageData.Transaction;
 import ms_exchange.network.ExchangeNetwork;
 
 public class Slot implements Runnable {

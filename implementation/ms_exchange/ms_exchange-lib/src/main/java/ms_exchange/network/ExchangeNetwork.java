@@ -8,9 +8,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import cf.CommunicationFramework;
-import main.EOffer;
-import main.ProsumerOffer;
-import main.Transaction;
+import messageData.EOffer;
+import messageData.ProsumerOffer;
+import messageData.Transaction;
 import messages.RequestMessage;
 import methodTypes.MSExchangeMethods;
 import methodTypes.MSProsumerMethods;

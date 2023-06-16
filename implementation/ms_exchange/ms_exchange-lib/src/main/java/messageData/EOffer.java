@@ -1,4 +1,4 @@
-package main;
+package messageData;
 
 import java.io.Serializable;
 

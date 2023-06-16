@@ -8,9 +8,9 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import main.EOffer;
-import main.ProsumerOffer;
-import main.Transaction;
+import messageData.EOffer;
+import messageData.ProsumerOffer;
+import messageData.Transaction;
 import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
 
 public class Auction {
