@@ -11,7 +11,7 @@ public class Prosumer implements Observer {
 	private List<Producer> producers;
     private List<Consumer> consumers;
     protected ProsumerNetwork prosumerNetwork;
-    private static final float ENERGY_PRICE = 0.5f; // Price per unit of energy
+    public static final float ENERGY_PRICE = 0.5f; // Price per unit of energy
 	
 	public Prosumer(ConsumerService consumerService, ProducerService producerService, String prosumerId, float energyAvailable, float initialBalance, List<Producer> producers, List<Consumer> consumers, ProsumerNetwork prosumerNetwork) {
 		this.prosumerId = prosumerId;

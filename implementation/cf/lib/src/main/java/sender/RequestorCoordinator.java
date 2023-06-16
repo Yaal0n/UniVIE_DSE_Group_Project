@@ -15,6 +15,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+import java.util.concurrent.ConcurrentHashMap;
+
 import cf.UUIDGenerator;
 import messageEnums.ErrorCode;
 import messages.RequestMessage;
@@ -126,24 +128,24 @@ public class RequestorCoordinator implements Runnable{
 		long startTime = System.currentTimeMillis();
 
 		do {
-//			ConcurrentHashMap<String, InstanceInfo> copyOfServiceRegister = new ConcurrentHashMap<>(serviceRegister);
-//
-//			for (Map.Entry<String, InstanceInfo> entry : copyOfServiceRegister.entrySet()) {
-//			    String key = entry.getKey();
-//			    InstanceInfo value = entry.getValue();
-//			    if (value.getType() == request.getTargetInstanceType()){
-//			        targetInstanzesMap.put(key, value);
-//			    }
-//			}
-			Iterator<Map.Entry<String, InstanceInfo>> iterator = this.serviceRegister.entrySet().iterator();
-			while (iterator.hasNext()) {
-			    Map.Entry<String, InstanceInfo> entry = iterator.next();
+			ConcurrentHashMap<String, InstanceInfo> copyOfServiceRegister = new ConcurrentHashMap<>(serviceRegister);
+
+			for (Map.Entry<String, InstanceInfo> entry : copyOfServiceRegister.entrySet()) {
 			    String key = entry.getKey();
 			    InstanceInfo value = entry.getValue();
 			    if (value.getType() == request.getTargetInstanceType()){
 			        targetInstanzesMap.put(key, value);
 			    }
 			}
+//			Iterator<Map.Entry<String, InstanceInfo>> iterator = this.serviceRegister.entrySet().iterator();
+//			while (iterator.hasNext()) {
+//			    Map.Entry<String, InstanceInfo> entry = iterator.next();
+//			    String key = entry.getKey();
+//			    InstanceInfo value = entry.getValue();
+//			    if (value.getType() == request.getTargetInstanceType()){
+//			        targetInstanzesMap.put(key, value);
+//			    }
+//			}
 		} while (System.currentTimeMillis() - startTime < 0.500);
 		
 		targetInstanzesList = new LinkedList<InstanceInfo>(targetInstanzesMap.values());

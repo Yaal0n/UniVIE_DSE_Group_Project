@@ -127,6 +127,7 @@ public class Main {
 	    	Scheduler scheduler = new Scheduler.Builder()
 	    	        .setSpecialConsumers(specialConsumers)
 	    	        .enableConsumeWhenPriceLow()
+	    	        .setThresholdPrice(Prosumer.ENERGY_PRICE)
 	    	        .build();
 	    	ScheduledExecutorService taskScheduler = Executors.newScheduledThreadPool(prosumers.size());
 	
