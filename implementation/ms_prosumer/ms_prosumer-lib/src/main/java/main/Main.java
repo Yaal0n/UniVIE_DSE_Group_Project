@@ -36,7 +36,6 @@ public class Main {
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
-//	    	String ipAddress = "10.101.101.13";
 	    	
 	    	// FOR STORAGES
 	    	StorageManager storageManager = new StorageManager(transactionService, 1000.0f, 3600000L); // 1000 kWh and 1 hour
