@@ -4,15 +4,14 @@ import java.util.Properties;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.io.FileReader;
 import java.io.IOException;
-import java.time.Instant;
 import java.util.List;
 import java.util.ArrayList;
 
-import java.util.Map;
-import java.util.HashMap;
+import java.io.InputStream;
+import java.io.FileNotFoundException;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -21,6 +20,8 @@ import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
 public class Main {
+	@Value("${ipAddress:localhost}")
+    private String ipAddress;
 	
 	public static void main(String[] args) {
         SpringApplication.run(Main.class, args);
@@ -35,83 +36,87 @@ public class Main {
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
-	    	String ipAddress = "localhost";
 //	    	String ipAddress = "10.101.101.13";
 	    	
 	    	// FOR STORAGES
 	    	StorageManager storageManager = new StorageManager(transactionService, 1000.0f, 3600000L); // 1000 kWh and 1 hour
 	    	try {
-	            FileReader reader = new FileReader("./config.properties"); 
-	            Properties props = new Properties(); 
-	            props.load(reader);
-	            
-	            int sendPortNumber = 0;
-	            int receivePortNumber = 0;
-	            int i = 1;
-	            while(props.getProperty("storage" + i + ".id") != null) {
-	            	String storageId = props.getProperty("storage" + i + ".id");
-	                float energyAvailable = Float.parseFloat(props.getProperty("storage" + i + ".energyAvailable"));
-	                float initialBalance = Float.parseFloat(props.getProperty("storage" + i + ".initialBalance"));
-	                sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
-	                receivePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
-	                
-	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, receivePortNumber);
-	                
-	            	Storage storage = storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
-	            	prosumerNetwork.setStorageManager(storageManager);
-	            	prosumerNetwork.setProsumer(storage);
-	            	prosumerNetwork.setCommunicationFramework();
-	            	EnergyCommunity.prosumers.add(storage);
-	            	i++;
-	            }
-	            
-	            storageManager.setSettingsForNetwork(ipAddress, sendPortNumber + 1, receivePortNumber + 1); // IP Address and next available ports
-	            
-	            i = 1;
-	            while(props.getProperty("prosumer" + i + ".id") != null) {
-	                String prosumerId = props.getProperty("prosumer" + i + ".id");
-	                float energyAvailable = Float.parseFloat(props.getProperty("prosumer" + i + ".energyAvailable"));
-	                float initialBalance = Float.parseFloat(props.getProperty("prosumer" + i + ".initialBalance"));
-	
-	                List<Producer> producers = new ArrayList<>();
-	                int producerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".producer.count"));
-	                for (int j = 1; j <= producerCount; j++) {
-	                    String producerId = props.getProperty("prosumer" + i + ".producer" + j + ".id");
-	                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".producer" + j + ".type"));
-	                    int producingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".producer" + j + ".producingHours"));
-	                    Producer newProducer = new Producer(prosumerId, producerId, type, producingHours);
-	                    producers.add(newProducer);
-	                }
-	                
-	                producerService.addAllProducers(producers);
-	
-	                List<Consumer> consumers = new ArrayList<>();
-	                int consumerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer.count"));
-	                for (int j = 1; j <= consumerCount; j++) {
-	                    String consumerId = props.getProperty("prosumer" + i + ".consumer" + j + ".id");
-	                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".consumer" + j + ".type"));
-	                    int consumingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer" + j + ".consumingHours"));
-	                    Consumer newConsumer = new Consumer(prosumerId, consumerId, type, consumingHours);
-	                    consumers.add(newConsumer);
-	                    if (type == EPredictionType.ECAR) {
-	                    	specialConsumers.add(newConsumer);
-	                    }
-	                }
-	                
-	                consumerService.addAllConsumers(consumers);
-	                
-	                sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
-	                receivePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
-	                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, receivePortNumber);
-	
-	                Prosumer prosumer = new Prosumer(consumerService, producerService, prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
-	                prosumerNetwork.setProsumer(prosumer);
-	                prosumerNetwork.setCommunicationFramework();
-	                prosumerNetwork.setStorageManager(storageManager);
+	    		InputStream inputStream = getClass().getClassLoader().getResourceAsStream("config.properties");
 
-	                prosumers.add(prosumer);
-	                i++;
-	            }
+	    		if (inputStream != null) {
+	    		    Properties props = new Properties();
+	    		    props.load(inputStream);
+	    		    // Use the properties as needed...
+		            int sendPortNumber = 0;
+		            int receivePortNumber = 0;
+		            int i = 1;
+		            while(props.getProperty("storage" + i + ".id") != null) {
+		            	String storageId = props.getProperty("storage" + i + ".id");
+		                float energyAvailable = Float.parseFloat(props.getProperty("storage" + i + ".energyAvailable"));
+		                float initialBalance = Float.parseFloat(props.getProperty("storage" + i + ".initialBalance"));
+		                sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
+		                receivePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
+		                
+		                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, receivePortNumber);
+		                
+		            	Storage storage = storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
+		            	prosumerNetwork.setStorageManager(storageManager);
+		            	prosumerNetwork.setProsumer(storage);
+		            	prosumerNetwork.setCommunicationFramework();
+		            	EnergyCommunity.prosumers.add(storage);
+		            	i++;
+		            }
+		            
+		            storageManager.setSettingsForNetwork(ipAddress, sendPortNumber + 1, receivePortNumber + 1); // IP Address and next available ports
+		            
+		            i = 1;
+		            while(props.getProperty("prosumer" + i + ".id") != null) {
+		                String prosumerId = props.getProperty("prosumer" + i + ".id");
+		                float energyAvailable = Float.parseFloat(props.getProperty("prosumer" + i + ".energyAvailable"));
+		                float initialBalance = Float.parseFloat(props.getProperty("prosumer" + i + ".initialBalance"));
+		
+		                List<Producer> producers = new ArrayList<>();
+		                int producerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".producer.count"));
+		                for (int j = 1; j <= producerCount; j++) {
+		                    String producerId = props.getProperty("prosumer" + i + ".producer" + j + ".id");
+		                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".producer" + j + ".type"));
+		                    int producingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".producer" + j + ".producingHours"));
+		                    Producer newProducer = new Producer(prosumerId, producerId, type, producingHours);
+		                    producers.add(newProducer);
+		                }
+		                
+		                producerService.addAllProducers(producers);
+		
+		                List<Consumer> consumers = new ArrayList<>();
+		                int consumerCount = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer.count"));
+		                for (int j = 1; j <= consumerCount; j++) {
+		                    String consumerId = props.getProperty("prosumer" + i + ".consumer" + j + ".id");
+		                    EPredictionType type = EPredictionType.valueOf(props.getProperty("prosumer" + i + ".consumer" + j + ".type"));
+		                    int consumingHours = Integer.parseInt(props.getProperty("prosumer" + i + ".consumer" + j + ".consumingHours"));
+		                    Consumer newConsumer = new Consumer(prosumerId, consumerId, type, consumingHours);
+		                    consumers.add(newConsumer);
+		                    if (type == EPredictionType.ECAR) {
+		                    	specialConsumers.add(newConsumer);
+		                    }
+		                }
+		                
+		                consumerService.addAllConsumers(consumers);
+		                
+		                sendPortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".sendPortNumber"));
+		                receivePortNumber = Integer.parseInt(props.getProperty("prosumer" + i + ".recievePortNumber"));
+		                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, receivePortNumber);
+		
+		                Prosumer prosumer = new Prosumer(consumerService, producerService, prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
+		                prosumerNetwork.setProsumer(prosumer);
+		                prosumerNetwork.setCommunicationFramework();
+		                prosumerNetwork.setStorageManager(storageManager);
+	
+		                prosumers.add(prosumer);
+		                i++;
+		            }
+	    		} else {
+	    		    throw new FileNotFoundException("Property file 'config.properties' not found in the classpath");
+	    		}
 	            
 	        } catch (IOException ex) {
 	            ex.printStackTrace();
