@@ -7,27 +7,25 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import cf.Callback;
 import cf.CommunicationFramework;
-import cf.IProcessRequest;
-import cf.InstanceType;
-import cf.MSExchangeMethods;
-import cf.MSProsumerMethods;
-import cf.ParameterObject;
-import cf.RecieverBroker;
-import cf.RequestMessage;
-import cf.SenderBroker;
 import main.EOffer;
 import main.ProsumerOffer;
 import main.Transaction;
+import messages.RequestMessage;
+import methodTypes.MSExchangeMethods;
+import methodTypes.MSProsumerMethods;
+import models.InstanceType;
+import models.ParameterObject;
 import ms_exchange.errorHandling.EOfferTypeIsWrongCheckedException;
-import ms_exchange.errorHandling.MaximumOfBidsOrAsksExceededUncheckedException;
 import ms_exchange.logic.Auction;
 import ms_exchange.logic.CheckProsumerBidsAndAsks;
 import ms_exchange.logic.NewMsInstance;
+import reciever.IProcessRequest;
+import reciever.RecieverBroker;
+import sender.Callback;
+import sender.SenderBroker;
 
-public class ExchangeNetwork implements IProcessRequest {
-	private String ipAdress = "localhost";
+public class ExchangeNetwork implements IProcessRequest<String> {
 	private int port;
 	private int portForSender;
 	private int maxAmountOfAsksInOneInstance;
@@ -35,8 +33,8 @@ public class ExchangeNetwork implements IProcessRequest {
 	private List<Auction> auctions = new ArrayList<>();
 	private int auctionCounterForBids = 0;
 	private int auctionCounterForAsks = 0;
-	private boolean isNewInstanceCreated = false;
-	private CommunicationFramework<?> cf = CommunicationFramework.getInstance();
+	private boolean allowedToCreateNewInstance = true;
+	private CommunicationFramework cf = CommunicationFramework.getInstance();
 	private String instanceID;
 
 	// FOR SENDING
@@ -48,19 +46,16 @@ public class ExchangeNetwork implements IProcessRequest {
 		this.portForSender = portForSender;
 
 		// Receiver Broker
-		instanceID = String.valueOf(port);
+		instanceID = String.valueOf(port); // -> Fungiert auch als ID
 
-		RecieverBroker<?> recieverBroker = cf.createRecieverBroker(port, "localhost", instanceID,
+		RecieverBroker recieverBroker = cf.createRecieverBroker(port, "10.101.101.17", instanceID,
 				InstanceType.MSExchange);
-		IProcessRequest<Float, Float, String, String> remoteObject = this;
+		IProcessRequest<String> remoteObject = this;
 		recieverBroker.registerRemoteObject(remoteObject);
 		recieverBroker.startListening();
 
 		// Sender Broker
-		// instanceID = String.valueOf(port); // Port ist fuer jede Instanz eindeutig ->
-		// also brauche ich keine extra ID
-		// mehr
-		senderBroker = cf.createSenderBroker(portForSender, "localhost", instanceID, InstanceType.MSExchange);
+		senderBroker = cf.createSenderBroker(portForSender, "10.101.101.17", instanceID, InstanceType.MSExchange);
 		senderBroker.startRequestor();
 	}
 
@@ -76,7 +71,11 @@ public class ExchangeNetwork implements IProcessRequest {
 
 	public synchronized void setAuction(Auction auction) {
 		auctions.add(auction);
-		logger.debug("auctionsSize: " + auctions.size());
+		logger.debug("AuctionsSize: " + auctions.size());
+	}
+
+	public void setAllowedToCreateNewInstance(boolean allowedToCreateNewInstance) {
+		this.allowedToCreateNewInstance = allowedToCreateNewInstance;
 	}
 
 	private synchronized boolean getOfferFromProsumer(ProsumerOffer prosumerOffer)
@@ -84,32 +83,29 @@ public class ExchangeNetwork implements IProcessRequest {
 
 		if (CheckProsumerBidsAndAsks.getAsks() > maxAmountOfAsksInOneInstance
 				|| CheckProsumerBidsAndAsks.getBids() > maxAmountOfBidsInOneInstance) {
-			throw new MaximumOfBidsOrAsksExceededUncheckedException("More Asks or Bids then allowed!");
+			logger.warn("More bids or asks than allowed!");
+			return false;
 		}
 
 		if (CheckProsumerBidsAndAsks.getAsks() == maxAmountOfAsksInOneInstance
 				|| CheckProsumerBidsAndAsks.getBids() == maxAmountOfBidsInOneInstance) {
-			logger.info("Maximum erreicht!!");
+			System.out.println(port + ": Maximum reached!!");
 
-			if (!isNewInstanceCreated) {
+			if (allowedToCreateNewInstance) {
 				NewMsInstance.startNewInstance(port + 1, portForSender + 1);
-				isNewInstanceCreated = true;
+				allowedToCreateNewInstance = false;
 				logger.info("StartNewInstance Executed...");
 			}
 			return false;
 		}
-
+		System.out.println(port + ": Get from Prosumer");
 		Auction auction = getNextAvailableAuction(prosumerOffer.getOfferType());
 		if (auction != null) {
 			auction.storeNewBidOrAsk(prosumerOffer);
-			System.out.println("Stored!");
+			System.out.println(port + ": Stored!");
 			return true;
 		}
 		return false;
-	}
-
-	public void setNewInstanceCreated(boolean isNewInstanceCreated) {
-		this.isNewInstanceCreated = isNewInstanceCreated;
 	}
 
 	private Auction getNextAvailableAuction(EOffer offerType) { // um die Bids und Asks gleichmig in den Slots zu
@@ -129,7 +125,7 @@ public class ExchangeNetwork implements IProcessRequest {
 				return auction;
 			}
 		}
-		throw new MaximumOfBidsOrAsksExceededUncheckedException("More Asks or Bids then allowed!");
+		return null;
 	}
 
 	public synchronized void sendSuccessfulExecutedTransactionToProsumer(Set<Transaction> transactions) {
@@ -143,7 +139,7 @@ public class ExchangeNetwork implements IProcessRequest {
 		Callback callback = new CallbackObject();
 		logger.debug("Send with port: " + portForSender);
 		logger.debug("MS port: " + port);
-		System.out.println(port + "Habe an Prosumer Geschickt");
+		System.out.println(port + ": Send to Prosumer");
 		while (!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSProsumer)) {
 			try {
 				Thread.sleep(100);
@@ -156,20 +152,14 @@ public class ExchangeNetwork implements IProcessRequest {
 	}
 
 	@Override
-	public Object process(RequestMessage request) {
-		if (request.getMethodNameExchanged() == MSExchangeMethods.forwardingProsumerOfferToNextExchange) {
-			logger.info("RESULT exchange: " + request.getParameterObject().getParam1());
-		}
-
+	public String process(RequestMessage request) {
 		if (request.getMethodNameExchanged() == MSExchangeMethods.bidsAndAsks) {
-			logger.info("RESULT prosumer: " + request.getParameterObject().getParam1());
-			System.out.println(port + "Habe von Prosumer bekommen");
+			logger.info("RESULT from Prosumer: " + request.getParameterObject().getParam1());
 			try {
 				getOfferFromProsumer((ProsumerOffer) request.getParameterObject().getParam1());
 			} catch (EOfferTypeIsWrongCheckedException e) {
 				e.printStackTrace();
 			}
-
 		}
 		return new String("Success");
 	}

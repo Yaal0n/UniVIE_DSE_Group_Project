@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import main.EOffer;
 import main.ProsumerOffer;
 import main.Transaction;
+import ms_exchange.errorHandling.TransactionWithoutBidAndAskUncheckedException;
 
 public class DetermineTransactions {
 
@@ -32,7 +33,6 @@ public class DetermineTransactions {
 		float buyPrice = determineBuyPriceByAverageMechanism(bids, asks, breakEvenPoint);
 		logger.info("BuyPrice: " + buyPrice);
 		Random random = new Random();
-		// int transactionId = 0;
 		for (int i = 0; i < breakEvenPoint + 1; ++i) {
 			if (bids.get(i).getVolume() < asks.get(i).getVolume()) {
 				Map<String, EOffer> prosumerIds = new HashMap<>();
@@ -46,6 +46,16 @@ public class DetermineTransactions {
 				prosumerIds.put(asks.get(i).getProsumerId(), EOffer.Ask);
 				transactions.add(new Transaction(Math.abs(random.nextLong()), prosumerIds, Instant.now(), buyPrice,
 						asks.get(i).getVolume()));
+			}
+		}
+
+		for (Transaction transaction : transactions) {
+			if (transaction.getProsumerOffers().containsValue(EOffer.Bid)
+					&& transaction.getProsumerOffers().containsValue(EOffer.Ask)) {
+
+			} else {
+				transactions.remove(transaction);
+				throw new TransactionWithoutBidAndAskUncheckedException("Transaction is not valid!");
 			}
 		}
 		logger.info("Transactions created: " + transactions);

@@ -52,6 +52,8 @@ dependencies {
      // Use LogBack with the slf facade
      implementation 'org.slf4j:slf4j-simple:1.7.32'
      
+     implementation files('libs/cf.jar')
+     
      /*
     implementation group: 'org.slf4j', name:'slf4j-api', version: '1.7.32'
     implementation group: 'ch.qos.logback', name:'logback-classic', version: '1.2.6'

@@ -21,10 +21,6 @@ public class CheckIfInstanceHasToTerminate {
 		return false;
 	}
 
-	public static int getEmptyCounter() {
-		return emptyCounter;
-	}
-
 	public static void setEmptyCounter() {
 		++emptyCounter;
 		logger.debug("EmptyCounter: " + emptyCounter);
