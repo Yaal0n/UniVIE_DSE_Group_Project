@@ -90,6 +90,8 @@ public class Main {
 		            storageManager.setSettingsForNetwork(ipAddress, sendPortNumber + 1, receivePortNumber + 1); // IP Address and next available ports
 		            
 		            i = 1;
+		            // Prosumer that will manage the transactions
+		            Prosumer masterProsumer = null;
 		            while(props.getProperty("prosumer" + i + ".id") != null) {
 		                String prosumerId = props.getProperty("prosumer" + i + ".id");
 		                float energyAvailable = Float.parseFloat(props.getProperty("prosumer" + i + ".energyAvailable"));
@@ -127,7 +129,11 @@ public class Main {
 		                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, receivePortNumber);
 		
 		                Prosumer prosumer = new Prosumer(consumerService, producerService, prosumerId, energyAvailable, initialBalance, producers, consumers, prosumerNetwork);
+		                if (i == 1) {
+		                	masterProsumer = prosumer;
+		                }
 		                prosumerNetwork.setProsumer(prosumer);
+		                prosumerNetwork.setMasterProsumer(masterProsumer); // set master prosumer to handle the transactions
 		                prosumerNetwork.setCommunicationFramework();
 		                prosumerNetwork.setStorageManager(storageManager);
 	

@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 
 public class ProsumerNetwork implements IProcessRequest {
 	private Prosumer prosumer;
+	private Prosumer masterProsumer;
     private String ipAddress;
     private int sendPortNumber;
     private int receivePortNumber;
@@ -49,6 +50,10 @@ public class ProsumerNetwork implements IProcessRequest {
     
     public void setProsumer(Prosumer prosumer) {
     	this.prosumer = prosumer;
+    }
+    
+    public void setMasterProsumer(Prosumer masterProsumer) {
+    	this.masterProsumer = masterProsumer;
     }
     
     public void setStorageManager(StorageManager storageManager) {
@@ -157,7 +162,7 @@ public class ProsumerNetwork implements IProcessRequest {
 		if(request.getMethodNameProsumer() == MSProsumerMethods.receiveTransaction) {
 			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // set of transactions
 			// Here needs to be one prosumer, that serves like the "master" prosumer and fulfills the transactions
-			if (receivedTransactions != null && this.prosumer.getId().equals("family-house1")) {
+			if (receivedTransactions != null && this.prosumer.getId().equals(this.masterProsumer.getId())) {
 				for (Transaction transaction : receivedTransactions) {
 					
 					LOG.info("Transaction with ID {} was received", transaction.getTransactionId());
