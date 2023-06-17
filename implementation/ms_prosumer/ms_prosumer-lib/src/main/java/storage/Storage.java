@@ -12,11 +12,11 @@ public class Storage extends Prosumer {
 	private float capacity;
     private Instant lastActiveTime;
     private boolean isActive;
-    private static final float DEFAULT_CAPACITY = 1000.0f; // Default capacity of 1000 kWh
-    private static final long DEFAULT_INACTIVITY_PERIOD = 3600000L; // Default inactivity period of 1 hour
+    public static final float DEFAULT_CAPACITY = 1000.0f; // Default capacity of 1000 kWh
+    public static final long DEFAULT_INACTIVITY_PERIOD = 3600000L; // Default inactivity period of 1 hour
     private static final float SELLING_PRICE_FACTOR = 0.8f; // 20% less than base price
     private static final float BUYING_PRICE_FACTOR = 1.2f; // 20% more than base price
-	
+
 	// REST TEST (ProducerService)
 	public Storage(String prosumerId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork, float capacity) {
 	        super(prosumerId, energyAvailable, initialBalance, prosumerNetwork);
@@ -86,19 +86,4 @@ public class Storage extends Prosumer {
 	public Instant getLastActiveTime() {
 		return this.lastActiveTime;
 	}
-	
-	
-	// TO TEST
-	@Override
-	public String toString() {
-	    return "Storage{" +
-	            "prosumerId=" + getId() +
-	            ", energyAvailable=" + getEnergyAvailable() +
-	            ", capacity=" + capacity +
-	            ", lastActiveTime=" + lastActiveTime +
-	            ", isActive=" + isActive +
-	            '}';
-	}
-
-	
 }

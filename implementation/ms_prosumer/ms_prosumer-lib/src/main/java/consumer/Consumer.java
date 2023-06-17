@@ -54,13 +54,6 @@ public class Consumer {
 			prosumer.sendRequestToForecast(this);
 		}
 	}
-	
-	// REST TEST
-	@Override
-	public String toString() {
-		return "Consumer [comsumerId=" + consumerId + "]";
-	}
-
 
 	@Override
 	public int hashCode() {

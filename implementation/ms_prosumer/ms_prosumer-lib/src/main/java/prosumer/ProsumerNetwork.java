@@ -26,6 +26,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class ProsumerNetwork implements IProcessRequest {
 	private Prosumer prosumer;
     private String ipAddress;
@@ -35,6 +38,7 @@ public class ProsumerNetwork implements IProcessRequest {
     private RecieverBroker recieverBroker;
     private Set<Transaction> transactions;
     private StorageManager storageManager;
+    private static final Logger LOG = LoggerFactory.getLogger(ProsumerNetwork.class);
     
     public ProsumerNetwork(String ipAddress, int sendPortNumber, int receivePortNumber) {
         this.ipAddress = ipAddress;
@@ -56,13 +60,13 @@ public class ProsumerNetwork implements IProcessRequest {
         String instanceID = this.prosumer.getId();
 
         //FOR SENDING (ports 7100 - ...)
-        System.out.println(sendPortNumber + " Start send");
+        LOG.info("Port {} can send messages.", this.sendPortNumber);
         this.senderBroker = cf.createSenderBroker(this.sendPortNumber, this.ipAddress, instanceID, InstanceType.MSProsumer);
         this.senderBroker.startRequestor();
 
 
         //FOR RECIEVING (ports 6000 - 6100)
-        System.out.println(receivePortNumber + " Start receive");
+        LOG.info("Port {} can receive messages.", this.receivePortNumber);
         RecieverBroker recieverBroker = cf.createRecieverBroker(this.receivePortNumber, this.ipAddress, instanceID, InstanceType.MSProsumer);
         IProcessRequest<Float> remoteObject = this;
         recieverBroker.registerRemoteObject(remoteObject);
@@ -76,19 +80,19 @@ public class ProsumerNetwork implements IProcessRequest {
     	request.setMethodName(methodName);
     	Callback callback = new CallbackObject();
     	
+    	// check ms existence
     	while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSForecast)) {
             try {
                 Thread.sleep(100);
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                LOG.error("Error by searching for MS Forecast");
             }
         }
     	
     	this.senderBroker.send(request, callback);
-    	System.out.println("Sent to Forecast from Prosumer: " + this.prosumer.getId());
+    	LOG.info("Message was sent to MS Forecast from Prosumer with ID {}", this.prosumer.getId());
     }
     
-    // ProsumerOffer -> void
     public void sendOfferToExchange(float volume, float price, EOffer type) {
         // Use the SenderBroker to send the offer...
     	ProsumerOffer prosumerOffer = new ProsumerOffer(this.prosumer.getId(), price, volume, type);
@@ -99,28 +103,20 @@ public class ProsumerNetwork implements IProcessRequest {
         Callback callback = new CallbackObject();
         
         // check ms existence
-        
-        // System.out.println("MSExchange check");
         while(!senderBroker.checkIfInstanceTypeIsOnline(InstanceType.MSExchange)) {
             try {
                 Thread.sleep(100);
             } catch (InterruptedException e) {
-                e.printStackTrace();
+            	LOG.error("Error by searching for MS Exchange");
             }
         }
         
-        // System.out.println("MSExchange is online");
         this.senderBroker.send(request, callback);
-    	
-        // return new ProsumerOffer(this.prosumerId, volume, price, type);
     }
     
+    // Transfer money/energy
     private void fulfilTransactions() {
         for (Transaction transaction : this.transactions) {
-        	
-        	// STORAGE
-//        	this.storageManager.storeTransaction(transaction); // NEEDS TO BE CHECKED
-
         	Map<String, EOffer> prosumerOffers = transaction.getProsumerOffers();
             float price = transaction.getPrice();
             float energy = transaction.getEnergy();
@@ -137,7 +133,7 @@ public class ProsumerNetwork implements IProcessRequest {
             }
             
             if (bidProsumerId == null || askProsumerId == null) {
-                throw new IllegalStateException("A transaction should have both a bid and an ask");
+                LOG.error("A transaction {} should have both a bid and an ask price", transaction.getTransactionId());
             }
             
             Prosumer bidProsumer = EnergyCommunity.findProsumerById(bidProsumerId);
@@ -150,25 +146,24 @@ public class ProsumerNetwork implements IProcessRequest {
             askProsumer.setEnergyAvailable(-energy); // Give the energy
         }
         
-        // Clear the transactions
+        // Clear the fulfilled transactions
         transactions.clear();
     }
     
-    // Request von Kili mit Trans
+    // Answers from MS Exchange and MS Forecast
 	@Override
 	public Object process(RequestMessage request) {
-		
-		//System.out.println("METHOD: " + request.getMethodNameProsumer());
-		
 		Set<Transaction> receivedTransactions = null;
 		if(request.getMethodNameProsumer() == MSProsumerMethods.receiveTransaction) {
-			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // list an transactions
-			if (receivedTransactions != null && this.prosumer.getId().equals("family-house1")) { // HOUSE!!!
+			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // set of transactions
+			// Here needs to be one prosumer, that serves like the "master" prosumer and fulfills the transactions
+			if (receivedTransactions != null && this.prosumer.getId().equals("family-house1")) {
 				for (Transaction transaction : receivedTransactions) {
 					
-					System.out.println(transaction.toString()); // COMMENT OUT
-					this.transactions.add(transaction);
+					LOG.info("Transaction with ID {} was received", transaction.getTransactionId());
+					// If transaction is unique
 					if (!this.storageManager.getTransactions().contains(transaction)) {
+						this.transactions.add(transaction);
 						this.storageManager.storeTransaction(transaction);
 					}
 				}
@@ -182,14 +177,14 @@ public class ProsumerNetwork implements IProcessRequest {
 					if (request.getParameterObject().getParam3().equals(consumer.getConsumerId())) {
 						float energy = (float) request.getParameterObject().getParam1();
 						this.prosumer.setEnergyAvailable(-energy);
-						System.out.println("Consumer " + consumer.getConsumerId() + " received " + energy + " energy");
+						LOG.info("Consumer with ID {} has consumed {} energy", consumer.getConsumerId(), energy);
 					}
 				}
 				for (Producer producer : this.prosumer.getProducers()) {
 					if (request.getParameterObject().getParam3().equals(producer.getProducerId())) {
 						float energy = (float) request.getParameterObject().getParam1();
 						this.prosumer.setEnergyAvailable(energy);
-						System.out.println("Producer " + producer.getProducerId() + " received " + energy + " energy");
+						LOG.info("Producer with ID {} has produced {} energy", producer.getProducerId(), energy);
 					}
 				}
 			}

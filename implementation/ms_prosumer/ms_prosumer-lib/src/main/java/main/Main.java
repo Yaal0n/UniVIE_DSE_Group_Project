@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.io.InputStream;
 import java.io.FileNotFoundException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -36,6 +38,9 @@ import transaction.TransactionService;
 @SpringBootApplication
 @ComponentScan(basePackages = {"producer", "consumer", "transaction"})
 public class Main {
+	
+	private static final Logger LOG = LoggerFactory.getLogger(Main.class);
+	
 	@Value("${ipAddress:localhost}")
     private String ipAddress;
 	
@@ -54,7 +59,7 @@ public class Main {
 	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
 	    	
 	    	// FOR STORAGES
-	    	StorageManager storageManager = new StorageManager(transactionService, 1000.0f, 3600000L); // 1000 kWh and 1 hour
+	    	StorageManager storageManager = new StorageManager(transactionService, Storage.DEFAULT_CAPACITY, Storage.DEFAULT_INACTIVITY_PERIOD); // 1000 kWh and 1 hour
 	    	try {
 	    		InputStream inputStream = getClass().getClassLoader().getResourceAsStream("config.properties");
 
@@ -130,14 +135,15 @@ public class Main {
 		                i++;
 		            }
 	    		} else {
+	    			LOG.error("Property file 'config.properties' not found in the classpath");
 	    		    throw new FileNotFoundException("Property file 'config.properties' not found in the classpath");
 	    		}
 	            
 	        } catch (IOException ex) {
 	            ex.printStackTrace();
 	        }
-	    	System.out.println("Setting are read!");
-	    
+	    	
+	    	LOG.info("Settings from 'config.properties' are read!");	    
 	    	
 	    	EnergyCommunity.prosumers.addAll(prosumers);
 	    	Scheduler scheduler = new Scheduler.Builder()
@@ -149,12 +155,11 @@ public class Main {
 	
 	        Runnable task = () -> {
 	        	if (Day.hours == 25) { // simulate day (24 hours)
+	        		Day.days++;
 	        		Day.hours = 1;
 	        	}
-	        	System.out.println(Day.hours);
+	        	LOG.info("Day {}, Hour {}.", Day.days, Day.hours);
 	            for (Prosumer prosumer : prosumers) {
-	            	// REST TEST
-	            	//System.out.println("Prosumer " + prosumer.getId() + prosumer.getProducers().toString() + prosumer.getConsumers().toString());
 	            	
 	            	for (Consumer consumer : prosumer.getConsumers()) {
 	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
@@ -166,11 +171,9 @@ public class Main {
 	            		producer.produceEnergy();
 	            	}	                
 	            	
-	                // Calculate the average energy of the whole system here
+	                // Calculate the average energy of the energy community here
 	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-	                prosumer.balanceEnergy(averageEnergy);
-//	                
-////	            // Storages Logic
+	                prosumer.balanceEnergy(averageEnergy);              
 	            }
 	            scheduler.scheduleSpecialConsumers();
 	            

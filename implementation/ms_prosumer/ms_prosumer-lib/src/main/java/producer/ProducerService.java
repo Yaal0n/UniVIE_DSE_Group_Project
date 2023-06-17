@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import consumer.ConsumerService;
 import energyCommunity.EnergyCommunity;
 import observer.Observable;
 import prosumer.Prosumer;
@@ -16,7 +15,7 @@ import java.util.Optional;
 @Service
 public class ProducerService extends Observable {
 	
-	private static final Logger LOG = LoggerFactory.getLogger(ConsumerService.class);
+	private static final Logger LOG = LoggerFactory.getLogger(ProducerService.class);
 
     private List<Producer> producers = new ArrayList<>();
 

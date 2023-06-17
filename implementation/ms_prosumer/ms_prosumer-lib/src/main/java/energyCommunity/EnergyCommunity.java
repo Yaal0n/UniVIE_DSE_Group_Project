@@ -4,7 +4,6 @@ import java.util.List;
 
 import prosumer.Prosumer;
 
-// UNUSED CLASS
 public class EnergyCommunity {
 	public static List<Prosumer> prosumers;
 	

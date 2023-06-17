@@ -60,13 +60,6 @@ public class Producer {
     	}
     }
 
-	
-	// REST TEST
-	@Override
-	public String toString() {
-		return "Producer [producerId=" + producerId + "]";
-	}
-
 	@Override
 	public int hashCode() {
 		return Objects.hash(producerId, producingHours, prosumerId, type);

@@ -73,12 +73,6 @@ public class StorageManager implements Observer {
 		this.transactions.add(transaction);
 		this.transactionService.createTransaction(transaction);
 	}
-
-    // TO TEST
-	@Override
-	public String toString() {
-		return "StorageManager [storages=" + storages + "]";
-	}
 	
 	@Override
     public void update() {
