@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.function.Executable;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -32,7 +31,8 @@ import test_data.EPredictionType;
 class ConsumerControllerTest {
 
 	private RestTemplate restTemplate = new RestTemplate();
-	private String baseUrl = "http://localhost:8080/api/consumers";
+	private String baseUrl = Config.getBaseUrl();
+
 
 	// Vladimir
 	@Test
@@ -283,32 +283,53 @@ class ConsumerControllerTest {
 		
 		
 		ResponseEntity<Consumer> response = restTemplate.exchange(baseUrl, HttpMethod.POST, requestBody, Consumer.class);
-
-		
-		ResponseEntity<Void> deleteResponse = restTemplate.exchange(baseUrl + "/" + deleteConsumerID, HttpMethod.DELETE,
-				null, Void.class);
 		
 		assertEquals(HttpStatus.OK, response.getStatusCode());
-		assertEquals(HttpStatus.BAD_REQUEST, deleteResponse.getStatusCode());
-		
+		Throwable exception = assertThrows(HttpClientErrorException.BadRequest.class, () -> {
+			restTemplate.exchange(baseUrl + "/" + deleteConsumerID, HttpMethod.DELETE, null, Consumer.class);
+		});
+		assertEquals("400 : \"No Consumer found with ID " + deleteConsumerID + "\"", exception.getMessage());
+		// Vladimir
+ 		// Clean 
+ 		@SuppressWarnings("unused")
+ 		ResponseEntity<Void> responseToDelete = restTemplate.exchange(baseUrl + "/" + consumerID, HttpMethod.DELETE,
+ 				null, Void.class);
+ 		assertEquals(HttpStatus.OK, response.getStatusCode());
+
+ 		// Check that the consumer is indeed deleted
+ 		Throwable exception2 = assertThrows(HttpClientErrorException.BadRequest.class, () -> {
+ 			restTemplate.exchange(baseUrl + "/" + consumerID, HttpMethod.GET, null, Consumer.class);
+ 		});
+ 		assertEquals("400 : \"No Consumer found with ID " + consumerID + "\"", exception2.getMessage());
 	}
 	
 	@Test
-	@Order(13)
-	void ProducerWithIDIsPresent_GetConsumerWithSameID_ExpectCorrectConsumer() {		
-		String consumerID = "consumer69";
-		Consumer consumer = new Consumer("manufacturing-building1", consumerID, EPredictionType.HEATING, 10);
-		HttpEntity<Consumer> requestBody = new HttpEntity<>(consumer);
-		
-		
-		ResponseEntity<Consumer> response = restTemplate.exchange(baseUrl, HttpMethod.POST, requestBody, Consumer.class);
+    @Order(13)
+    void ProducerWithIDIsPresent_GetConsumerWithSameID_ExpectCorrectConsumer() {        
+        String consumerID = "consumer69";
+        Consumer consumer = new Consumer("manufacturing-building1", consumerID, EPredictionType.HEATING, 10);
+        HttpEntity<Consumer> requestBody = new HttpEntity<>(consumer);
+        
+        
+        ResponseEntity<Consumer> response = restTemplate.exchange(baseUrl, HttpMethod.POST, requestBody, Consumer.class);
 
-		ResponseEntity<Consumer> getConsumerResponse = restTemplate.exchange(baseUrl + "/" + consumerID, HttpMethod.GET, java.util.function.Consumer.class);
-		
-		assertEquals(HttpStatus.OK, response.getStatusCode());
-		assertEquals(HttpStatus.OK, getConsumerResponse.getStatusCode());
-		assertEquals(consumerID, getConsumerResponse.getBody().getConsumerId());
-		
-	}
+        ResponseEntity<Consumer> getConsumerResponse = restTemplate.exchange(baseUrl + "/" + consumerID, HttpMethod.GET, null, Consumer.class);
+            
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(HttpStatus.OK, getConsumerResponse.getStatusCode());    
+        assertEquals(getConsumerResponse.getBody(), consumer);
+        
+        // Vladimir
+ 		// Clean 
+ 		@SuppressWarnings("unused")
+ 		ResponseEntity<Void> responseToDelete = restTemplate.exchange(baseUrl + "/" + consumerID, HttpMethod.DELETE,
+ 				null, Void.class);
+ 		assertEquals(HttpStatus.OK, response.getStatusCode());
 
+ 		// Check that the consumer is indeed deleted
+ 		Throwable exception = assertThrows(HttpClientErrorException.BadRequest.class, () -> {
+ 			restTemplate.exchange(baseUrl + "/" + consumerID, HttpMethod.GET, null, Consumer.class);
+ 		});
+ 		assertEquals("400 : \"No Consumer found with ID " + consumerID + "\"", exception.getMessage());
+    }
 }
