@@ -1,13 +1,14 @@
 package ConsumptionPrediction;
 
 public class HouseApplianceData extends ConsumptionData {
+	private static double lowerPowerLimit = 7.5; //specifies range of powerInKw an Electric car can have
+	private static double upperPowerLimit = 13.275;
+	private static double lowerUsageLimit = 1; //specifies range of average usage of electric cars per day
+	private static double upperUsageLimit = 4;
 	
-	private double powerInkW = 13.275;
-	private double avgUsageInHour = 3;
 	
 	public HouseApplianceData() {
-		super(13.275, 3);
-		// TODO Auto-generated constructor stub
+		super(lowerPowerLimit, upperPowerLimit, lowerUsageLimit, upperUsageLimit);
 	}
 
 }

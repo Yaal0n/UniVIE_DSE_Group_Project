@@ -1,12 +1,14 @@
 package ConsumptionPrediction;
 
 public class HeatingData extends ConsumptionData {
-	
-	private double powerInkW = 10; //was initially 10
-	private double avgUsageInHour = 3; //was initially 6hours, but the assumption was wrong, as the avg usage time was 6hours in winter, therefore the avg usage time based on 1 year is 3hours 
+	private static double lowerPowerLimit = 7; //specifies range of powerInKw an Electric car can have
+	private static double upperPowerLimit = 10;
+	private static double lowerUsageLimit = 3; //specifies range of average usage of electric cars per day
+	private static double upperUsageLimit = 9;
+	 
 	
 	public HeatingData() {
-		super(5, 3);
+		super(lowerPowerLimit, upperPowerLimit, lowerUsageLimit, upperUsageLimit);
 	}
 
 }

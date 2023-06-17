@@ -48,7 +48,6 @@ public class ForeCastExecutor {
 	private static Logger logger = LoggerFactory.getLogger(ForeCastExecutor.class);
 	private static Map<EPredictionType, ConsumptionData> consumers = new HashMap<EPredictionType, ConsumptionData>();
 	private static List<ISolarPredictionStrategy> solarStrats = new ArrayList<ISolarPredictionStrategy>();
-	private static List<ISolarPredictionStrategy> consumerStrats = new ArrayList<ISolarPredictionStrategy>();
 	private static Random random = new Random();
 	
 	public static void main(String[] args) {
