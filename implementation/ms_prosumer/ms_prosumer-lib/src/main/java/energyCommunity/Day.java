@@ -1,4 +1,4 @@
-package main;
+package energyCommunity;
 
 public class Day {
 	public static int hours = 1;

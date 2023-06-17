@@ -1,4 +1,4 @@
-package main;
+package observer;
 
 public interface Observer {
     void update();

@@ -1,6 +1,9 @@
-package main;
+package prosumer;
 
 import cf.CommunicationFramework;
+import consumer.Consumer;
+import energyCommunity.EnergyCommunity;
+import messageData.CallbackObject;
 import messageData.EOffer;
 import messageData.EPredictionType;
 import messageData.ProsumerOffer;
@@ -12,8 +15,10 @@ import reciever.IProcessRequest;
 import reciever.RecieverBroker;
 import models.InstanceType;
 import models.ParameterObject;
+import producer.Producer;
 import sender.Callback;
 import sender.SenderBroker;
+import storage.StorageManager;
 import messages.RequestMessage;
 
 
@@ -161,7 +166,7 @@ public class ProsumerNetwork implements IProcessRequest {
 			if (receivedTransactions != null && this.prosumer.getId().equals("family-house1")) { // HOUSE!!!
 				for (Transaction transaction : receivedTransactions) {
 					
-					System.out.println(transaction.toString());
+					System.out.println(transaction.toString()); // COMMENT OUT
 					this.transactions.add(transaction);
 					if (!this.storageManager.getTransactions().contains(transaction)) {
 						this.storageManager.storeTransaction(transaction);

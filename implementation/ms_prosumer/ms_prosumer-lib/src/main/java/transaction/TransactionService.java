@@ -1,11 +1,15 @@
-package main;
+package transaction;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import consumer.ConsumerService;
+import energyCommunity.EnergyCommunity;
 import messageData.EOffer;
 import messageData.Transaction;
+import observer.Observable;
+import prosumer.Prosumer;
 
 import java.util.HashSet;
 import java.util.List;

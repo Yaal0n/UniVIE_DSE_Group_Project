@@ -1,10 +1,13 @@
-package main;
+package producer;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import energyCommunity.Day;
+import energyCommunity.EnergyCommunity;
 import messageData.EPredictionType;
+import prosumer.Prosumer;
 
 public class Producer {
 	private String prosumerId;

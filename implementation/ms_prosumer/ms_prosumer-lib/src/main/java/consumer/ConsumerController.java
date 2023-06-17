@@ -1,4 +1,4 @@
-package main;
+package consumer;
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,41 +17,41 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 @RestController
-@RequestMapping("/api/producers")
-public class ProducerController {
+@RequestMapping("/api/consumers")
+public class ConsumerController {
 
     @Autowired
-    private ProducerService producerService;
+    private ConsumerService consumerService;
 
-    // Get all producers
+    // Get all Consumers
     @GetMapping
-    public ResponseEntity<List<Producer>> getAllProducers() {
-        return ResponseEntity.ok(producerService.getAllProducers());
+    public ResponseEntity<List<Consumer>> getAllConsumers() {
+        return ResponseEntity.ok(consumerService.getAllConsumers());
     }
 
-    // Get producer by ID
+    // Get Consumer by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Producer> getProducerById(@PathVariable String id) {
-        return ResponseEntity.ok(producerService.getProducerById(id));
+    public ResponseEntity<Consumer> getConsumerById(@PathVariable String id) {
+        return ResponseEntity.ok(consumerService.getConsumerById(id));
     }
 
-    // Create new producer
+    // Create new Consumer
     @PostMapping
-    public ResponseEntity<Producer> createProducer(@RequestBody Producer producer) {
-        return ResponseEntity.ok(producerService.createProducer(producer));
+    public ResponseEntity<Consumer> createConsumer(@RequestBody Consumer consumer) {
+        return ResponseEntity.ok(consumerService.createConsumer(consumer));
     }
 
-    // Update producer
+    // Update Consumer
     @PutMapping("/{id}")
-    public ResponseEntity<Producer> updateProducer(@PathVariable String id, @RequestBody Producer producer) {
-        return ResponseEntity.ok(producerService.updateProducer(id, producer));
+    public ResponseEntity<Consumer> updateConsumer(@PathVariable String id, @RequestBody Consumer consumer) {
+        return ResponseEntity.ok(consumerService.updateConsumer(id, consumer));
     }
 
-    // Delete producer
+    // Delete Consumer
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteProducer(@PathVariable String id) {
-        producerService.deleteProducer(id);
-        return ResponseEntity.ok("Producer with ID " + id + " was successfully deleted.");
+    public ResponseEntity<String> deleteConsumer(@PathVariable String id) {
+        consumerService.deleteConsumer(id);
+        return ResponseEntity.ok("Consumer with ID " + id + " was successfully deleted.");
     }
     
     @ExceptionHandler(IllegalArgumentException.class)
@@ -59,3 +59,4 @@ public class ProducerController {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 }
+

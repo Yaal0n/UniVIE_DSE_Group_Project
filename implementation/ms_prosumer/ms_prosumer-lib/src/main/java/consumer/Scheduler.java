@@ -1,6 +1,9 @@
-package main;
+package consumer;
 
 import java.util.List;
+
+import energyCommunity.EnergyCommunity;
+import prosumer.Prosumer;
 
 public class Scheduler {
     private List<Consumer> specialConsumers; // consumer1 ECar, consumer6 ECar...

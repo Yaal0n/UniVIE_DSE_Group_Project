@@ -1,8 +1,14 @@
-package main;
+package prosumer;
 
 import java.util.List;
 
+import consumer.Consumer;
+import consumer.ConsumerService;
+import energyCommunity.EnergyCommunity;
 import messageData.EOffer;
+import observer.Observer;
+import producer.Producer;
+import producer.ProducerService;
 
 public class Prosumer implements Observer {
 	private ConsumerService consumerService;

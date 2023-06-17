@@ -1,7 +1,11 @@
-package main;
+package storage;
 
 import java.time.Instant;
 import java.util.Map;
+
+import prosumer.Prosumer;
+import prosumer.ProsumerNetwork;
+
 import java.util.HashMap;
 
 public class Storage extends Prosumer {

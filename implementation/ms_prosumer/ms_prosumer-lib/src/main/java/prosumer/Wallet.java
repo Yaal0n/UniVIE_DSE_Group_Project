@@ -1,4 +1,4 @@
-package main;
+package prosumer;
 
 public class Wallet {
 	private String prosumerId;

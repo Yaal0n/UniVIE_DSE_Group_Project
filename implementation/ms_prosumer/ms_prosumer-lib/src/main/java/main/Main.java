@@ -17,10 +17,24 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 
+import consumer.Consumer;
+import consumer.ConsumerService;
+import consumer.Scheduler;
+import energyCommunity.Day;
+import energyCommunity.EnergyCommunity;
 import messageData.EPredictionType;
+import producer.Producer;
+import producer.ProducerService;
+import prosumer.Prosumer;
+import prosumer.ProsumerNetwork;
+import storage.Storage;
+import storage.StorageManager;
+import transaction.TransactionService;
 
 @SpringBootApplication
+@ComponentScan(basePackages = {"producer", "consumer", "transaction"})
 public class Main {
 	@Value("${ipAddress:localhost}")
     private String ipAddress;

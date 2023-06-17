@@ -1,6 +1,10 @@
-package main;
+package consumer;
 
 import org.springframework.stereotype.Service;
+
+import energyCommunity.EnergyCommunity;
+import observer.Observable;
+import prosumer.Prosumer;
 
 import java.util.ArrayList;
 import java.util.List;

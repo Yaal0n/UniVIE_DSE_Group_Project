@@ -3,10 +3,12 @@ package test;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
+
+import consumer.Consumer;
+
 import org.springframework.http.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import main.Consumer;
 import messageData.EPredictionType;
 
 import static org.junit.jupiter.api.Assertions.*;

@@ -1,6 +1,8 @@
-package main;
+package energyCommunity;
 
 import java.util.List;
+
+import prosumer.Prosumer;
 
 // UNUSED CLASS
 public class EnergyCommunity {
