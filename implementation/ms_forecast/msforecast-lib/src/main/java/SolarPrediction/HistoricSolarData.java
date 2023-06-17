@@ -10,15 +10,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import Execution.MSForeCast;
+import helper.CSVConverter;
 import helper.EForeCastPeriod;
 
 public class HistoricSolarData {
-	private Map<LocalDate, SolarData> historicData;
+	private Map<LocalDate, List<SolarData>> historicData;
 	private LocalDate currentDate;
 	private static Logger logger = LoggerFactory.getLogger(HistoricSolarData.class);
 	
 	public HistoricSolarData() {
-		historicData = new HashMap<LocalDate, SolarData>();
+		historicData = new HashMap<LocalDate, List<SolarData>>();
 		CSVConverter dataExtractor = new CSVConverter();
 		currentDate = LocalDate.now();
 		List<SolarData> solarData = dataExtractor.convertToSolarData();
@@ -26,7 +27,15 @@ public class HistoricSolarData {
 		logger.debug("Converted csv size: " + solarData.size());
 		
 		for(var data:solarData) {
-			historicData.put(data.getTime(), data);
+			LocalDate day = data.getTime();
+			
+			if (historicData.containsKey(day)) {
+				historicData.get(day).add(data);
+			} else {
+				List<SolarData> dayData = new ArrayList<SolarData>();
+				dayData.add(data);
+				historicData.put(day, dayData);
+			}
 		}
 	}
 	
@@ -50,10 +59,10 @@ public class HistoricSolarData {
 		
 		for(int i = 1; i <= amountDays; i++) {
 			LocalDate date = currentDate.plusDays(i);
-            SolarData solarData = historicData.get(date);
-
-            if (solarData != null) {
-                timeData.add(solarData);
+            List<SolarData>dayData = historicData.get(date);
+            
+            for(var data:dayData) {
+            	timeData.add(data);
             }
 		}
 		

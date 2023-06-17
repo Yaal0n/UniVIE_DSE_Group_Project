@@ -4,40 +4,19 @@ import java.time.LocalDate;
 
 public abstract class SolarData {
 	private LocalDate time;
-	private double avgSunRadiation;
-	private double horizontalRadiation;
-	private double incidentRadiation;
-	private double moduleRadiation;
+	private double sunRadiation;
 	
 	
-	public SolarData(LocalDate date, double horizontal, double incident, double module) {
+	public SolarData(LocalDate date, double radiation) {
 		time = date;
-		horizontalRadiation = horizontal;
-		incidentRadiation = incident;
-		moduleRadiation = module;
-		avgSunRadiation = (horizontalRadiation + incidentRadiation + moduleRadiation)/3;
+		sunRadiation = radiation;
 	}
 
 	public LocalDate getTime() {
 		return time;
 	}
 
-	public double getAvgSunRadiation() {
-		return avgSunRadiation;
+	public double getSunRadiation() {
+		return sunRadiation;
 	}
-
-	public double getHorizontalRadiation() {
-		return horizontalRadiation;
-	}
-
-	public double getIncidentRadiation() {
-		return incidentRadiation;
-	}
-
-	public double getModuleRadiation() {
-		return moduleRadiation;
-	}
-
-	
-
 }

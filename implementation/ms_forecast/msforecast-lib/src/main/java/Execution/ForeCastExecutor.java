@@ -122,20 +122,20 @@ public class ForeCastExecutor {
 		if(solarStrat.isPresent()) {
 			try {
 				forecaster = new MSForeCast(solarStrat.get(), period);
-				Future fut = executor.submit(forecaster);
+				/*Future fut = */executor.submit(forecaster);
 				result = (float) forecaster.getForeCast();
-				fut.get();
-			} catch (InvalidForecastParameterException | InterruptedException | ExecutionException e) {
+//				fut.get();
+			} catch (InvalidForecastParameterException | InterruptedException e) {
 				//propagate exception through cf
 				e.printStackTrace();
 			}
 		} else {
 			try {
 				forecaster = new MSForeCast(consumerStrat.get(), period, consumer.get());
-				Future fut = executor.submit(forecaster);
+				/*Future fut = */executor.submit(forecaster);
 				result = (float) forecaster.getForeCast();
-				fut.get();
-			} catch (InvalidForecastParameterException | InterruptedException | ExecutionException e) {
+//				fut.get();
+			} catch (InvalidForecastParameterException | InterruptedException e) {
 				//propagate exception through cf
 				e.printStackTrace();
 			}

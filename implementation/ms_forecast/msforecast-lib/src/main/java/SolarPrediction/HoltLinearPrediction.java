@@ -42,7 +42,7 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
 	    for (int i = 1; i < dataSize; i++) {
 	    	previousLevel = level;
 	        previousTrend = trend;
-	        level = alpha * data[i].getAvgSunRadiation() + (1 - alpha) * (previousLevel + previousTrend);
+	        level = alpha * data[i].getSunRadiation() + (1 - alpha) * (previousLevel + previousTrend);
 	        trend = beta * (level - previousLevel) + (1 - beta) * previousTrend;
 	    }
 	}
@@ -52,7 +52,7 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
 		double averageRadiation = 0;
 		
 		for(var dayData:solarData) {
-			radiationSum += dayData.getAvgSunRadiation();
+			radiationSum += dayData.getSunRadiation();
 		}
 		
 		averageRadiation = radiationSum/solarData.size();
@@ -70,7 +70,7 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
         SolarData[] data = solarData.toArray(new SolarData[0]);
 
         for (int i = 0; i < n - 1; i++) {
-            radiationSum += data[i + 1].getAvgSunRadiation() - data[i].getAvgSunRadiation();
+            radiationSum += data[i + 1].getSunRadiation() - data[i].getSunRadiation();
         }
 
         return radiationSum / (n - 1);

@@ -28,29 +28,27 @@ public class MSForeCast implements Runnable {
 
 
 	
-	public MSForeCast(ISolarPredictionStrategy predictor, EForeCastPeriod period /*String requestSenderID*/) throws InvalidForecastParameterException {
+	public MSForeCast(ISolarPredictionStrategy predictor, EForeCastPeriod period) throws InvalidForecastParameterException {
 		
 		if(predictor == null) {
-			//logger.error("Given consumer or consumption-forecast strategy is null!");
+			logger.error("Given consumer or consumption-forecast strategy is null!");
 			throw new InvalidForecastParameterException("Given consumer or consumption-forecast strategy is null!");
 		}
 		
-//		requesterID = requestSenderID;
 		solarPredictor = Optional.of(predictor);
 		consumptionPredictor = Optional.empty();
 		consumer = null;
 		foreCastPeriod = period;
-		forecastedValue = 0.6969;
+		forecastedValue = 0.6969; //needs to be changed
 	}
 	
-	public MSForeCast(IConsumptionPredictionStrategy predictor, EForeCastPeriod period, ConsumptionData consumer/*, String requestSenderID*/) throws InvalidForecastParameterException {
+	public MSForeCast(IConsumptionPredictionStrategy predictor, EForeCastPeriod period, ConsumptionData consumer) throws InvalidForecastParameterException {
 		
 		if(predictor == null || consumer == null) {
 			logger.error("Given consumer or consumption-forecast strategy is null!");
 			throw new InvalidForecastParameterException("Given consumer or consumption-forecast strategy is null!");
 		}
 		
-//		requesterID = requestSenderID;
 		solarPredictor = Optional.empty();
 		consumptionPredictor = Optional.of(predictor);
 		this.consumer = Optional.of(consumer);
@@ -66,18 +64,16 @@ public class MSForeCast implements Runnable {
 	
 	@Override
 	public void run() {
-		//logger.debug("Started MSForeCast thread");
+		logger.debug("Started MSForeCast thread");
 		synchronized (this) {
 			if(this.solarPredictor.isPresent()) {
-				//logger.debug("Calculating solar forecast");
 				forecastedValue = solarPredictor.get().predictSolarEnergy(foreCastPeriod);
-				logger.debug("Solar prediction: " + forecastedValue);
+				logger.debug(foreCastPeriod + " Solar prediction using " + solarPredictor.get().toString() + ": " + forecastedValue);
 				isForecastReady = true;
 				notifyAll();
 			} 
 			
 			if(this.consumptionPredictor.isPresent()) {
-//				logger.debug("Calculating consumption forecast");
 				forecastedValue = consumptionPredictor.get().predictConsumption(consumer.get(), foreCastPeriod);
 				logger.debug(foreCastPeriod +" Consumption prediction for "+ consumer.get().getClass() + ": " + forecastedValue);
 				isForecastReady = true;
