@@ -43,7 +43,6 @@ import java.util.Random;
 
 
 public class ForeCastExecutor {
-//	private CommunicationFramework network;
 	private static ExecutorService executor = Executors.newCachedThreadPool();
 	private static Logger logger = LoggerFactory.getLogger(ForeCastExecutor.class);
 	private static Map<EPredictionType, ConsumptionData> consumers = new HashMap<EPredictionType, ConsumptionData>();
@@ -65,13 +64,10 @@ public class ForeCastExecutor {
 		
 		ISolarPredictionStrategy holtLinear = new HoltLinearPrediction(historicData);
 		ISolarPredictionStrategy simpleLevel = new SimpleLevelPrediction(historicData);
-//		ISolarPredictionStrategy holtWinter = new HoltWinterPrediction();
 		
 		solarStrats.add(holtLinear);
 		solarStrats.add(simpleLevel);
-//		solarStrats.add(holtWinter);
-		
-//		holtLinear.initialize();
+
 	}
 	
 	
@@ -103,7 +99,7 @@ public class ForeCastExecutor {
 				result = (float) forecaster.getForeCast();
 				fut.get();
 			} catch (InvalidForecastParameterException | InterruptedException | ExecutionException e) {
-				//propagate exception through cf
+				logger.error("Exception while submitting request to MSForecast!");
 				e.printStackTrace();
 			}
 		} else {
@@ -113,7 +109,7 @@ public class ForeCastExecutor {
 				result = (float) forecaster.getForeCast();
 				fut.get();
 			} catch (InvalidForecastParameterException | InterruptedException | ExecutionException e) {
-				//propagate exception through cf
+				logger.error("Exception while submitting request to MSForecast!");
 				e.printStackTrace();
 			}
 		}
