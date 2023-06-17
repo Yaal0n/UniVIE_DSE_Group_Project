@@ -10,6 +10,7 @@ import helper.EForeCastPeriod;
 import solarDataStorage.HistoricSolarData;
 import solarDataStorage.SolarData;
 
+//TAKEN FROM https://otexts.com/fpp2/ses.html
 public class SimpleLevelPrediction implements ISolarPredictionStrategy {
 	private HistoricSolarData historicData;
 	private List<SolarData> solarData;

@@ -95,39 +95,13 @@ public class ForeCastExecutor {
 			consumerStrat = Optional.of(getCorrectStrat(predType));
 		}
 
-		
-//		switch (predType) {
-//			case HEATING:
-//				consumerStrat = Optional.of(new PlaneCurvePrediction()); 
-//				consumer = Optional.of(new HeatingData());
-//				period = EForeCastPeriod.YEAR;
-//				break;
-//			case SOLAR:
-//				solarStrat = Optional.of(new HoltLinearPrediction());
-//				period = EForeCastPeriod.DAY.getRandomPeriod();
-//				break;
-//			case ECAR:
-//				consumerStrat = Optional.of(new SineWavePrediction());
-//				consumer = Optional.of(new ElectricCarData());
-//				period = EForeCastPeriod.MONTH;
-//				break;
-//			case HOUSEAPPLIANCE:
-//				consumerStrat = Optional.of(new LinearPrediction());
-//				consumer = Optional.of(new HouseApplianceData());
-//				period = EForeCastPeriod.DAY;
-//				break;
-//			default:
-//				period = EForeCastPeriod.YEAR;
-//				break;
-//		}
-		float result = (float) 0.6969;
+		float result = 0;
 		if(solarStrat.isPresent()) {
 			try {
 				forecaster = new MSForeCast(solarStrat.get(), period);
 				Future fut = executor.submit(forecaster);
 				result = (float) forecaster.getForeCast();
 				fut.get();
-				System.out.println("Kummts do her 1");
 			} catch (InvalidForecastParameterException | InterruptedException | ExecutionException e) {
 				//propagate exception through cf
 				e.printStackTrace();
@@ -138,7 +112,6 @@ public class ForeCastExecutor {
 				Future fut = executor.submit(forecaster);
 				result = (float) forecaster.getForeCast();
 				fut.get();
-				System.out.println("Kummts do her 2");
 			} catch (InvalidForecastParameterException | InterruptedException | ExecutionException e) {
 				//propagate exception through cf
 				e.printStackTrace();

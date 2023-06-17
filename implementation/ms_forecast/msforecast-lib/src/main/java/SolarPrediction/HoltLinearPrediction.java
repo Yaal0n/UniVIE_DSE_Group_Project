@@ -21,7 +21,7 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
 	private double trend;
 	private HistoricSolarData historicData; // = new HistoricSolarData();
 	private List<SolarData> solarData;
-	private static Logger logger = LoggerFactory.getLogger(MSForeCast.class);
+	private static Logger logger = LoggerFactory.getLogger(HoltLinearPrediction.class);
 	
 	public HoltLinearPrediction(HistoricSolarData history) {
 		historicData = history;
