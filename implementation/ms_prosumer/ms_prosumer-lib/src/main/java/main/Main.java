@@ -169,15 +169,19 @@ public class Main {
 	        	LOG.info("Day {}, Hour {}.", Day.days, Day.hours);
 	            for (Prosumer prosumer : prosumers) {
 	            	
-	            	for (Consumer consumer : prosumer.getConsumers()) {
-	            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
-	            			consumer.consumeEnergy();
-	            		}
+	            	if (!prosumer.getConsumers().isEmpty()) {
+		            	for (Consumer consumer : prosumer.getConsumers()) {
+		            		if (!scheduler.getSpecialConsumers().contains(consumer)) {
+		            			consumer.consumeEnergy();
+		            		}
+		            	}
 	            	}
 	            	
-	            	for (Producer producer : prosumer.getProducers()) {
-	            		producer.produceEnergy();
-	            	}	                
+	            	if (!prosumer.getProducers().isEmpty()) {
+		            	for (Producer producer : prosumer.getProducers()) {
+		            		producer.produceEnergy();
+		            	}	  
+	            	}
 	            	
 	                // Calculate the average energy of the energy community here
 	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
@@ -189,6 +193,12 @@ public class Main {
             	Storage storage = storageManager.getAvailableStorage();
             	float averageEnergy = EnergyCommunity.calculateAverageEnergy();
             	storage.balanceEnergy(averageEnergy);
+            	
+            	LOG.info("AVERAGE ENERGY: {}", EnergyCommunity.calculateAverageEnergy());
+            	for (Prosumer prosumer : prosumers) {
+            		LOG.info("PROSUMER {} HAS {} ENERGY AVAILABLE", prosumer.getId(), prosumer.getEnergyAvailable());
+            	}
+            	LOG.info("STORAGE {} HAS {} ENERGY AVAILABLE", storageManager.getAvailableStorage().getId(), storageManager.getAvailableStorage().getEnergyAvailable());
 	            
 	            Day.hours++;
 	        };
