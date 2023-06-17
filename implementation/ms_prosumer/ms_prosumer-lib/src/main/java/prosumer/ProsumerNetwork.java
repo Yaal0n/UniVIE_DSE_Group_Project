@@ -181,15 +181,23 @@ public class ProsumerNetwork implements IProcessRequest {
 				for (Consumer consumer : this.prosumer.getConsumers()) {
 					if (request.getParameterObject().getParam3().equals(consumer.getConsumerId())) {
 						float energy = (float) request.getParameterObject().getParam1();
-						this.prosumer.setEnergyAvailable(-energy);
-						LOG.info("Consumer with ID {} has consumed {} energy", consumer.getConsumerId(), energy);
+						if (energy < 0) {
+							LOG.error("Cannot get negative energy consumption value {} for consumer {}", energy, consumer.getConsumerId());
+						} else {
+							this.prosumer.setEnergyAvailable(-energy);
+							LOG.info("Consumer with ID {} has consumed {} energy", consumer.getConsumerId(), energy);
+						}
 					}
 				}
 				for (Producer producer : this.prosumer.getProducers()) {
 					if (request.getParameterObject().getParam3().equals(producer.getProducerId())) {
 						float energy = (float) request.getParameterObject().getParam1();
-						this.prosumer.setEnergyAvailable(energy);
-						LOG.info("Producer with ID {} has produced {} energy", producer.getProducerId(), energy);
+						if (energy < 0) {
+							LOG.error("Cannot get negative energy production value {} for producer {}", energy, producer.getProducerId());
+						} else {
+							this.prosumer.setEnergyAvailable(energy);
+							LOG.info("Producer with ID {} has produced {} energy", producer.getProducerId(), energy);
+						}
 					}
 				}
 			}
