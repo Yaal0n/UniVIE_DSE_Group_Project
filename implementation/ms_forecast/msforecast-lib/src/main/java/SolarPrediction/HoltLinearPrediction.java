@@ -10,9 +10,11 @@ import helper.EForeCastPeriod;
 import solarDataStorage.HistoricSolarData;
 import solarDataStorage.SolarData;
 
+//TAKEN FROM https://otexts.com/fpp2/holt.html
 public class HoltLinearPrediction implements ISolarPredictionStrategy {
 	private double alpha = 0.8; //Smoothing factor for level
 	private double beta = 0.2; //Smoothing factor for trend
+	private double dampingFactor = 0.9; //dampens impact of previous trend and ensures that forecast value doesn't get exaggerated but rather converges to a value, the longer the forecast period is
 	private double previousLevel;
 	private double previousTrend;
 	private double level;
@@ -45,7 +47,7 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
 	    	previousLevel = level;
 	        previousTrend = trend;
 	        level = alpha * data[i].getSunRadiation() + (1 - alpha) * (previousLevel + previousTrend);
-	        trend = beta * (level - previousLevel) + (1 - beta) * previousTrend;
+	        trend = beta * (level - previousLevel) + (1 - beta) * previousTrend * dampingFactor;
 	    }
 	}
 	
@@ -63,7 +65,7 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
 	}
 
 	private double getForecast() {
-		return level + trend;
+		return level + dampingFactor*trend;
 	}
 
 	private double calculateInitialTrend() {
