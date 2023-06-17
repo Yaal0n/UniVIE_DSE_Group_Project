@@ -25,7 +25,7 @@ public class Scheduler {
     		String prosumerId = consumer.getProsumerId();
     		Prosumer prosumer = EnergyCommunity.findProsumerById(prosumerId);
     		float currentPrice = prosumer.calculatePriceForEnergyUnit();
-    		if (consumeWhenPriceLow && currentPrice < this.thresholdPrice) {
+    		if (consumeWhenPriceLow && currentPrice < this.thresholdPrice && currentPrice > 0) {
                 // Consume energy when the price is low
     			LOG.info("{} has consumed energy because of low price. Current price: {}, threshold price: {}", consumer.getConsumerId(), currentPrice, this.thresholdPrice);
     			

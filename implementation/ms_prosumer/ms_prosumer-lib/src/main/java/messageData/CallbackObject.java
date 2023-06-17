@@ -27,7 +27,7 @@ public class CallbackObject implements Callback{
 
 	@Override
 	public void onError() {
-		LOG.error("Callback Object Error: Cannot get response from sended onject!");
+		//LOG.error("Callback Object Error: Cannot get response from sent object!");
 	}
 
 }

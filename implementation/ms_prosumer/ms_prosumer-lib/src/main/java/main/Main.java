@@ -72,26 +72,7 @@ public class Main {
 		            int sendPortNumber = 0;
 		            int receivePortNumber = 0;
 		            int i = 1;
-		            while(props.getProperty("storage" + i + ".id") != null) {
-		            	String storageId = props.getProperty("storage" + i + ".id");
-		                float energyAvailable = Float.parseFloat(props.getProperty("storage" + i + ".energyAvailable"));
-		                float initialBalance = Float.parseFloat(props.getProperty("storage" + i + ".initialBalance"));
-		                sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
-		                receivePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
-		                
-		                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, receivePortNumber);
-		                
-		            	Storage storage = storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
-		            	prosumerNetwork.setStorageManager(storageManager);
-		            	prosumerNetwork.setProsumer(storage);
-		            	prosumerNetwork.setCommunicationFramework();
-		            	EnergyCommunity.prosumers.add(storage);
-		            	i++;
-		            }
 		            
-		            storageManager.setSettingsForNetwork(ipAddress, sendPortNumber + 1, receivePortNumber + 1); // IP Address and next available ports
-		            
-		            i = 1;
 		            while(props.getProperty("prosumer" + i + ".id") != null) {
 		                String prosumerId = props.getProperty("prosumer" + i + ".id");
 		                float energyAvailable = Float.parseFloat(props.getProperty("prosumer" + i + ".energyAvailable"));
@@ -140,6 +121,27 @@ public class Main {
 		                prosumers.add(prosumer);
 		                i++;
 		            }
+		            
+		            i = 1;
+		            while(props.getProperty("storage" + i + ".id") != null) {
+		            	String storageId = props.getProperty("storage" + i + ".id");
+		                float energyAvailable = Float.parseFloat(props.getProperty("storage" + i + ".energyAvailable"));
+		                float initialBalance = Float.parseFloat(props.getProperty("storage" + i + ".initialBalance"));
+		                sendPortNumber = Integer.parseInt(props.getProperty("storage" + i + ".sendPortNumber"));
+		                receivePortNumber = Integer.parseInt(props.getProperty("storage" + i + ".recievePortNumber"));
+		                
+		                ProsumerNetwork prosumerNetwork = new ProsumerNetwork(ipAddress, sendPortNumber, receivePortNumber);
+		                
+		            	Storage storage = storageManager.createNewStorage(storageId, energyAvailable, initialBalance, prosumerNetwork);
+		            	prosumerNetwork.setStorageManager(storageManager);
+		            	prosumerNetwork.setProsumer(storage);
+		            	prosumerNetwork.setMasterProsumer(masterProsumer); // set master prosumer to handle the transactions
+		            	prosumerNetwork.setCommunicationFramework();
+		            	EnergyCommunity.prosumers.add(storage);
+		            	i++;
+		            }
+		            
+		            storageManager.setSettingsForNetwork(ipAddress, sendPortNumber + 1, receivePortNumber + 1); // IP Address and next available ports
 	    		} else {
 	    			LOG.error("Property file 'config.properties' not found in the classpath");
 	    		    throw new FileNotFoundException("Property file 'config.properties' not found in the classpath");
@@ -178,15 +180,15 @@ public class Main {
 	            	}	                
 	            	
 	                // Calculate the average energy of the energy community here
-//	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-//	                prosumer.balanceEnergy(averageEnergy);              
+	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+	                prosumer.balanceEnergy(averageEnergy);              
 	            }
 	            scheduler.scheduleSpecialConsumers();
 	            
-//	            storageManager.checkAndDeactivateStorages();
-//            	Storage storage = storageManager.getAvailableStorage();
-//            	float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-//            	storage.balanceEnergy(averageEnergy);
+	            storageManager.checkAndDeactivateStorages();
+            	Storage storage = storageManager.getAvailableStorage();
+            	float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+            	storage.balanceEnergy(averageEnergy);
 	            
 	            Day.hours++;
 	        };

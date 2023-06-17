@@ -84,7 +84,7 @@ public class Prosumer implements Observer {
 
 	public float calculatePriceForEnergyUnit() {		
 		float ratio = 1;
-		if (this.energyAvailable != 0.0) {
+		if (this.energyAvailable != 0.0 && EnergyCommunity.calculateAverageEnergy() > 0 && this.energyAvailable > 0) {
 			ratio = EnergyCommunity.calculateAverageEnergy() / this.energyAvailable;
 		}
 		
