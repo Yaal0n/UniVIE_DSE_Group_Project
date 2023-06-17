@@ -35,6 +35,7 @@ public class HistoricSolarData {
 				List<SolarData> dayData = new ArrayList<SolarData>();
 				dayData.add(data);
 				historicData.put(day, dayData);
+//				logger.debug("Added new date to historicSolarData: " + day);
 			}
 		}
 	}
@@ -59,7 +60,18 @@ public class HistoricSolarData {
 		
 		for(int i = 1; i <= amountDays; i++) {
 			LocalDate date = currentDate.plusDays(i);
+			
+			LocalDate lastDate = LocalDate.of(2023, 12, 31);
+	            
+			if(lastDate.isBefore(date)) {
+				date = lastDate;
+			}
+			
             List<SolarData>dayData = historicData.get(date);
+            
+           
+            
+            logger.debug("Date in historicData? " + date);
             
             for(var data:dayData) {
             	timeData.add(data);

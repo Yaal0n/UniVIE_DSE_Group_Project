@@ -16,6 +16,7 @@ import messageData.EPredictionType;
 import messages.RequestMessage;
 import methodTypes.MSProsumerMethods;
 import sender.SenderBroker;
+import solarDataStorage.HistoricSolarData;
 import SolarPrediction.HoltLinearPrediction;
 import SolarPrediction.HoltWinterPrediction;
 import SolarPrediction.ISolarPredictionStrategy;
@@ -60,12 +61,14 @@ public class ForeCastExecutor {
 		consumers.put(EPredictionType.HEATING, heating);
 		consumers.put(EPredictionType.HOUSEAPPLIANCE, appliances);
 		
-		ISolarPredictionStrategy holtLinear = new HoltLinearPrediction();
-//		ISolarPredictionStrategy simpleLevel = new SimpleLevelPrediction();
+		HistoricSolarData historicData = new HistoricSolarData();
+		
+		ISolarPredictionStrategy holtLinear = new HoltLinearPrediction(historicData);
+		ISolarPredictionStrategy simpleLevel = new SimpleLevelPrediction(historicData);
 //		ISolarPredictionStrategy holtWinter = new HoltWinterPrediction();
 		
 		solarStrats.add(holtLinear);
-//		solarStrats.add(simpleLevel);
+		solarStrats.add(simpleLevel);
 //		solarStrats.add(holtWinter);
 		
 //		holtLinear.initialize();
@@ -121,25 +124,28 @@ public class ForeCastExecutor {
 		if(solarStrat.isPresent()) {
 			try {
 				forecaster = new MSForeCast(solarStrat.get(), period);
-				/*Future fut = */executor.submit(forecaster);
+				Future fut = executor.submit(forecaster);
 				result = (float) forecaster.getForeCast();
-//				fut.get();
-			} catch (InvalidForecastParameterException | InterruptedException e) {
+				fut.get();
+				System.out.println("Kummts do her 1");
+			} catch (InvalidForecastParameterException | InterruptedException | ExecutionException e) {
 				//propagate exception through cf
 				e.printStackTrace();
 			}
 		} else {
 			try {
 				forecaster = new MSForeCast(consumerStrat.get(), period, consumer.get());
-				/*Future fut = */executor.submit(forecaster);
+				Future fut = executor.submit(forecaster);
 				result = (float) forecaster.getForeCast();
-//				fut.get();
-			} catch (InvalidForecastParameterException | InterruptedException e) {
+				fut.get();
+				System.out.println("Kummts do her 2");
+			} catch (InvalidForecastParameterException | InterruptedException | ExecutionException e) {
 				//propagate exception through cf
 				e.printStackTrace();
 			}
 		}
 		
+		System.out.println("Kummts do her");
 				
 		sendForeCastToProsumer(result, sender, instanceID, prosumerID);
 		

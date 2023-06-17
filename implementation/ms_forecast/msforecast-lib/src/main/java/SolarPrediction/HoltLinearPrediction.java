@@ -19,15 +19,19 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
 	private double previousTrend;
 	private double level;
 	private double trend;
-	private HistoricSolarData historicData = new HistoricSolarData();
+	private HistoricSolarData historicData; // = new HistoricSolarData();
 	private List<SolarData> solarData;
 	private static Logger logger = LoggerFactory.getLogger(MSForeCast.class);
+	
+	public HoltLinearPrediction(HistoricSolarData history) {
+		historicData = history;
+	}
 
 	@Override
 	public double predictSolarEnergy(EForeCastPeriod timePeriod) {
 		train();
 		logger.debug("Solar forecast: " + getForecast());
-		return getForecast();
+		return getForecast()/24;
 	}
 	
 	@Override
@@ -65,7 +69,8 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
 	}
 
 	private double getForecast() {
-		return level + dampingFactor*trend;
+		logger.debug("holtlinear level: " + level + ", trend: " + trend + ", damping: " + dampingFactor);
+		return Math.abs(level + dampingFactor*trend);
 	}
 
 	private double calculateInitialTrend() {
