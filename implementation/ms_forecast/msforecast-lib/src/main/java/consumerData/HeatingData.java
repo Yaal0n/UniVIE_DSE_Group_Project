@@ -1,4 +1,4 @@
-package ConsumptionPrediction;
+package consumerData;
 
 public class HeatingData extends ConsumptionData {
 	private static double lowerPowerLimit = 7; //specifies range of powerInKw an Electric car can have

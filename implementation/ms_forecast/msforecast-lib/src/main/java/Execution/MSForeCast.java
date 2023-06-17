@@ -6,13 +6,9 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-//import org.slf4j.Logger;
-//import org.slf4j.LoggerFactory;
-
-import ConsumptionPrediction.ConsumptionData;
-import ConsumptionPrediction.IConsumptionPredictionStrategy;
-
 import SolarPrediction.ISolarPredictionStrategy;
+import consumerData.ConsumptionData;
+import consumptionPredictionStrategies.IConsumptionPredictionStrategy;
 import exceptions.InvalidForecastParameterException;
 import helper.EForeCastPeriod;
 

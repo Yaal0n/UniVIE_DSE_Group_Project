@@ -10,4 +10,10 @@ public class HoltWinterPrediction implements ISolarPredictionStrategy {
 		return 9.99;
 	}
 
+	@Override
+	public void initialize(EForeCastPeriod timePeriod) {
+		// TODO Auto-generated method stub
+		
+	}
+
 }

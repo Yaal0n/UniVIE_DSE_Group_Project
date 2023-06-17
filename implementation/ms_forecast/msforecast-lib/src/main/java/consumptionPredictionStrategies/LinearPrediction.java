@@ -1,5 +1,6 @@
-package ConsumptionPrediction;
+package consumptionPredictionStrategies;
 
+import consumerData.ConsumptionData;
 import helper.EForeCastPeriod;
 
 public class LinearPrediction implements IConsumptionPredictionStrategy {

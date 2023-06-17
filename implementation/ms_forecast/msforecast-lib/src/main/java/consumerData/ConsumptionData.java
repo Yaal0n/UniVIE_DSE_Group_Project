@@ -1,4 +1,4 @@
-package ConsumptionPrediction;
+package consumerData;
 
 import java.util.Random;
 

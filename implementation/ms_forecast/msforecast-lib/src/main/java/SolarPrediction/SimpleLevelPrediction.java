@@ -10,4 +10,10 @@ public class SimpleLevelPrediction implements ISolarPredictionStrategy {
 		return 0;
 	}
 
+	@Override
+	public void initialize(EForeCastPeriod timePeriod) {
+		// TODO Auto-generated method stub
+		
+	}
+
 }

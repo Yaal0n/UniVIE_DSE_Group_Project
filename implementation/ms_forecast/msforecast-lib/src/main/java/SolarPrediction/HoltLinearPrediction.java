@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 
 import Execution.MSForeCast;
 import helper.EForeCastPeriod;
+import solarDataStorage.HistoricSolarData;
+import solarDataStorage.SolarData;
 
 public class HoltLinearPrediction implements ISolarPredictionStrategy {
 	private double alpha = 0.8; //Smoothing factor for level

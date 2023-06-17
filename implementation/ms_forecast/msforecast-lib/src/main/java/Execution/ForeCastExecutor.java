@@ -11,15 +11,6 @@ import java.util.concurrent.Future;
 
 import org.slf4j.LoggerFactory;
 
-
-import ConsumptionPrediction.ElectricCarData;
-import ConsumptionPrediction.HeatingData;
-import ConsumptionPrediction.HouseApplianceData;
-import ConsumptionPrediction.IConsumptionPredictionStrategy;
-import ConsumptionPrediction.LinearPrediction;
-import ConsumptionPrediction.PlaneCurvePrediction;
-import ConsumptionPrediction.SineWavePrediction;
-import ConsumptionPrediction.ConsumptionData;
 import helper.EForeCastPeriod;
 import messageData.EPredictionType;
 import messages.RequestMessage;
@@ -33,6 +24,14 @@ import SolarPrediction.SimpleLevelPrediction;
 import org.slf4j.Logger;
 import communication.ForeCastCallbackObject;
 import communication.ForeCastNetworker;
+import consumerData.ConsumptionData;
+import consumerData.ElectricCarData;
+import consumerData.HeatingData;
+import consumerData.HouseApplianceData;
+import consumptionPredictionStrategies.IConsumptionPredictionStrategy;
+import consumptionPredictionStrategies.LinearPrediction;
+import consumptionPredictionStrategies.PlaneCurvePrediction;
+import consumptionPredictionStrategies.SineWavePrediction;
 import exceptions.InvalidForecastParameterException;
 import models.InstanceType;
 import models.ParameterObject;

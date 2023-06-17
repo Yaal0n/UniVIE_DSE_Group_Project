@@ -1,4 +1,4 @@
-package SolarPrediction;
+package solarDataStorage;
 
 import java.time.LocalDate;
 
