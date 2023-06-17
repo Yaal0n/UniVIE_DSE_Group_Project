@@ -15,19 +15,19 @@ public class PlaneCurvePrediction implements IConsumptionPredictionStrategy {
 	    
 	    switch (period) {
 	    	case DAY:
-	            predictedConsumption = powerInkW * avgUsageInHours * Math.sqrt(24); // Plane curve with 24-hour period
+	            predictedConsumption = powerInkW * avgUsageInHours * Math.sqrt(1); // Plane curve with 24-hour period
 	            break;
 	        case WEEK:
-	            predictedConsumption = powerInkW * avgUsageInHours * Math.sqrt(7 * 24); // Plane curve with 7-day period
+	            predictedConsumption = powerInkW * avgUsageInHours * Math.sqrt(7); // Plane curve with 7-day period
 	            break;
 	        case MONTH:
-	            predictedConsumption = powerInkW * avgUsageInHours * Math.sqrt(30 * 24); // Plane curve with 30-day period
+	            predictedConsumption = powerInkW * avgUsageInHours * Math.sqrt(30); // Plane curve with 30-day period
 	            break;
 	        case YEAR:
-	            predictedConsumption = powerInkW * avgUsageInHours * Math.sqrt(365 * 24); // Plane curve with 365-day period
+	            predictedConsumption = powerInkW * avgUsageInHours * Math.sqrt(365); // Plane curve with 365-day period
 	            break;
 	        default:
-	            predictedConsumption = 0.0; // Handle any other forecast period
+	            predictedConsumption = 0.0; 
 	    }
 	    
 	    predictedConsumption = predictedConsumption/period.getAmountDays()/24;
