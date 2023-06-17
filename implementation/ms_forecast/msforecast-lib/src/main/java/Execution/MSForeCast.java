@@ -46,7 +46,7 @@ public class MSForeCast implements Runnable {
 	public MSForeCast(IConsumptionPredictionStrategy predictor, EForeCastPeriod period, ConsumptionData consumer/*, String requestSenderID*/) throws InvalidForecastParameterException {
 		
 		if(predictor == null || consumer == null) {
-			//logger.error("Given consumer or consumption-forecast strategy is null!");
+			logger.error("Given consumer or consumption-forecast strategy is null!");
 			throw new InvalidForecastParameterException("Given consumer or consumption-forecast strategy is null!");
 		}
 		
@@ -77,7 +77,7 @@ public class MSForeCast implements Runnable {
 			} 
 			
 			if(this.consumptionPredictor.isPresent()) {
-				//logger.debug("Calculating consumption forecast");
+//				logger.debug("Calculating consumption forecast");
 				forecastedValue = consumptionPredictor.get().predictConsumption(consumer.get(), foreCastPeriod);
 				logger.debug(foreCastPeriod +" Consumption prediction for "+ consumer.get().getClass() + ": " + forecastedValue);
 				isForecastReady = true;

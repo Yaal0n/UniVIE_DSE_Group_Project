@@ -11,6 +11,8 @@ import helper.EForeCastPeriod;
 public class HoltLinearPrediction implements ISolarPredictionStrategy {
 	private double alpha = 0.8; //Smoothing factor for level
 	private double beta = 0.2; //Smoothing factor for trend
+	private double previousLevel;
+	private double previousTrend;
 	private double level;
 	private double trend;
 	private HistoricSolarData historicData = new HistoricSolarData();
@@ -19,27 +21,33 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
 
 	@Override
 	public double predictSolarEnergy(EForeCastPeriod timePeriod) {
-		solarData = historicData.getTimeData(timePeriod);
 		train();
 		logger.debug("Solar forecast: " + getForecast());
 		return getForecast();
 	}
+	
+	@Override
+	public void initialize(EForeCastPeriod timePeriod) {
+		solarData = historicData.getTimeData(timePeriod);
+		previousLevel = calculateInitialLevel();
+		previousTrend = calculateInitialTrend();
+		level = previousLevel;
+		trend = previousTrend;
+	}
 
 	private void train() {
 		int dataSize = solarData.size();
-	    level = getLevel();
-	    trend = calculateInitialTrend();
 	    SolarData[] data = solarData.toArray(new SolarData[0]);
 
 	    for (int i = 1; i < dataSize; i++) {
-	    	double previousLevel = level;
-	        double previousTrend = trend;
+	    	previousLevel = level;
+	        previousTrend = trend;
 	        level = alpha * data[i].getAvgSunRadiation() + (1 - alpha) * (previousLevel + previousTrend);
 	        trend = beta * (level - previousLevel) + (1 - beta) * previousTrend;
 	    }
 	}
 	
-	private double getLevel() {
+	private double calculateInitialLevel() {
 		double radiationSum = 0;
 		double averageRadiation = 0;
 		
@@ -67,4 +75,7 @@ public class HoltLinearPrediction implements ISolarPredictionStrategy {
 
         return radiationSum / (n - 1);
     }
+
+
+
 }
