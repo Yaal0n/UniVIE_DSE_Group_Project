@@ -178,15 +178,15 @@ public class Main {
 	            	}	                
 	            	
 	                // Calculate the average energy of the energy community here
-	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-	                prosumer.balanceEnergy(averageEnergy);              
+//	                float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+//	                prosumer.balanceEnergy(averageEnergy);              
 	            }
 	            scheduler.scheduleSpecialConsumers();
 	            
-	            storageManager.checkAndDeactivateStorages();
-            	Storage storage = storageManager.getAvailableStorage();
-            	float averageEnergy = EnergyCommunity.calculateAverageEnergy();
-            	storage.balanceEnergy(averageEnergy);
+//	            storageManager.checkAndDeactivateStorages();
+//            	Storage storage = storageManager.getAvailableStorage();
+//            	float averageEnergy = EnergyCommunity.calculateAverageEnergy();
+//            	storage.balanceEnergy(averageEnergy);
 	            
 	            Day.hours++;
 	        };
