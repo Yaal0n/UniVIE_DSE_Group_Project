@@ -130,9 +130,9 @@ public class ProsumerNetwork implements IProcessRequest {
             String askProsumerId = null;
             
             for (Map.Entry<String, EOffer> entry : prosumerOffers.entrySet()) {
-                if (entry.getValue() == EOffer.Bid) {
+                if (entry.getValue().equals(EOffer.Bid)) {
                     bidProsumerId = entry.getKey();
-                } else if (entry.getValue() == EOffer.Ask) {
+                } else if (entry.getValue().equals(EOffer.Ask)) {
                     askProsumerId = entry.getKey();
                 }
             }
@@ -144,11 +144,19 @@ public class ProsumerNetwork implements IProcessRequest {
             Prosumer bidProsumer = EnergyCommunity.findProsumerById(bidProsumerId);
             Prosumer askProsumer = EnergyCommunity.findProsumerById(askProsumerId);
             
-            bidProsumer.changeBalance(-price); // pay
-            bidProsumer.setEnergyAvailable(energy); // Receive the energy
+            if (bidProsumer.getBalance() - price > 0) {
+	            bidProsumer.changeBalance(-price); // pay
+	            bidProsumer.setEnergyAvailable(energy); // Receive the energy
+            } else {
+            	continue;
+            }
             
-            askProsumer.changeBalance(price); // get money
-            askProsumer.setEnergyAvailable(-energy); // Give the energy
+            if (askProsumer.getEnergyAvailable() - energy > 0) {
+	            askProsumer.changeBalance(price); // get money
+	            askProsumer.setEnergyAvailable(-energy); // Give the energy
+            } else {
+            	continue;
+            }
         }
         
         // Clear the fulfilled transactions
@@ -162,7 +170,7 @@ public class ProsumerNetwork implements IProcessRequest {
 		if(request.getMethodNameProsumer() == MSProsumerMethods.receiveTransaction) {
 			receivedTransactions = (HashSet<Transaction>) request.getParameterObject().getParam1(); // set of transactions
 			// Here needs to be one prosumer, that serves like the "master" prosumer and fulfills the transactions
-			if (receivedTransactions != null && this.prosumer.getId().equals(this.masterProsumer.getId())) {
+			if (receivedTransactions != null && this.prosumer.getId().equals("family-house1")) { // this.masterProsumer.getId()
 				for (Transaction transaction : receivedTransactions) {
 					
 					LOG.info("Transaction with ID {} was received", transaction.getTransactionId());

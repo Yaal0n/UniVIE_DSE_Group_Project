@@ -69,7 +69,7 @@ public class Storage extends Prosumer {
 	
 	@Override
     public void buyEnergy(float volume, float price) {
-        if (this.getEnergyAvailable() + volume <= this.capacity) {
+        if (this.getEnergyAvailable() + volume <= this.capacity && this.getEnergyAvailable() > 0) {
             super.buyEnergy(volume, price);
             this.lastActiveTime = Instant.now();
         }

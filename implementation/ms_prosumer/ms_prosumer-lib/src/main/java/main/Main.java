@@ -137,7 +137,9 @@ public class Main {
 		            	prosumerNetwork.setProsumer(storage);
 		            	prosumerNetwork.setMasterProsumer(masterProsumer); // set master prosumer to handle the transactions
 		            	prosumerNetwork.setCommunicationFramework();
-		            	EnergyCommunity.prosumers.add(storage);
+		            	if (i == 1) {
+		            		EnergyCommunity.prosumers.add(storage);
+		            	}
 		            	i++;
 		            }
 		            
@@ -198,7 +200,7 @@ public class Main {
             	for (Prosumer prosumer : prosumers) {
             		LOG.info("PROSUMER {} HAS {} ENERGY AVAILABLE", prosumer.getId(), prosumer.getEnergyAvailable());
             	}
-            	LOG.info("STORAGE {} HAS {} ENERGY AVAILABLE", storageManager.getAvailableStorage().getId(), storageManager.getAvailableStorage().getEnergyAvailable());
+            	LOG.info("STORAGE HAS {} ENERGY AVAILABLE", storageManager.getAvailableStorage().getEnergyAvailable());
 	            
 	            Day.hours++;
 	        };

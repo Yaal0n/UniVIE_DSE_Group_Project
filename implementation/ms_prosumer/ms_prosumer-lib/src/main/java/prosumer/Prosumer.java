@@ -68,12 +68,12 @@ public class Prosumer implements Observer {
 	}
 	
 	public void balanceEnergy(float averageEnergy) {
-	    if (this.energyAvailable > averageEnergy) {
+	    if (getEnergyAvailable() > averageEnergy) {
 	        // Prosumer has surplus energy, sell the surplus
 	        float surplus = this.energyAvailable - averageEnergy;
 	        float price = calculatePriceForEnergyUnit();
 	        sellEnergy(surplus, price);
-	    } else if (this.energyAvailable < averageEnergy) {
+	    } else if (getEnergyAvailable() < averageEnergy) {
 	        // Prosumer lacks energy, buy the needed amount
 	        float needed = averageEnergy - this.energyAvailable;
 	        float price = calculatePriceForEnergyUnit();
@@ -100,7 +100,7 @@ public class Prosumer implements Observer {
 	}
 	
 	public void sellEnergy(float volume, float price) {
-	    if (this.energyAvailable >= volume) { // Ensure the Prosumer has enough energy
+	    if (this.energyAvailable >= volume && this.wallet.getBalance() >= volume * price) { // Ensure the Prosumer has enough energy
 	        this.prosumerNetwork.sendOfferToExchange(volume, price * volume, EOffer.Ask);
 	    }
 	}
@@ -113,8 +113,11 @@ public class Prosumer implements Observer {
 		this.energyAvailable += energy;
 	}
 	
-	public void changeBalance(float volume) {
-		this.wallet.changeBalance(volume * ENERGY_PRICE);
-		this.energyAvailable += volume;
+	public void changeBalance(float price) {
+		this.wallet.changeBalance(price);
+	}
+	
+	public float getBalance() {
+		return this.wallet.getBalance();
 	}
 }
