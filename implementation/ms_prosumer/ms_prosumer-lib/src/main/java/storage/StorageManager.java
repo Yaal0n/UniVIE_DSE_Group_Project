@@ -3,6 +3,7 @@ package storage;
 import java.util.List;
 import java.util.Set;
 
+import energyCommunity.EnergyCommunity;
 import messageData.Transaction;
 import observer.Observer;
 import prosumer.ProsumerNetwork;
@@ -43,6 +44,7 @@ public class StorageManager implements Observer {
     public Storage createNewStorage(String storageId, float energyAvailable, float initialBalance, ProsumerNetwork prosumerNetwork) {
         Storage storage = new Storage(storageId, energyAvailable, initialBalance, prosumerNetwork);
         storages.add(storage);
+        EnergyCommunity.prosumers.add(storage);
         return storage;
     }
 
