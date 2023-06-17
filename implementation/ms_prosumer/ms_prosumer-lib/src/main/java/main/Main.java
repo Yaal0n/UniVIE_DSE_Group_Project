@@ -57,6 +57,8 @@ public class Main {
 	    	ProducerService producerService = ctx.getBean(ProducerService.class);
 	    	ConsumerService consumerService = ctx.getBean(ConsumerService.class);
 	    	TransactionService transactionService = ctx.getBean(TransactionService.class);
+	    	// Prosumer that will manage the transactions
+            Prosumer masterProsumer = null;
 	    	
 	    	// FOR STORAGES
 	    	StorageManager storageManager = new StorageManager(transactionService, Storage.DEFAULT_CAPACITY, Storage.DEFAULT_INACTIVITY_PERIOD); // 1000 kWh and 1 hour
@@ -90,8 +92,6 @@ public class Main {
 		            storageManager.setSettingsForNetwork(ipAddress, sendPortNumber + 1, receivePortNumber + 1); // IP Address and next available ports
 		            
 		            i = 1;
-		            // Prosumer that will manage the transactions
-		            Prosumer masterProsumer = null;
 		            while(props.getProperty("prosumer" + i + ".id") != null) {
 		                String prosumerId = props.getProperty("prosumer" + i + ".id");
 		                float energyAvailable = Float.parseFloat(props.getProperty("prosumer" + i + ".energyAvailable"));
@@ -149,7 +149,7 @@ public class Main {
 	            ex.printStackTrace();
 	        }
 	    	
-	    	LOG.info("Settings from 'config.properties' are read!");	    
+	    	LOG.info("Settings from 'config.properties' are read!");	
 	    	
 	    	EnergyCommunity.prosumers.addAll(prosumers);
 	    	Scheduler scheduler = new Scheduler.Builder()
