@@ -18,7 +18,7 @@ import methodTypes.MSProsumerMethods;
 import sender.SenderBroker;
 import solarDataStorage.HistoricSolarData;
 import SolarPrediction.HoltLinearPrediction;
-import SolarPrediction.HoltWinterPrediction;
+
 import SolarPrediction.ISolarPredictionStrategy;
 import SolarPrediction.SimpleLevelPrediction;
 
@@ -34,9 +34,11 @@ import consumptionPredictionStrategies.LinearPrediction;
 import consumptionPredictionStrategies.PlaneCurvePrediction;
 import consumptionPredictionStrategies.SineWavePrediction;
 import exceptions.InvalidForecastParameterException;
+import methodTypes.MSProsumerMethods;
+import sender.Callback;
 import models.InstanceType;
 import models.ParameterObject;
-import sender.Callback;
+
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Random;
